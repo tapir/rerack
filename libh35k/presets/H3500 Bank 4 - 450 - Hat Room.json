@@ -1,0 +1,61 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 4 - 450 - Hat Room",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 4",
+    "number": "450",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_sweptreverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 66.22,
+        "output": -3.16
+      },
+      "knobs": {
+        "m_delay": 26,
+        "m_rate": 0,
+        "m_depth": 15,
+        "m_fdback": -69,
+        "repeat": 1,
+        "glide_speed": 33,
+        "glide_enable": 0,
+        "rate[0]": 86,
+        "rate[1]": 44,
+        "rate[2]": 72,
+        "rate[3]": 51,
+        "rate[4]": 56,
+        "rate[5]": 72,
+        "depth[0]": 40,
+        "depth[1]": 40,
+        "depth[2]": 40,
+        "depth[3]": 40,
+        "depth[4]": 40,
+        "depth[5]": 40,
+        "delay[0]": 35,
+        "delay[1]": 60,
+        "delay[2]": 41,
+        "delay[3]": 37,
+        "delay[4]": 67,
+        "delay[5]": 16
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

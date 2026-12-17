@@ -1,0 +1,50 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Reverb 4000 Effects - 008 - Xplode",
+  "source": {
+    "device": "Reverb 4000",
+    "bank": "Effects",
+    "number": "Effects 8",
+    "firmware": "Reverb 4000 v1.11"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Reverb 4000",
+      "effect": "r4k_nonlin2",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "attack": 0,
+        "hold": 210,
+        "release": 180,
+        "pre_delay": 0,
+        "style": 18,
+        "diffuse": 45,
+        "width": 100,
+        "lo_cut": 0,
+        "hi_cut": 184,
+        "twist_type": 12,
+        "twist_ratio": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Dry Level -100: the System Default record's Kill Dry word is on, so the H8 load gets dry level -100 and the dry mixer words are 0x000000; the record stores dry_level 0 dB"
+  ]
+}

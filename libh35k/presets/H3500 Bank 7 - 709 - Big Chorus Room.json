@@ -1,0 +1,81 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 7 - 709 - Big Chorus Room",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 7",
+    "number": "709",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_sweptcombs",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "m_delay": 100,
+        "m_rate": 77,
+        "m_depth": 50,
+        "m_fdback": 100,
+        "image": 100,
+        "repeat": 1,
+        "glide_speed": 0,
+        "glide_enable": 0,
+        "stereo": 0,
+        "rate[0]": 2,
+        "rate[1]": 4,
+        "rate[2]": 3,
+        "rate[3]": 2,
+        "rate[4]": 1,
+        "rate[5]": 5,
+        "depth[0]": 20,
+        "depth[1]": 20,
+        "depth[2]": 20,
+        "depth[3]": 20,
+        "depth[4]": 20,
+        "depth[5]": 20,
+        "delay[0]": 113,
+        "delay[1]": 122,
+        "delay[2]": 150,
+        "delay[3]": 166,
+        "delay[4]": 174,
+        "delay[5]": 200,
+        "fdback[0]": 55,
+        "fdback[1]": 60,
+        "fdback[2]": 60,
+        "fdback[3]": 64,
+        "fdback[4]": 68,
+        "fdback[5]": 63,
+        "pan[0]": -3,
+        "pan[1]": 2,
+        "pan[2]": -8,
+        "pan[3]": 10,
+        "pan[4]": -11,
+        "pan[5]": 11,
+        "level[0]": 0,
+        "level[1]": 20,
+        "level[2]": 20,
+        "level[3]": 20,
+        "level[4]": 20,
+        "level[5]": 20
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

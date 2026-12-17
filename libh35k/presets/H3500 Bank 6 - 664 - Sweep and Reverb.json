@@ -1,0 +1,78 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 6 - 664 - Sweep and Reverb",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 6",
+    "number": "664",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_stringmodeller",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "pitch": -9600,
+        "decay": 33,
+        "release": 70,
+        "sustain": 0,
+        "gate": 60,
+        "gate_mode": 2,
+        "hold": 0,
+        "offset": 0,
+        "noise_frequency": 0,
+        "noise_q": 95,
+        "bright": 100,
+        "high_amount": 0,
+        "band_amount": 0,
+        "low_amount": 40,
+        "in_amount": 20,
+        "chorus": 100,
+        "speed": 40,
+        "depth": 10,
+        "k_decay": 0,
+        "k_gate": 0,
+        "k_level": 0,
+        "k_bright": 0,
+        "v_decay": 0,
+        "v_gate": 0,
+        "v_level": 0,
+        "v_bright": 0,
+        "k_release": 0,
+        "note[0]": 60,
+        "note[1]": 62,
+        "note[2]": 64,
+        "note[3]": 67,
+        "note[4]": 69,
+        "note[5]": 72,
+        "start[0]": 0,
+        "start[1]": 0,
+        "start[2]": 0,
+        "start[3]": 0,
+        "start[4]": 0,
+        "start[5]": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "MIDI notes pluck and retune the strings; the plugin has the knobs only"
+  ]
+}

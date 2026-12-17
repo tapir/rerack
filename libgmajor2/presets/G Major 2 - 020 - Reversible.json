@@ -1,0 +1,224 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "G Major 2 - 020 - Reversible",
+  "source": {
+    "device": "G Major 2",
+    "bank": "Factory Presets (ROM)",
+    "number": "20",
+    "firmware": "G Major 2 v1.02"
+  },
+  "settings": {
+    "bpm_source": "Manual",
+    "manual_bpm": 60.06006006006006,
+    "master_input": 1.1,
+    "master_output": -7.1
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "G Major 2",
+      "effect": "gate",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "mode": 1,
+        "threshold": -61,
+        "damping": 90,
+        "release": 100
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "G Major 2",
+      "effect": "eq",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "freq_1": 51,
+        "gain_1": -12,
+        "width_1": 7,
+        "freq_2": 129,
+        "gain_2": 11,
+        "width_2": 13,
+        "freq_3": 182,
+        "gain_3": 12,
+        "width_3": 12
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "G Major 2",
+      "effect": "comp",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "threshold": -9,
+        "ratio": 6,
+        "attack": 4,
+        "release": 15,
+        "gain": 2
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "G Major 2",
+      "effect": "touchres",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 45.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "style": 0,
+        "sense": 10,
+        "response": 1,
+        "freq_max": 45
+      }
+    },
+    {
+      "cell": "B6",
+      "unit": "G Major 2",
+      "effect": "pitch",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 28.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "voice_1": -1200,
+        "voice_2": -700,
+        "pan_1": 0,
+        "pan_2": 0,
+        "delay_1": 20,
+        "delay_2": 10,
+        "feedback_1": 0,
+        "feedback_2": 0,
+        "level_1": 0,
+        "level_2": -7
+      }
+    },
+    {
+      "cell": "B8",
+      "unit": "G Major 2",
+      "effect": "modunivibe",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "speed_1": 113,
+        "speed_2": 178,
+        "depth": 100,
+        "tempo_1": 0,
+        "tempo_2": 0,
+        "attack": 1,
+        "release": 7,
+        "select": 0,
+        "phase_reverse": 1,
+        "mix": 38
+      }
+    },
+    {
+      "cell": "B7",
+      "unit": "G Major 2",
+      "effect": "revdelay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 42.02,
+        "output": -1.24
+      },
+      "knobs": {
+        "delay": 1000,
+        "tempo": 0,
+        "feedback": 23,
+        "fb_hi_cut": 50,
+        "fb_lo_cut": 15
+      }
+    },
+    {
+      "cell": "B9",
+      "unit": "G Major 2",
+      "effect": "reverb_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 36.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "decay": 26,
+        "pre_delay": 5,
+        "shape": 1,
+        "size": 3,
+        "hi_color": 1,
+        "hi_factor": 7,
+        "lo_color": 5,
+        "lo_factor": 6,
+        "room_level": 0,
+        "reverb_level": -6,
+        "diffuse": 7
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B6"
+    },
+    {
+      "from": "B7",
+      "to": "B8"
+    },
+    {
+      "from": "B6",
+      "to": "B7"
+    },
+    {
+      "from": "B8",
+      "to": "B9"
+    },
+    {
+      "from": "B9",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Serial 2 routing. Input and output levels are on the master strip.",
+    "Bypassed blocks pass their input through: gate, eq, comp, filter, pitch.",
+    "B8 modunivibe.attack stores 0, the catalog allows 1..100, so the knob holds 1"
+  ]
+}

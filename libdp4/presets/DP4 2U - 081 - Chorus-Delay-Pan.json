@@ -1,0 +1,86 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 081 - Chorus-Delay-Pan",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "81",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_chorus_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 96.2,
+        "output": -1.11
+      },
+      "knobs": {
+        "chorus_lforate": 36,
+        "width": 11,
+        "chorus_center": 100,
+        "left_right_lfo": 0,
+        "chorus_left_delay_time_ms": 19,
+        "chorus_right_delay_time_ms": 36,
+        "chorus_delay_regen": -76,
+        "chorus_left_echo_time_ms": 600,
+        "chorus_right_echo_time_ms": 1000,
+        "chorus_echo_level": 0,
+        "bass_fc": 75,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 10,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_eq_panner_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "panner_rate": 45,
+        "width": 66,
+        "left_right_lfo": 0,
+        "panner_sample_hold_rate": 0,
+        "panner_left_delay_time_ms": 400,
+        "panner_right_delay_time_ms": 800,
+        "panner_delay_regen": 7,
+        "panner_left_echo_time_ms": 200,
+        "panner_right_echo_time_ms": 600,
+        "panner_echo_level": 11,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 10,
+        "khz_eq_gain_db": 2,
+        "eq_input_level_trim_db": -3
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to PannerRate 59..127 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

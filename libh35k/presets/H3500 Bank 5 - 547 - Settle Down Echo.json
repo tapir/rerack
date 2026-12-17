@@ -1,0 +1,91 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 5 - 547 - Settle Down Echo",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 5",
+    "number": "547",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_banddelay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "delay": 10000,
+        "frequency": 2300,
+        "q_factor": 2100,
+        "global_pan": 100,
+        "band[0].frequency": 200,
+        "band[0].q": 999,
+        "band[0].delay": 2000,
+        "band[0].output": 100,
+        "band[0].pan": 7,
+        "band[0].note": 72,
+        "band[1].frequency": 0,
+        "band[1].q": 999,
+        "band[1].delay": 4000,
+        "band[1].output": -100,
+        "band[1].pan": 15,
+        "band[1].note": 67,
+        "band[2].frequency": 0,
+        "band[2].q": 999,
+        "band[2].delay": 6000,
+        "band[2].output": 100,
+        "band[2].pan": 4,
+        "band[2].note": 60,
+        "band[3].frequency": 0,
+        "band[3].q": 999,
+        "band[3].delay": 8000,
+        "band[3].output": -100,
+        "band[3].pan": 18,
+        "band[3].note": 55,
+        "band[4].frequency": 0,
+        "band[4].q": 999,
+        "band[4].delay": 10000,
+        "band[4].output": 100,
+        "band[4].pan": 0,
+        "band[4].note": 48,
+        "band[5].frequency": 0,
+        "band[5].q": 999,
+        "band[5].delay": 12000,
+        "band[5].output": -100,
+        "band[5].pan": 22,
+        "band[5].note": 43,
+        "band[6].frequency": 0,
+        "band[6].q": 999,
+        "band[6].delay": 8750,
+        "band[6].output": 0,
+        "band[6].pan": 22,
+        "band[6].note": 84,
+        "band[7].frequency": 0,
+        "band[7].q": 999,
+        "band[7].delay": 10000,
+        "band[7].output": 0,
+        "band[7].pan": 0,
+        "band[7].note": 96,
+        "note_mode": 0,
+        "feedback_delay": 4000,
+        "feedback": 5000
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

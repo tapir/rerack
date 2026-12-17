@@ -1,0 +1,130 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 3U - 078 - Crystal Guitar",
+  "source": {
+    "device": "DP/4",
+    "bank": "3U",
+    "number": "78",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_parametric_eq",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "bass_fc": 506,
+        "hz_gain_db_lo_shv": -25,
+        "mid1_fc": 778,
+        "hz_gain": -1,
+        "d_b_q": 5,
+        "mid2_fc": 1450,
+        "hz_gain_2": -15,
+        "d_b_q_2": 1,
+        "treble_fc": 11,
+        "khz_gain_db_hi_shv": 10,
+        "eq_input_level_attenuation": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_eq_compressor",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "compressor_gaind_b": 12,
+        "comp_ratio_1": 34,
+        "thresholdd_b": -20,
+        "comp_attack": 0,
+        "release": 13,
+        "noise_gate_off_belowd_b": -75,
+        "noise_gate_on_aboved_b": -55,
+        "gate_release_time": 23,
+        "bass_fc": 1000,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 14,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_voice_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 54.11,
+        "output": -0.33
+      },
+      "knobs": {
+        "k_8_v_chorus_lforate": 24,
+        "width": 30,
+        "k_8_v_chorus_stereo_spread": 127,
+        "k_8_v_chorus_regen": 0,
+        "k_8_v_chorus_left_regen_time_ms": 300,
+        "k_8_v_chorus_right_regen_time_ms": 450,
+        "k_8_v_chorus_delay_regen": 0
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 18.1,
+        "output": -1.61
+      },
+      "knobs": {
+        "large_plate_decay_sec": 81,
+        "plate_predelay_time": 0,
+        "large_plate_hf_damping": 62,
+        "large_plate_hf_bandwidth": 80,
+        "plate_diffsn1": 99,
+        "diffusion2": 99,
+        "plate_decay_definition": 59,
+        "early_ref_levels": 27,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ]
+}

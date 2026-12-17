@@ -1,0 +1,48 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 1U - 087 - Distorted Rotary Speaker",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 1U",
+    "number": "87",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_rotating_speaker",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "rotating_speaker_slow_speed": 3,
+        "rotating_speaker_fast_speed": 43,
+        "rotating_speaker_speed": 0,
+        "rotating_speaker_inertia": 112,
+        "distortion_level_in": 30,
+        "d_b_out": 63,
+        "rotating_speaker_distort_tone": 91,
+        "rotating_speaker_stereo_spread": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-7 to Rotating Speaker Slow Speed 0..127 %, Mod2 Cntrl-6 to dB Out 0..63 %; at rest the controller sits at its own value and the knobs play as stored",
+    "source_config: a 1U record carries no config type, so the OS plays it with the config in force, which a cold start leaves at 1 Source with its AB/CD byte clear: that feeds the CD pair from the AB pair and mutes output jacks 1/2. The export pins the parallel 1 Source config, where the unit hears input jacks 1/2 and its own window reaches jacks 1/2"
+  ]
+}

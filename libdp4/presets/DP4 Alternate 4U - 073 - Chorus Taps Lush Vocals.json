@@ -1,0 +1,147 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 4U - 073 - Chorus Taps Lush Vocals",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 4U",
+    "number": "73",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "settings": {
+    "master_output": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_voice_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "k_8_v_chorus_lforate": 8,
+        "width": 53,
+        "k_8_v_chorus_stereo_spread": 127,
+        "k_8_v_chorus_regen": 43,
+        "k_8_v_chorus_left_regen_time_ms": 299,
+        "k_8_v_chorus_right_regen_time_ms": 600,
+        "k_8_v_chorus_delay_regen": 52
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_dual_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "left_input_delay_time_ms": 247,
+        "knob_3": 0,
+        "left_input_delay_regen": 0,
+        "pan": -128,
+        "right_input_delay_time_ms": 375,
+        "knob_8": 0,
+        "right_input_delay_regen": 0,
+        "pan_2": 127,
+        "dual_delay_cross_regen": 62,
+        "dual_delay_regen_damping": 25
+      }
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 48.97,
+        "output": -0.22
+      },
+      "knobs": {
+        "large_plate_decay_sec": 91,
+        "plate_predelay_time": 16,
+        "large_plate_hf_damping": 61,
+        "large_plate_hf_bandwidth": 90,
+        "plate_diffsn1": 89,
+        "diffusion2": 80,
+        "plate_decay_definition": 46,
+        "early_ref_levels": -5,
+        "early_ref_levels_2": 6,
+        "early_ref_levels_3": 3,
+        "early_ref_levels_4": -3,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_voice_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 71.78,
+        "output": -1.37
+      },
+      "knobs": {
+        "k_8_v_chorus_lforate": 5,
+        "width": 58,
+        "k_8_v_chorus_stereo_spread": 127,
+        "k_8_v_chorus_regen": 0,
+        "k_8_v_chorus_left_regen_time_ms": 437,
+        "k_8_v_chorus_right_regen_time_ms": 624,
+        "k_8_v_chorus_delay_regen": 90
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "A2",
+      "pins": [
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "C2"
+    },
+    {
+      "from": "C2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "3 sources: A and B use L and R. The second pair reuses the host inputs instead of jacks 3 and 4.",
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 64..80 %, Mod2 Cntrl-7 to 8V Chorus Regen 43..99 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to Mix 31..127 %, Mod2 Cntrl-7 to Dual Delay Cross Regen 50..109 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

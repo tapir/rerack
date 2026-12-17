@@ -1,0 +1,84 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 070 - Chorus and Plate",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "70",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_chorus_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 96.66,
+        "output": -1.11
+      },
+      "knobs": {
+        "chorus_lforate": 36,
+        "width": 8,
+        "chorus_center": 100,
+        "left_right_lfo": 0,
+        "chorus_left_delay_time_ms": 375,
+        "chorus_right_delay_time_ms": 250,
+        "chorus_delay_regen": 0,
+        "chorus_left_echo_time_ms": 575,
+        "chorus_right_echo_time_ms": 1000,
+        "chorus_echo_level": 0,
+        "bass_fc": 75,
+        "hz_eq_gain_db": 9,
+        "treble_fc": 10,
+        "khz_eq_gain_db": 8,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 13.68,
+        "output": -1.49
+      },
+      "knobs": {
+        "large_plate_decay_sec": 85,
+        "plate_predelay_time": 20,
+        "large_plate_hf_damping": 26,
+        "large_plate_hf_bandwidth": 81,
+        "plate_diffsn1": 80,
+        "diffusion2": 88,
+        "plate_decay_definition": 50,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-1 to Chorus Delay Regen 64..90 %, Mod2 Cntrl-1 to ChorusEcho Level 0..52 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to Mix 49..127 %, Mod2 Cntrl-7 to Large PlateDecay sec 85..127 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

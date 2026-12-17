@@ -1,0 +1,61 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 5 - 570 - Small Stereo Space",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 5",
+    "number": "570",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_sweptreverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "m_delay": 45,
+        "m_rate": 19,
+        "m_depth": 25,
+        "m_fdback": -22,
+        "repeat": 1,
+        "glide_speed": 0,
+        "glide_enable": 0,
+        "rate[0]": 3,
+        "rate[1]": 8,
+        "rate[2]": 18,
+        "rate[3]": 32,
+        "rate[4]": 6,
+        "rate[5]": 10,
+        "depth[0]": 17,
+        "depth[1]": 40,
+        "depth[2]": 22,
+        "depth[3]": 34,
+        "depth[4]": 9,
+        "depth[5]": 18,
+        "delay[0]": 56,
+        "delay[1]": 37,
+        "delay[2]": 17,
+        "delay[3]": 63,
+        "delay[4]": 73,
+        "delay[5]": 61
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

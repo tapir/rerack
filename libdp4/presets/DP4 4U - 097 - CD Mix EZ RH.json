@@ -1,0 +1,156 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 4U - 097 - CD Mix EZ RH",
+  "source": {
+    "device": "DP/4",
+    "bank": "4U",
+    "number": "97",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 79,
+        "plate_predelay_time": 99,
+        "large_plate_hf_damping": 43,
+        "large_plate_hf_bandwidth": 108,
+        "plate_diffsn1": 99,
+        "diffusion2": 99,
+        "plate_decay_definition": 61,
+        "early_ref_levels": 27,
+        "early_ref_levels_2": 23,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "room_decay_sec": 27,
+        "room_predelay_time": 0,
+        "room_lf_decay_time": -13,
+        "room_hf_damping": 7,
+        "room_hf_bandwidth": 123,
+        "room_diffusn1": 40,
+        "diffusion2": 30,
+        "room_decay_definition": 57,
+        "room_detune_rate": 20,
+        "depth": 23,
+        "room_primary_send": -90,
+        "ref1_time": 3,
+        "ms_level": 32,
+        "send": 49,
+        "ref2_time": 4,
+        "ms_level_2": 64,
+        "send_2": 49,
+        "position_balance": 123,
+        "position_balance_2": -19,
+        "position_balance_3": 7
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "room_decay_sec": 0,
+        "room_predelay_time": 0,
+        "room_lf_decay_time": 0,
+        "room_hf_damping": 0,
+        "room_hf_bandwidth": 127,
+        "room_diffusn1": 98,
+        "diffusion2": 96,
+        "room_decay_definition": 20,
+        "room_detune_rate": 20,
+        "depth": 0,
+        "room_primary_send": -128,
+        "ref1_time": 0,
+        "ms_level": 36,
+        "send": 0,
+        "ref2_time": 1,
+        "ms_level_2": 127,
+        "send_2": 0,
+        "position_balance": -77,
+        "position_balance_2": 0,
+        "position_balance_3": 12
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 81,
+        "plate_predelay_time": 0,
+        "large_plate_hf_damping": 0,
+        "large_plate_hf_bandwidth": 127,
+        "plate_diffsn1": 99,
+        "diffusion2": 99,
+        "plate_decay_definition": 59,
+        "early_ref_levels": 27,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "A plays in stereo. To audition another unit, bypass A and enable B, C or D.",
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to Mix 63..127 %, Mod2 Cntrl-7 to Room Decay sec 32..48 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit C's Mod1 Cntrl-6 to Mix 63..127 %, Mod2 Cntrl-7 to Room Decay sec 32..48 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

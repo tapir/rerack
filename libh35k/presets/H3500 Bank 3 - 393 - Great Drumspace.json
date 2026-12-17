@@ -1,0 +1,57 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 3 - 393 - Great Drumspace",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 3",
+    "number": "393",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_reverbfactory",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "predelay": 0,
+        "on_decay": 11,
+        "off_decay": 20,
+        "gate_time": 0,
+        "on_low_freq": 1,
+        "on_low_db": -2,
+        "on_high_freq": 2,
+        "on_high_db": -1,
+        "off_low_freq": 1,
+        "off_low_db": 0,
+        "off_high_freq": 2,
+        "off_high_db": -6,
+        "speed": 56,
+        "threshold": 17,
+        "enable": 0,
+        "delay[0]": 394,
+        "delay[1]": 651,
+        "delay[2]": 837,
+        "delay[3]": 908,
+        "delay[4]": 1587,
+        "delay[5]": 2187
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Reverb 4000 Plates - 031 - Dual Backyard",
+  "source": {
+    "device": "Reverb 4000",
+    "bank": "Plates",
+    "number": "Plates 31",
+    "firmware": "Reverb 4000 v1.11"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Reverb 4000",
+      "effect": "r4k_vss4ts",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "engine[0].reverb_type": 0,
+        "engine[0].build": 0,
+        "engine[0].decay": 2200,
+        "engine[0].pre_delay": 73,
+        "engine[0].diffuse": -12,
+        "engine[0].lo_cut": 69,
+        "engine[0].lo_damp": 0,
+        "engine[0].hi_cut": 173,
+        "engine[0].hi_soften": 0,
+        "engine[0].lo_decay": 43,
+        "engine[0].lo_mid_decay": 77,
+        "engine[0].hi_mid_decay": 104,
+        "engine[0].hi_decay": 10,
+        "engine[0].lo_xover": 81,
+        "engine[0].mid_xover": 160,
+        "engine[0].hi_xover": 198,
+        "engine[0].wet_level": 0,
+        "engine[1].reverb_type": 2,
+        "engine[1].build": 0,
+        "engine[1].decay": 2200,
+        "engine[1].pre_delay": 73,
+        "engine[1].diffuse": -12,
+        "engine[1].lo_cut": 69,
+        "engine[1].lo_damp": 0,
+        "engine[1].hi_cut": 173,
+        "engine[1].hi_soften": 0,
+        "engine[1].lo_decay": 43,
+        "engine[1].lo_mid_decay": 77,
+        "engine[1].hi_mid_decay": 104,
+        "engine[1].hi_decay": 10,
+        "engine[1].lo_xover": 81,
+        "engine[1].mid_xover": 160,
+        "engine[1].hi_xover": 198,
+        "engine[1].wet_level": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Dry Level -100: the System Default record's Kill Dry word is on, so the H8 load gets dry level -100 and the dry mixer words are 0x000000; the record stores engine[0].dry_level 0 dB, engine[1].dry_level 0 dB"
+  ]
+}

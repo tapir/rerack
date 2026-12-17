@@ -1,0 +1,102 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 4U - 092 - Albumizer EQs",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 4U",
+    "number": "92",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_vanderpol_filter",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -0.08
+      },
+      "knobs": {
+        "high_pass_fc": 19,
+        "low_pass_fc": 28,
+        "filter_gain_db": 15
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_vanderpol_filter",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -0.08
+      },
+      "knobs": {
+        "high_pass_fc": 8,
+        "low_pass_fc": 23,
+        "filter_gain_db": 16
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_vanderpol_filter",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -0.08
+      },
+      "knobs": {
+        "high_pass_fc": 30,
+        "low_pass_fc": 29,
+        "filter_gain_db": 13
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_vanderpol_filter",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -0.08
+      },
+      "knobs": {
+        "high_pass_fc": 22,
+        "low_pass_fc": 25,
+        "filter_gain_db": 18
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "A plays in stereo. To audition another unit, bypass A and enable B, C or D."
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 3U - 081 - NY Studio Guitar",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 3U",
+    "number": "81",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_compressor",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "compressor_gaind_b": 12,
+        "comp_ratio_1": 27,
+        "thresholdd_b": -31,
+        "comp_attack": 12,
+        "release": 17,
+        "noise_gate_off_belowd_b": -74,
+        "noise_gate_on_aboved_b": -65,
+        "gate_release_time": 14,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 11,
+        "khz_eq_gain_db": 13,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_flanger",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -0.08
+      },
+      "knobs": {
+        "flanger_lforate": 33,
+        "width": 15,
+        "flanger_center": 30,
+        "flanger_regen": 52
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_hall_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -23.35
+      },
+      "knobs": {
+        "hall_decay_sec": 64,
+        "hall_predelay_time": 19,
+        "hall_lf_decay_time": 9,
+        "hall_hf_damping": 45,
+        "hall_hf_bandwidth": 78,
+        "hall_diffusn1": 71,
+        "diffusion2": 48,
+        "hall_decay_definition": 24,
+        "hall_detune_rate": 20,
+        "depth": 22,
+        "hall_primary_send": 92,
+        "ref1_time": 53,
+        "ms_level": 0,
+        "send": 201,
+        "ref2_time": 23,
+        "ms_level_2": 0,
+        "send_2": 91,
+        "position_balance": 85,
+        "position_balance_2": -58,
+        "position_balance_3": 27
+      }
+    },
+    {
+      "cell": "A4",
+      "unit": "DP/4",
+      "effect": "dp4_dual_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 12.85,
+        "output": -1.51
+      },
+      "knobs": {
+        "left_input_delay_time_ms": 375,
+        "knob_3": 0,
+        "left_input_delay_regen": 0,
+        "pan": -128,
+        "right_input_delay_time_ms": 750,
+        "knob_8": 0,
+        "right_input_delay_regen": 0,
+        "pan_2": 127,
+        "dual_delay_cross_regen": 25,
+        "dual_delay_regen_damping": 41
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B3",
+      "to": "A4"
+    },
+    {
+      "from": "B4",
+      "to": "B10"
+    },
+    {
+      "from": "A4",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to None 53..127 %, Mod2 Cntrl-7 to None 61..127 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit C's Mod1 Cntrl-6 to None 45..127 %, Mod2 Cntrl-7 to None 39..127 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit D's Mod1 Cntrl-6 to None 31..127 %, Mod2 Cntrl-7 to None 50..109 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Reverb 4000 Rooms - 003 - Dirty Room",
+  "source": {
+    "device": "Reverb 4000",
+    "bank": "Rooms",
+    "number": "Rooms 3",
+    "firmware": "Reverb 4000 v1.11"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Reverb 4000",
+      "effect": "r4k_reverb4",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "decay": 102,
+        "pre_delay": 20,
+        "diffuse": 0,
+        "lo_color": 0,
+        "hi_color": -34,
+        "hi_factor": -13,
+        "tweak": 0,
+        "mod_type": 1,
+        "mod_rate": 0,
+        "mod_depth": 0,
+        "early_level": -14,
+        "reverb_level": 0,
+        "reverb_type": 12
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Dry Level -100: the System Default record's Kill Dry word is on, so the H8 load gets dry level -100 and the dry mixer words are 0x000000; the record stores dry_level 0 dB"
+  ]
+}

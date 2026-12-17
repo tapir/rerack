@@ -1,0 +1,163 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 3U - 054 - Massive Reverb 1",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 3U",
+    "number": "54",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 54,
+        "plate_predelay_time": 27,
+        "large_plate_hf_damping": 62,
+        "large_plate_hf_bandwidth": 127,
+        "plate_diffsn1": 86,
+        "diffusion2": 90,
+        "plate_decay_definition": 44,
+        "early_ref_levels": 26,
+        "early_ref_levels_2": -10,
+        "early_ref_levels_3": 22,
+        "early_ref_levels_4": -27,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_hall_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "hall_decay_sec": 93,
+        "hall_predelay_time": 90,
+        "hall_lf_decay_time": 3,
+        "hall_hf_damping": 82,
+        "hall_hf_bandwidth": 85,
+        "hall_diffusn1": 85,
+        "diffusion2": 76,
+        "hall_decay_definition": 42,
+        "hall_detune_rate": 34,
+        "depth": 63,
+        "hall_primary_send": 110,
+        "ref1_time": 53,
+        "ms_level": 0,
+        "send": 22,
+        "ref2_time": 23,
+        "ms_level_2": 0,
+        "send_2": 62,
+        "position_balance": 4,
+        "position_balance_2": -15,
+        "position_balance_3": 34
+      }
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 36,
+        "plate_predelay_time": 75,
+        "large_plate_hf_damping": 77,
+        "large_plate_hf_bandwidth": 55,
+        "plate_diffsn1": 86,
+        "diffusion2": 82,
+        "plate_decay_definition": 49,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "D2",
+      "unit": "DP/4",
+      "effect": "dp4_hall_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "hall_decay_sec": 76,
+        "hall_predelay_time": 2,
+        "hall_lf_decay_time": -8,
+        "hall_hf_damping": 82,
+        "hall_hf_bandwidth": 50,
+        "hall_diffusn1": 51,
+        "diffusion2": 54,
+        "hall_decay_definition": 29,
+        "hall_detune_rate": 30,
+        "depth": 36,
+        "hall_primary_send": 75,
+        "ref1_time": 84,
+        "ms_level": 16,
+        "send": 40,
+        "ref2_time": 118,
+        "ms_level_2": 9,
+        "send_2": 23,
+        "position_balance": -10,
+        "position_balance_2": -73,
+        "position_balance_3": 38
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "C2"
+    },
+    {
+      "from": "B1",
+      "to": "D2"
+    },
+    {
+      "from": "C2",
+      "to": "B10"
+    },
+    {
+      "from": "D2",
+      "to": "B10"
+    }
+  ]
+}

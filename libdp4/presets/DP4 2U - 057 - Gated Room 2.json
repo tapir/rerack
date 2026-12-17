@@ -1,0 +1,89 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 057 - Gated Room 2",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "57",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_large_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "room_decay_sec": 26,
+        "room_predelay_time": 0,
+        "room_lf_decay_time": 6,
+        "room_hf_damping": 93,
+        "room_hf_bandwidth": 108,
+        "room_diffusn1": 70,
+        "diffusion2": 71,
+        "room_decay_definition": 30,
+        "room_detune_rate": 27,
+        "depth": 20,
+        "room_primary_send": 127,
+        "ref1_time": 11,
+        "ms_level": 0,
+        "send": 21,
+        "ref2_time": 22,
+        "ms_level_2": 0,
+        "send_2": 27,
+        "position_balance": 96,
+        "position_balance_2": -103,
+        "position_balance_3": 89
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_eq_compressor",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "compressor_gaind_b": 2,
+        "comp_ratio_1": 22,
+        "thresholdd_b": -26,
+        "comp_attack": 10,
+        "release": 11,
+        "noise_gate_off_belowd_b": -40,
+        "noise_gate_on_aboved_b": -33,
+        "gate_release_time": 2,
+        "bass_fc": 114,
+        "hz_eq_gain_db": 1,
+        "treble_fc": 6,
+        "khz_eq_gain_db": 2,
+        "eq_input_level_trim_db": -2
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 63..127 %, Mod2 Cntrl-7 to Room Decay sec 31..55 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

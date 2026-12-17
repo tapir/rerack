@@ -1,0 +1,182 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 4U - 084 - Kick Snare Percussion",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 4U",
+    "number": "84",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "settings": {
+    "master_output": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "room_decay_sec": 27,
+        "room_predelay_time": 0,
+        "room_lf_decay_time": 3,
+        "room_hf_damping": 117,
+        "room_hf_bandwidth": 7,
+        "room_diffusn1": 99,
+        "diffusion2": 91,
+        "room_decay_definition": 29,
+        "room_detune_rate": 25,
+        "depth": 20,
+        "room_primary_send": 127,
+        "ref1_time": 5,
+        "ms_level": 0,
+        "send": 61,
+        "ref2_time": 8,
+        "ms_level_2": 0,
+        "send_2": 84,
+        "position_balance": 0,
+        "position_balance_2": 122,
+        "position_balance_3": 127
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 63,
+        "plate_predelay_time": 0,
+        "large_plate_hf_damping": 0,
+        "large_plate_hf_bandwidth": 121,
+        "plate_diffsn1": 99,
+        "diffusion2": 99,
+        "plate_decay_definition": 45,
+        "early_ref_levels": 54,
+        "early_ref_levels_2": 32,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_small_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 14.57,
+        "output": -1.46
+      },
+      "knobs": {
+        "small_plate_decay_sec": 53,
+        "plate_predelay_time": 0,
+        "small_plate_hf_damping": 58,
+        "small_plate_hf_bandwidth": 89,
+        "plate_diffsn1": 33,
+        "diffusion2": 44,
+        "plate_decay_definition": 40,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_voice_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 46.91,
+        "output": -0.2
+      },
+      "knobs": {
+        "k_8_v_chorus_lforate": 17,
+        "width": 38,
+        "k_8_v_chorus_stereo_spread": 127,
+        "k_8_v_chorus_regen": 0,
+        "k_8_v_chorus_left_regen_time_ms": 300,
+        "k_8_v_chorus_right_regen_time_ms": 450,
+        "k_8_v_chorus_delay_regen": 0
+      }
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -6.02
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "A2",
+      "pins": [
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "C2",
+      "pins": [
+        "LL",
+        "LR",
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "C2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "3 sources: A and B use L and R. The second pair reuses the host inputs instead of jacks 3 and 4."
+  ]
+}

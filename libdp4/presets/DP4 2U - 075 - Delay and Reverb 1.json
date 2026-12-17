@@ -1,0 +1,106 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 075 - Delay and Reverb 1",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "75",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_multitap_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "multi_tap1_time": 750,
+        "ms_level": 97,
+        "multi_tap1_regen": 26,
+        "pan": 0,
+        "multi_tap2_time": 125,
+        "ms_level_2": 90,
+        "multi_tap2_regen": 7,
+        "pan_2": 0,
+        "multi_tap3_time": 500,
+        "ms_level_3": 103,
+        "multi_tap3_regen": 0,
+        "pan_3": 127,
+        "multi_tap4_time": 375,
+        "ms_level_4": 103,
+        "multi_tap4_regen": 0,
+        "pan_4": -128,
+        "multi_tap_regen_damping": 62
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 34.2,
+        "output": -1.21
+      },
+      "knobs": {
+        "large_plate_decay_sec": 85,
+        "plate_predelay_time": 20,
+        "large_plate_hf_damping": 26,
+        "large_plate_hf_bandwidth": 81,
+        "plate_diffsn1": 80,
+        "diffusion2": 88,
+        "plate_decay_definition": 50,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -0.0
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 58..127 %, Mod2 Cntrl-7 to ms Level 95..127 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to Mix 49..127 %, Mod2 Cntrl-7 to Large PlateDecay sec 85..127 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 2 - 222 - Flanger",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 2",
+    "number": "222",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_sweptcombs",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "m_delay": 0,
+        "m_rate": 10,
+        "m_depth": 9,
+        "m_fdback": -70,
+        "image": 100,
+        "repeat": 1,
+        "glide_speed": 20,
+        "glide_enable": 0,
+        "stereo": 1,
+        "rate[0]": 10,
+        "rate[1]": 10,
+        "rate[2]": 9,
+        "rate[3]": 9,
+        "rate[4]": 8,
+        "rate[5]": 8,
+        "depth[0]": 40,
+        "depth[1]": 40,
+        "depth[2]": 40,
+        "depth[3]": 40,
+        "depth[4]": 40,
+        "depth[5]": 40,
+        "delay[0]": 200,
+        "delay[1]": 200,
+        "delay[2]": 200,
+        "delay[3]": 200,
+        "delay[4]": 200,
+        "delay[5]": 200,
+        "fdback[0]": 100,
+        "fdback[1]": -100,
+        "fdback[2]": 100,
+        "fdback[3]": -100,
+        "fdback[4]": 100,
+        "fdback[5]": -100,
+        "pan[0]": -11,
+        "pan[1]": 11,
+        "pan[2]": -4,
+        "pan[3]": 4,
+        "pan[4]": -7,
+        "pan[5]": 7,
+        "level[0]": 100,
+        "level[1]": 100,
+        "level[2]": 0,
+        "level[3]": 0,
+        "level[4]": 0,
+        "level[5]": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

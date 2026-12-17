@@ -1,0 +1,81 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 7 - 726 - Hexa Flange",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 7",
+    "number": "726",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_sweptcombs",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "m_delay": 100,
+        "m_rate": 34,
+        "m_depth": 52,
+        "m_fdback": 27,
+        "image": 100,
+        "repeat": 1,
+        "glide_speed": 0,
+        "glide_enable": 0,
+        "stereo": 1,
+        "rate[0]": 7,
+        "rate[1]": 4,
+        "rate[2]": 14,
+        "rate[3]": 9,
+        "rate[4]": 14,
+        "rate[5]": 17,
+        "depth[0]": 40,
+        "depth[1]": 40,
+        "depth[2]": 40,
+        "depth[3]": 40,
+        "depth[4]": 40,
+        "depth[5]": 40,
+        "delay[0]": 1,
+        "delay[1]": 3,
+        "delay[2]": 6,
+        "delay[3]": 7,
+        "delay[4]": 8,
+        "delay[5]": 10,
+        "fdback[0]": 71,
+        "fdback[1]": 57,
+        "fdback[2]": -55,
+        "fdback[3]": 73,
+        "fdback[4]": -14,
+        "fdback[5]": 32,
+        "pan[0]": -11,
+        "pan[1]": 11,
+        "pan[2]": 7,
+        "pan[3]": -5,
+        "pan[4]": 5,
+        "pan[5]": -1,
+        "level[0]": 40,
+        "level[1]": 40,
+        "level[2]": 40,
+        "level[3]": 40,
+        "level[4]": 40,
+        "level[5]": 40
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

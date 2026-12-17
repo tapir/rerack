@@ -1,0 +1,52 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Reverb 4000 Plates - 018 - St. Joseph Church",
+  "source": {
+    "device": "Reverb 4000",
+    "bank": "Plates",
+    "number": "Plates 18",
+    "firmware": "Reverb 4000 v1.11"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Reverb 4000",
+      "effect": "r4k_reverb4",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "decay": 132,
+        "pre_delay": 15,
+        "diffuse": -4,
+        "lo_color": -16,
+        "hi_color": -10,
+        "hi_factor": -19,
+        "tweak": 0,
+        "mod_type": 1,
+        "mod_rate": 0,
+        "mod_depth": 9,
+        "early_level": 0,
+        "reverb_level": 0,
+        "reverb_type": 3
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Dry Level -100: the System Default record's Kill Dry word is on, so the H8 load gets dry level -100 and the dry mixer words are 0x000000; the record stores dry_level 0 dB"
+  ]
+}

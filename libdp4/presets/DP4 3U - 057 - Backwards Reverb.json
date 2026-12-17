@@ -1,0 +1,161 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 3U - 057 - Backwards Reverb",
+  "source": {
+    "device": "DP/4",
+    "bank": "3U",
+    "number": "57",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_compressor",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "compressor_gaind_b": 2,
+        "comp_ratio_1": 25,
+        "thresholdd_b": -31,
+        "comp_attack": 13,
+        "release": 2,
+        "noise_gate_off_belowd_b": -70,
+        "noise_gate_on_aboved_b": -50,
+        "gate_release_time": 4,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 2,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_nonlin_reverb1",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -3.66
+      },
+      "knobs": {
+        "env_levels_1_5": 0,
+        "env_levels_1_5_2": 9,
+        "env_levels_1_5_3": 25,
+        "env_levels_1_5_4": 39,
+        "env_levels_1_5_5": 59,
+        "env_levels_6_9": 71,
+        "env_levels_6_9_2": 89,
+        "env_levels_6_9_3": 105,
+        "env_levels_6_9_4": 127,
+        "non_lin_hf_damping": 80,
+        "non_lin_hf_bandwidth": 86,
+        "nlin_diffusn1": 45,
+        "diffusion2": 62,
+        "nlin_density1": 59,
+        "density2": 37,
+        "non_lin_primary_send": 127,
+        "ref1_time": 21,
+        "ms_send": 105,
+        "ref2_time": 0,
+        "ms_send_2": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_small_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "small_plate_decay_sec": 52,
+        "plate_predelay_time": 200,
+        "small_plate_hf_damping": 43,
+        "small_plate_hf_bandwidth": 77,
+        "plate_diffsn1": 92,
+        "diffusion2": 92,
+        "plate_decay_definition": 44,
+        "early_ref_levels": 23,
+        "early_ref_levels_2": -23,
+        "early_ref_levels_3": 20,
+        "early_ref_levels_4": -20,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_multitap_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "multi_tap1_time": 240,
+        "ms_level": 112,
+        "multi_tap1_regen": 0,
+        "pan": -128,
+        "multi_tap2_time": 243,
+        "ms_level_2": 127,
+        "multi_tap2_regen": 0,
+        "pan_2": 127,
+        "multi_tap3_time": 0,
+        "ms_level_3": 0,
+        "multi_tap3_regen": 0,
+        "pan_3": -49,
+        "multi_tap4_time": 0,
+        "ms_level_4": 0,
+        "multi_tap4_regen": 0,
+        "pan_4": -128,
+        "multi_tap_regen_damping": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B1",
+      "to": "C2"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    },
+    {
+      "from": "C2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit D's Mod2 Cntrl-7 to ms Level 95..127 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

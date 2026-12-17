@@ -1,0 +1,76 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 079 - Rotary Speaker and Plate",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "79",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_rotating_speaker",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "rotating_speaker_slow_speed": 3,
+        "rotating_speaker_fast_speed": 41,
+        "rotating_speaker_speed": 0,
+        "rotating_speaker_inertia": 86,
+        "distortion_level_in": 40,
+        "d_b_out": 0,
+        "rotating_speaker_distort_tone": 29,
+        "rotating_speaker_stereo_spread": 127
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 26.66,
+        "output": -1.47
+      },
+      "knobs": {
+        "large_plate_decay_sec": 85,
+        "plate_predelay_time": 20,
+        "large_plate_hf_damping": 26,
+        "large_plate_hf_bandwidth": 81,
+        "plate_diffsn1": 80,
+        "diffusion2": 88,
+        "plate_decay_definition": 50,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-7 to Rotating Speaker Speed 0..127 %, Mod2 Cntrl-6 to dB Out 0..25 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

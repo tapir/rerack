@@ -1,0 +1,71 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 087 - Exciter and Delay",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "87",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_vanderpol_filter",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 10.29,
+        "output": -1.29
+      },
+      "knobs": {
+        "high_pass_fc": 42,
+        "low_pass_fc": 29,
+        "filter_gain_db": 21
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_eq_ddl_with_lfo",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -0.08
+      },
+      "knobs": {
+        "ddl_lfoleft_delay_time_ms": 600,
+        "ddl_lforight_delay_time_ms": 400,
+        "ddl_lfolforate": 57,
+        "width": 0,
+        "left_right_lfo": 0,
+        "ddl_lfodelay_regen": 0,
+        "ddl_lfocross_regen": 53,
+        "ddl_lforegen_damping": 0,
+        "ddl_lforight_delay_input": 1,
+        "ddl_lforight_output_level": 127,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ]
+}

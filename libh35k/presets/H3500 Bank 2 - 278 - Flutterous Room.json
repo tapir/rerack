@@ -1,0 +1,46 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 2 - 278 - Flutterous Room",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 2",
+    "number": "278",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_stereoshift",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -1.04
+      },
+      "knobs": {
+        "feedback": 57,
+        "pitch": 8,
+        "delay": 10,
+        "low_note": 12,
+        "high_note": 2,
+        "source": 90,
+        "deglitch_mode": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "The stored mix is dry. The strip starts at 50% to hear the effect."
+  ]
+}

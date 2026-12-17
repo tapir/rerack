@@ -1,0 +1,41 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 5 - 541 - Echo Ramp",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 5",
+    "number": "541",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_longdigiplex",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "delay": 1400,
+        "feedback": 85,
+        "repeat": 1,
+        "glide_speed": 50,
+        "glide_enable": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

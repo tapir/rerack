@@ -1,0 +1,83 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 076 - Delay and Reverb 2",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "76",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_ddl_with_lfo",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -0.08
+      },
+      "knobs": {
+        "ddl_lfoleft_delay_time_ms": 600,
+        "ddl_lforight_delay_time_ms": 400,
+        "ddl_lfolforate": 3,
+        "width": 73,
+        "left_right_lfo": 0,
+        "ddl_lfodelay_regen": -59,
+        "ddl_lfocross_regen": 76,
+        "ddl_lforegen_damping": 0,
+        "ddl_lforight_delay_input": 1,
+        "ddl_lforight_output_level": 127,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 70.15,
+        "output": -1.26
+      },
+      "knobs": {
+        "large_plate_decay_sec": 85,
+        "plate_predelay_time": 20,
+        "large_plate_hf_damping": 26,
+        "large_plate_hf_bandwidth": 81,
+        "plate_diffsn1": 80,
+        "diffusion2": 88,
+        "plate_decay_definition": 50,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to Mix 49..127 %, Mod2 Cntrl-7 to Large PlateDecay sec 85..127 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

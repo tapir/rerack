@@ -1,0 +1,30 @@
+[submodule "rerack-plugin/lib/iplug2"]
+	path = rerack-plugin/lib/iplug2
+	url = https://github.com/iPlug2/iPlug2.git
+	shallow = true
+	archive-rev = 533d99def597952eb046becd70c86adc34090ff2
+[submodule "rerack-plugin/lib/vst3sdk/base"]
+	path = rerack-plugin/lib/vst3sdk/base
+	url = https://github.com/steinbergmedia/vst3_base.git
+	shallow = true
+	archive-rev = fcf9da0bd27a16f7f03773a3a39822f28f5c8477
+[submodule "rerack-plugin/lib/vst3sdk/pluginterfaces"]
+	path = rerack-plugin/lib/vst3sdk/pluginterfaces
+	url = https://github.com/steinbergmedia/vst3_pluginterfaces.git
+	shallow = true
+	archive-rev = 4f547e8e102b47de4a8b8aaf343c73b700786372
+[submodule "rerack-plugin/lib/vst3sdk/public.sdk"]
+	path = rerack-plugin/lib/vst3sdk/public.sdk
+	url = https://github.com/steinbergmedia/vst3_public_sdk.git
+	shallow = true
+	archive-rev = 586dc5e6c8012c3e4b01c79389375cbe96bdb1da
+[submodule "rerack-plugin/lib/clap"]
+	path = rerack-plugin/lib/clap
+	url = https://github.com/free-audio/clap.git
+	shallow = true
+	archive-rev = e0657772aac32bb40ab383d9bc2e342ee77aab6a
+[submodule "rerack-plugin/lib/clap-helpers"]
+	path = rerack-plugin/lib/clap-helpers
+	url = https://github.com/free-audio/clap-helpers.git
+	shallow = true
+	archive-rev = a380c978f429103e08afc1d17e9efbf3e3c96ee2

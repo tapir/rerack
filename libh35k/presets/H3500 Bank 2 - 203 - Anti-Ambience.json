@@ -1,0 +1,43 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 2 - 203 - Anti-Ambience",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 2",
+    "number": "203",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_reverseshift",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "left_feedback": 70,
+        "right_feedback": 70,
+        "left_pitch": 9,
+        "left_length": 237,
+        "right_pitch": -8,
+        "right_length": 371,
+        "sustain": 1
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 050 - 3.3 Second Delay 2U",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "50",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_ddl_2u",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 56.13,
+        "output": 0.84
+      },
+      "knobs": {
+        "delay_time_ms": 3668,
+        "regen": 8,
+        "pan": 0,
+        "damping": 13,
+        "mode": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

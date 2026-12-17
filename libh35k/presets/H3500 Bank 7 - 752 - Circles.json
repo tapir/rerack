@@ -1,0 +1,85 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 7 - 752 - Circles",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 7",
+    "number": "752",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_ultratap",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "length": 25,
+        "diffusor": 0,
+        "width": 100,
+        "stereo": 0,
+        "spacing": 0,
+        "weights": 0,
+        "pans": 0,
+        "tap_delay[0]": 0,
+        "tap_delay[1]": 2300,
+        "tap_delay[2]": 2300,
+        "tap_delay[3]": 2300,
+        "tap_delay[4]": 2300,
+        "tap_delay[5]": 2300,
+        "tap_delay[6]": 2300,
+        "tap_delay[7]": 0,
+        "tap_delay[8]": 0,
+        "tap_delay[9]": 0,
+        "tap_delay[10]": 0,
+        "tap_delay[11]": 0,
+        "tap_level[0]": 850,
+        "tap_level[1]": 1000,
+        "tap_level[2]": 1000,
+        "tap_level[3]": 850,
+        "tap_level[4]": 550,
+        "tap_level[5]": 550,
+        "tap_level[6]": 0,
+        "tap_level[7]": 0,
+        "tap_level[8]": 0,
+        "tap_level[9]": 0,
+        "tap_level[10]": 0,
+        "tap_level[11]": 0,
+        "pan[0]": -11,
+        "pan[1]": -4,
+        "pan[2]": 4,
+        "pan[3]": 11,
+        "pan[4]": 4,
+        "pan[5]": -4,
+        "pan[6]": 0,
+        "pan[7]": 0,
+        "pan[8]": 0,
+        "pan[9]": 0,
+        "pan[10]": 0,
+        "pan[11]": 0,
+        "allpass[0]": 0,
+        "allpass[1]": 0,
+        "allpass[2]": 0,
+        "allpass[3]": 0,
+        "feedback": 0,
+        "fb_tap": 7
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

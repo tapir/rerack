@@ -1,0 +1,167 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 4U - 067 - Rockabilly Mixdown",
+  "source": {
+    "device": "DP/4",
+    "bank": "4U",
+    "number": "67",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "settings": {
+    "master_output": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_small_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "small_plate_decay_sec": 40,
+        "plate_predelay_time": 0,
+        "small_plate_hf_damping": 0,
+        "small_plate_hf_bandwidth": 127,
+        "plate_diffsn1": 33,
+        "diffusion2": 44,
+        "plate_decay_definition": 66,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_small_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "small_plate_decay_sec": 53,
+        "plate_predelay_time": 0,
+        "small_plate_hf_damping": 58,
+        "small_plate_hf_bandwidth": 89,
+        "plate_diffsn1": 33,
+        "diffusion2": 44,
+        "plate_decay_definition": 40,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 63,
+        "plate_predelay_time": 0,
+        "large_plate_hf_damping": 0,
+        "large_plate_hf_bandwidth": 121,
+        "plate_diffsn1": 99,
+        "diffusion2": 99,
+        "plate_decay_definition": 45,
+        "early_ref_levels": 54,
+        "early_ref_levels_2": 32,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "D2",
+      "unit": "DP/4",
+      "effect": "dp4_dual_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "left_input_delay_time_ms": 114,
+        "knob_3": 34,
+        "left_input_delay_regen": 0,
+        "pan": -128,
+        "right_input_delay_time_ms": 124,
+        "knob_8": 83,
+        "right_input_delay_regen": 0,
+        "pan_2": 127,
+        "dual_delay_cross_regen": 0,
+        "dual_delay_regen_damping": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "A2",
+      "pins": [
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "C2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "C2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "D2",
+      "pins": [
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "D2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "4 sources: A and B use L and R. The second pair reuses the host inputs instead of jacks 3 and 4."
+  ]
+}

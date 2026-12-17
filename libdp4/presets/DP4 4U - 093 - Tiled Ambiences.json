@@ -1,0 +1,174 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 4U - 093 - Tiled Ambiences",
+  "source": {
+    "device": "DP/4",
+    "bank": "4U",
+    "number": "93",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -0.08
+      },
+      "knobs": {
+        "room_decay_sec": 95,
+        "room_predelay_time": 0,
+        "room_lf_decay_time": -13,
+        "room_hf_damping": 7,
+        "room_hf_bandwidth": 123,
+        "room_diffusn1": 99,
+        "diffusion2": 30,
+        "room_decay_definition": 57,
+        "room_detune_rate": 20,
+        "depth": 23,
+        "room_primary_send": -90,
+        "ref1_time": 3,
+        "ms_level": 32,
+        "send": 49,
+        "ref2_time": 4,
+        "ms_level_2": 64,
+        "send_2": 49,
+        "position_balance": 123,
+        "position_balance_2": -19,
+        "position_balance_3": 7
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 71.78,
+        "output": -1.37
+      },
+      "knobs": {
+        "room_decay_sec": 55,
+        "room_predelay_time": 26,
+        "room_lf_decay_time": -87,
+        "room_hf_damping": 7,
+        "room_hf_bandwidth": 123,
+        "room_diffusn1": 40,
+        "diffusion2": 30,
+        "room_decay_definition": 57,
+        "room_detune_rate": 20,
+        "depth": 23,
+        "room_primary_send": -90,
+        "ref1_time": 3,
+        "ms_level": 32,
+        "send": 49,
+        "ref2_time": 4,
+        "ms_level_2": 64,
+        "send_2": 49,
+        "position_balance": 123,
+        "position_balance_2": -19,
+        "position_balance_3": 7
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 71.78,
+        "output": -1.37
+      },
+      "knobs": {
+        "room_decay_sec": 99,
+        "room_predelay_time": 155,
+        "room_lf_decay_time": 7,
+        "room_hf_damping": 4,
+        "room_hf_bandwidth": 50,
+        "room_diffusn1": 40,
+        "diffusion2": 30,
+        "room_decay_definition": 66,
+        "room_detune_rate": 20,
+        "depth": 23,
+        "room_primary_send": -128,
+        "ref1_time": 3,
+        "ms_level": 32,
+        "send": 49,
+        "ref2_time": 4,
+        "ms_level_2": 64,
+        "send_2": 49,
+        "position_balance": 123,
+        "position_balance_2": -19,
+        "position_balance_3": 7
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 71.78,
+        "output": -1.37
+      },
+      "knobs": {
+        "room_decay_sec": 113,
+        "room_predelay_time": 4,
+        "room_lf_decay_time": -23,
+        "room_hf_damping": 4,
+        "room_hf_bandwidth": 123,
+        "room_diffusn1": 40,
+        "diffusion2": 30,
+        "room_decay_definition": 57,
+        "room_detune_rate": 20,
+        "depth": 23,
+        "room_primary_send": -90,
+        "ref1_time": 3,
+        "ms_level": 32,
+        "send": 49,
+        "ref2_time": 4,
+        "ms_level_2": 64,
+        "send_2": 49,
+        "position_balance": 123,
+        "position_balance_2": -19,
+        "position_balance_3": 7
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "A plays in stereo. To audition another unit, bypass A and enable B, C or D.",
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 63..127 %, Mod2 Cntrl-7 to Room Decay sec 32..48 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to Mix 63..127 %, Mod2 Cntrl-7 to Room Decay sec 32..48 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit C's Mod1 Cntrl-6 to Mix 63..127 %, Mod2 Cntrl-7 to Room Decay sec 32..48 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit D's Mod1 Cntrl-6 to Mix 63..127 %, Mod2 Cntrl-7 to Room Decay sec 32..48 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

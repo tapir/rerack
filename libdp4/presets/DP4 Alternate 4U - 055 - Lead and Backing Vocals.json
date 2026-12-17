@@ -1,0 +1,195 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 4U - 055 - Lead and Backing Vocals",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 4U",
+    "number": "55",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "settings": {
+    "master_output": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_pitchshift_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "pitch_shift_vc1_semi": 0,
+        "fine": -9,
+        "pitch_shift_vc1_level": 108,
+        "pan": 0,
+        "pitch_shift_vc2_semi": 8,
+        "fine_2": 108,
+        "pitch_shift_vc2_level": 5,
+        "pan_2": 2,
+        "pitch_shift_dry_level_to_ddl": 88,
+        "pitch_shift_left_delay_time_ms": 300,
+        "pitch_shift_right_delay_time_ms": 1500,
+        "pitch_shift_delay_mix": 0,
+        "regen": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 54.11,
+        "output": -0.33
+      },
+      "knobs": {
+        "large_plate_decay_sec": 97,
+        "plate_predelay_time": 6,
+        "large_plate_hf_damping": 59,
+        "large_plate_hf_bandwidth": 69,
+        "plate_diffsn1": 76,
+        "diffusion2": 82,
+        "plate_decay_definition": 38,
+        "early_ref_levels": 37,
+        "early_ref_levels_2": -29,
+        "early_ref_levels_3": -34,
+        "early_ref_levels_4": 29,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_pitch_shifter",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "pitch_shifter_vc1_semi": 0,
+        "fine": 11,
+        "pitch_shifter_vc1_level": 127,
+        "pan": -127,
+        "pitch_shifter_vc2_semi": 0,
+        "fine_2": -12,
+        "pitch_shifter_vc2_level": 127,
+        "pan_2": 127,
+        "delay_vs_quality": 1,
+        "pitch_shifter_lforate": 0,
+        "width": 0
+      }
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_nonlin_reverb1",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 25.16,
+        "output": -1.55
+      },
+      "knobs": {
+        "env_levels_1_5": 77,
+        "env_levels_1_5_2": 82,
+        "env_levels_1_5_3": 99,
+        "env_levels_1_5_4": 114,
+        "env_levels_1_5_5": 127,
+        "env_levels_6_9": 96,
+        "env_levels_6_9_2": 64,
+        "env_levels_6_9_3": 32,
+        "env_levels_6_9_4": 0,
+        "non_lin_hf_damping": 29,
+        "non_lin_hf_bandwidth": 94,
+        "nlin_diffusn1": 82,
+        "diffusion2": 83,
+        "nlin_density1": 77,
+        "density2": 18,
+        "non_lin_primary_send": 73,
+        "ref1_time": 39,
+        "ms_send": 73,
+        "ref2_time": 89,
+        "ms_send_2": 82,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "D2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -0.0
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "D2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "D2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "A2",
+      "pins": [
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "B1",
+      "to": "C2",
+      "pins": [
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    },
+    {
+      "from": "C2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Two sources: mono AB uses L, mono CD uses R. Stereo pairs share the host inputs. Both returns feed stereo out.",
+    "catalog_window: dp4_pitchshift_ddl.pitch_shift_right_delay_time_ms stores 2339, the catalog allows 0..1500, so the block is clamped"
+  ]
+}

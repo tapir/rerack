@@ -1,0 +1,47 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 1U - 084 - Wet Chorus",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 1U",
+    "number": "84",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_voice_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 54.11,
+        "output": -0.33
+      },
+      "knobs": {
+        "k_8_v_chorus_lforate": 5,
+        "width": 103,
+        "k_8_v_chorus_stereo_spread": 127,
+        "k_8_v_chorus_regen": 17,
+        "k_8_v_chorus_left_regen_time_ms": 300,
+        "k_8_v_chorus_right_regen_time_ms": 300,
+        "k_8_v_chorus_delay_regen": 61
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to 8V Chorus LFORate 13..68 %, Mod2 Cntrl-7 to 8V Chorus Delay Regen 17..0 %; at rest the controller sits at its own value and the knobs play as stored",
+    "source_config: a 1U record carries no config type, so the OS plays it with the config in force, which a cold start leaves at 1 Source with its AB/CD byte clear: that feeds the CD pair from the AB pair and mutes output jacks 1/2. The export pins the parallel 1 Source config, where the unit hears input jacks 1/2 and its own window reaches jacks 1/2"
+  ]
+}

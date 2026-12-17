@@ -1,0 +1,170 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 4U - 058 - Drums Keys",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 4U",
+    "number": "58",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "settings": {
+    "master_output": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -7.59
+      },
+      "knobs": {
+        "room_decay_sec": 18,
+        "room_predelay_time": 1,
+        "room_lf_decay_time": 0,
+        "room_hf_damping": 40,
+        "room_hf_bandwidth": 66,
+        "room_diffusn1": 32,
+        "diffusion2": 64,
+        "room_decay_definition": 36,
+        "room_detune_rate": 18,
+        "depth": 8,
+        "room_primary_send": 113,
+        "ref1_time": 55,
+        "ms_level": 0,
+        "send": 0,
+        "ref2_time": 25,
+        "ms_level_2": 0,
+        "send_2": 0,
+        "position_balance": 0,
+        "position_balance_2": 0,
+        "position_balance_3": 127
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "room_decay_sec": 22,
+        "room_predelay_time": 0,
+        "room_lf_decay_time": 2,
+        "room_hf_damping": 39,
+        "room_hf_bandwidth": 120,
+        "room_diffusn1": 50,
+        "diffusion2": 50,
+        "room_decay_definition": 27,
+        "room_detune_rate": 15,
+        "depth": 13,
+        "room_primary_send": 96,
+        "ref1_time": 14,
+        "ms_level": 53,
+        "send": 39,
+        "ref2_time": 21,
+        "ms_level_2": 48,
+        "send_2": 39,
+        "position_balance": 127,
+        "position_balance_2": -90,
+        "position_balance_3": 7
+      }
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 91,
+        "plate_predelay_time": 16,
+        "large_plate_hf_damping": 61,
+        "large_plate_hf_bandwidth": 90,
+        "plate_diffsn1": 89,
+        "diffusion2": 80,
+        "plate_decay_definition": 46,
+        "early_ref_levels": -5,
+        "early_ref_levels_2": 6,
+        "early_ref_levels_3": 3,
+        "early_ref_levels_4": -3,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_voice_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 44.87,
+        "output": -0.45
+      },
+      "knobs": {
+        "k_8_v_chorus_lforate": 5,
+        "width": 58,
+        "k_8_v_chorus_stereo_spread": 127,
+        "k_8_v_chorus_regen": 0,
+        "k_8_v_chorus_left_regen_time_ms": 45,
+        "k_8_v_chorus_right_regen_time_ms": 41,
+        "k_8_v_chorus_delay_regen": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B1",
+      "to": "A2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "C2"
+    },
+    {
+      "from": "C2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Two sources: mono AB uses L, mono CD uses R. Stereo pairs share the host inputs. Both returns feed stereo out.",
+    "grid_no_modulators: unit A's Mod2 Cntrl-1 to Volume 0..127 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit B's Mod2 Cntrl-1 to Volume 0..127 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

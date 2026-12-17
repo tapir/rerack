@@ -1,0 +1,27 @@
+*.o
+/build/
+/.codegraph/
+/.ruff_cache/
+__pycache__/
+*.lock
+*.lock~
+
+# Protect legacy root copies as well as downloaded and derived firmware files.
+/DP4_V115_os.bin
+/DP4_V115_ucode.bin
+/Ensoniq DP4 Manual .pdf
+/reverse_engineering/downloads/
+/reverse_engineering/firmware/
+/reverse_engineering/asm/
+/reverse_engineering/callgraph/
+/reverse_engineering/manifest.csv
+/reverse_engineering/memory_map.csv
+/reverse_engineering/entrypoints.csv
+/reverse_engineering/seeds.csv
+/reverse_engineering/ghidra/
+/reverse_engineering/ghidra_analysis/
+/reverse_engineering/third_party/
+
+# User-supplied task notes, not part of the library.
+/PROMPT.md
+/info.txt

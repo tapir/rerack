@@ -1,0 +1,151 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 3U - 053 - Phase Flange Reverb",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 3U",
+    "number": "53",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 84,
+        "plate_predelay_time": 20,
+        "large_plate_hf_damping": 26,
+        "large_plate_hf_bandwidth": 81,
+        "plate_diffsn1": 80,
+        "diffusion2": 88,
+        "plate_decay_definition": 50,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_flanger",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 97.42,
+        "output": -1.12
+      },
+      "knobs": {
+        "flanger_lforate": 54,
+        "width": 14,
+        "flanger_center": 11,
+        "flanger_regen": 72
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_eq_panner_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "panner_rate": 65,
+        "width": 91,
+        "left_right_lfo": 0,
+        "panner_sample_hold_rate": 100,
+        "panner_left_delay_time_ms": 200,
+        "panner_right_delay_time_ms": 300,
+        "panner_delay_regen": 0,
+        "panner_left_echo_time_ms": 1000,
+        "panner_right_echo_time_ms": 750,
+        "panner_echo_level": 0,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_phaser_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 63.96,
+        "output": -1.06
+      },
+      "knobs": {
+        "phaser_lforate": 16,
+        "width": 25,
+        "phaser_center": 95,
+        "phaser_feedback": 109,
+        "phaser_notch_depth": 127,
+        "left_right_lfo": 1,
+        "phaser_sample_hold_rate": 0,
+        "phaser_left_delay_time_ms": 375,
+        "phaser_right_delay_time_ms": 500,
+        "phaser_delay_feedback": 8
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -1.25
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "A2",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit C's Mod1 Cntrl-6 to PannerRate 36..109 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

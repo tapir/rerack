@@ -1,0 +1,67 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Intellifex LTD - 084 - Spare Change",
+  "source": {
+    "device": "Intellifex LTD",
+    "bank": "Hush;Delay;Ducker",
+    "number": "84",
+    "firmware": "Intellifex LTD v1.0"
+  },
+  "settings": {
+    "master_input": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Intellifex LTD",
+      "effect": "ifx_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 73.31,
+        "output": 1.79
+      },
+      "knobs": {
+        "hush": 1,
+        "hush_threshold": 8,
+        "hush_release": 5,
+        "delay": 1,
+        "mute_type": 0,
+        "level1": 58,
+        "pan1": 0,
+        "time1": 75,
+        "regen1": 46,
+        "level2": 58,
+        "pan2": 100,
+        "time2": 50,
+        "regen2": 52,
+        "delay_type": 0,
+        "hf_damp": 12,
+        "ducker": 1,
+        "ducker_sensitivity": 20,
+        "ducker_attenuation": 19,
+        "ducker_release": 8
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR",
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Both direct and wet paths receive the mean of L and R."
+  ]
+}

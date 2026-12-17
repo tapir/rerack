@@ -1,0 +1,49 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 4 - 448 - Grif Random",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 4",
+    "number": "448",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_dualshift",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -1.04
+      },
+      "knobs": {
+        "left_feedback": 0,
+        "right_feedback": 0,
+        "left_pitch": 0,
+        "left_delay": 19,
+        "right_pitch": 1,
+        "right_delay": 46,
+        "low_note": 24,
+        "high_note": 0,
+        "source": 80,
+        "sustain": 1
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "The stored mix is dry. The strip starts at 50% to hear the effect."
+  ]
+}

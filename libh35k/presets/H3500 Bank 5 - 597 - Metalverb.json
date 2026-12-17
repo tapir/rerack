@@ -1,0 +1,85 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 5 - 597 - Metalverb",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 5",
+    "number": "597",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_ultratap",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "length": 1,
+        "diffusor": 0,
+        "width": 0,
+        "stereo": 1,
+        "spacing": 0,
+        "weights": 0,
+        "pans": 0,
+        "tap_delay[0]": 1000,
+        "tap_delay[1]": 1000,
+        "tap_delay[2]": 1000,
+        "tap_delay[3]": 1000,
+        "tap_delay[4]": 1000,
+        "tap_delay[5]": 1000,
+        "tap_delay[6]": 1000,
+        "tap_delay[7]": 1000,
+        "tap_delay[8]": 1000,
+        "tap_delay[9]": 1000,
+        "tap_delay[10]": 1000,
+        "tap_delay[11]": 1000,
+        "tap_level[0]": 1000,
+        "tap_level[1]": -1000,
+        "tap_level[2]": 1000,
+        "tap_level[3]": -1000,
+        "tap_level[4]": 1000,
+        "tap_level[5]": -1000,
+        "tap_level[6]": 1000,
+        "tap_level[7]": -1000,
+        "tap_level[8]": 1000,
+        "tap_level[9]": -1000,
+        "tap_level[10]": -1000,
+        "tap_level[11]": -1000,
+        "pan[0]": -11,
+        "pan[1]": -9,
+        "pan[2]": -7,
+        "pan[3]": -5,
+        "pan[4]": -3,
+        "pan[5]": -1,
+        "pan[6]": 1,
+        "pan[7]": 3,
+        "pan[8]": 5,
+        "pan[9]": 7,
+        "pan[10]": 9,
+        "pan[11]": 11,
+        "allpass[0]": 127,
+        "allpass[1]": 130,
+        "allpass[2]": 79,
+        "allpass[3]": 35,
+        "feedback": 0,
+        "fb_tap": 3
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

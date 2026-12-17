@@ -1,0 +1,85 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 4 - 420 - Swept Panner",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 4",
+    "number": "420",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_sweptcombs",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "m_delay": 0,
+        "m_rate": 2,
+        "m_depth": 50,
+        "m_fdback": 0,
+        "image": 0,
+        "repeat": 1,
+        "glide_speed": 20,
+        "glide_enable": 0,
+        "stereo": 0,
+        "rate[0]": 9,
+        "rate[1]": 8,
+        "rate[2]": 7,
+        "rate[3]": 6,
+        "rate[4]": 5,
+        "rate[5]": 4,
+        "depth[0]": 40,
+        "depth[1]": 40,
+        "depth[2]": 40,
+        "depth[3]": 40,
+        "depth[4]": 40,
+        "depth[5]": 40,
+        "delay[0]": 200,
+        "delay[1]": 102,
+        "delay[2]": 114,
+        "delay[3]": 126,
+        "delay[4]": 158,
+        "delay[5]": 182,
+        "fdback[0]": -100,
+        "fdback[1]": 100,
+        "fdback[2]": 100,
+        "fdback[3]": 100,
+        "fdback[4]": 100,
+        "fdback[5]": 100,
+        "pan[0]": -11,
+        "pan[1]": 11,
+        "pan[2]": -11,
+        "pan[3]": 11,
+        "pan[4]": -11,
+        "pan[5]": 11,
+        "level[0]": 100,
+        "level[1]": 0,
+        "level[2]": 0,
+        "level[3]": 0,
+        "level[4]": 0,
+        "level[5]": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "delay[0] 240 is outside the catalog window 0..200 and is exported clamped",
+    "Image is swept by a modulation source that no knob carries"
+  ]
+}

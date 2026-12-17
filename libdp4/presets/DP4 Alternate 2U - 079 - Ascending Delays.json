@@ -1,0 +1,141 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 2U - 079 - Ascending Delays",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 2U",
+    "number": "79",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_pitchshift_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "pitch_shift_vc1_semi": 7,
+        "fine": 0,
+        "pitch_shift_vc1_level": 127,
+        "pan": -128,
+        "pitch_shift_vc2_semi": -5,
+        "fine_2": 0,
+        "pitch_shift_vc2_level": 127,
+        "pan_2": 127,
+        "pitch_shift_dry_level_to_ddl": 88,
+        "pitch_shift_left_delay_time_ms": 375,
+        "pitch_shift_right_delay_time_ms": 500,
+        "pitch_shift_delay_mix": 31,
+        "regen": 88
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_phaser_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "phaser_lforate": 22,
+        "width": 75,
+        "phaser_center": 0,
+        "phaser_feedback": 68,
+        "phaser_notch_depth": 80,
+        "left_right_lfo": 1,
+        "phaser_sample_hold_rate": 40,
+        "phaser_left_delay_time_ms": 369,
+        "phaser_right_delay_time_ms": 738,
+        "phaser_delay_feedback": -40
+      }
+    },
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_pitchshift_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "pitch_shift_vc1_semi": 7,
+        "fine": 0,
+        "pitch_shift_vc1_level": 127,
+        "pan": -128,
+        "pitch_shift_vc2_semi": -5,
+        "fine_2": 0,
+        "pitch_shift_vc2_level": 127,
+        "pan_2": 127,
+        "pitch_shift_dry_level_to_ddl": 88,
+        "pitch_shift_left_delay_time_ms": 375,
+        "pitch_shift_right_delay_time_ms": 500,
+        "pitch_shift_delay_mix": 31,
+        "regen": 88
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_phaser_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -21.25
+      },
+      "knobs": {
+        "phaser_lforate": 22,
+        "width": 75,
+        "phaser_center": 0,
+        "phaser_feedback": 68,
+        "phaser_notch_depth": 80,
+        "left_right_lfo": 1,
+        "phaser_sample_hold_rate": 40,
+        "phaser_left_delay_time_ms": 369,
+        "phaser_right_delay_time_ms": 738,
+        "phaser_delay_feedback": -40
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B1",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "AB feedback 1: one extra pass at -21.25 dB replaces the repeating return.",
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to PhaserFeedback 98..118 %, Mod2 Cntrl-7 to PhaserDelayFeedback 44..63 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

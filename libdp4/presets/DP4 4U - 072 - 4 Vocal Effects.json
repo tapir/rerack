@@ -1,0 +1,182 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 4U - 072 - 4 Vocal Effects",
+  "source": {
+    "device": "DP/4",
+    "bank": "4U",
+    "number": "72",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "settings": {
+    "master_output": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 42.85,
+        "output": -0.68
+      },
+      "knobs": {
+        "room_decay_sec": 27,
+        "room_predelay_time": 0,
+        "room_lf_decay_time": -13,
+        "room_hf_damping": 7,
+        "room_hf_bandwidth": 123,
+        "room_diffusn1": 40,
+        "diffusion2": 30,
+        "room_decay_definition": 57,
+        "room_detune_rate": 20,
+        "depth": 23,
+        "room_primary_send": -90,
+        "ref1_time": 3,
+        "ms_level": 32,
+        "send": 49,
+        "ref2_time": 4,
+        "ms_level_2": 64,
+        "send_2": 49,
+        "position_balance": 123,
+        "position_balance_2": -19,
+        "position_balance_3": 7
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_multitap_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 26.66,
+        "output": -1.47
+      },
+      "knobs": {
+        "multi_tap1_time": 42,
+        "ms_level": 127,
+        "multi_tap1_regen": 4,
+        "pan": -128,
+        "multi_tap2_time": 23,
+        "ms_level_2": 127,
+        "multi_tap2_regen": 13,
+        "pan_2": 127,
+        "multi_tap3_time": 74,
+        "ms_level_3": 127,
+        "multi_tap3_regen": 14,
+        "pan_3": -128,
+        "multi_tap4_time": 76,
+        "ms_level_4": 127,
+        "multi_tap4_regen": 2,
+        "pan_4": 127,
+        "multi_tap_regen_damping": 112
+      }
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_dual_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 20.44,
+        "output": -1.51
+      },
+      "knobs": {
+        "left_input_delay_time_ms": 114,
+        "knob_3": 34,
+        "left_input_delay_regen": 0,
+        "pan": -128,
+        "right_input_delay_time_ms": 124,
+        "knob_8": 83,
+        "right_input_delay_regen": 0,
+        "pan_2": 127,
+        "dual_delay_cross_regen": 0,
+        "dual_delay_regen_damping": 0
+      }
+    },
+    {
+      "cell": "D2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_compressor",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "compressor_gaind_b": 2,
+        "comp_ratio_1": 20,
+        "thresholdd_b": -21,
+        "comp_attack": 8,
+        "release": 13,
+        "noise_gate_off_belowd_b": -75,
+        "noise_gate_on_aboved_b": -50,
+        "gate_release_time": 10,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 16,
+        "khz_eq_gain_db": 5,
+        "eq_input_level_trim_db": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "A2",
+      "pins": [
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "C2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "C2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "D2",
+      "pins": [
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "D2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "4 sources: A and B use L and R. The second pair reuses the host inputs instead of jacks 3 and 4.",
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 63..127 %, Mod2 Cntrl-7 to Room Decay sec 32..48 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 2 - 289 - Ghost 3D Delays",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 2",
+    "number": "289",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_ultratap",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "length": 1,
+        "diffusor": 0,
+        "width": 80,
+        "stereo": 0,
+        "spacing": 0,
+        "weights": 0,
+        "pans": 0,
+        "tap_delay[0]": 1000,
+        "tap_delay[1]": 2,
+        "tap_delay[2]": 2000,
+        "tap_delay[3]": 3,
+        "tap_delay[4]": 1000,
+        "tap_delay[5]": 2,
+        "tap_delay[6]": 500,
+        "tap_delay[7]": 2,
+        "tap_delay[8]": 100,
+        "tap_delay[9]": 2,
+        "tap_delay[10]": 100,
+        "tap_delay[11]": 2,
+        "tap_level[0]": 400,
+        "tap_level[1]": -145,
+        "tap_level[2]": 300,
+        "tap_level[3]": -120,
+        "tap_level[4]": 400,
+        "tap_level[5]": -170,
+        "tap_level[6]": 600,
+        "tap_level[7]": -210,
+        "tap_level[8]": 720,
+        "tap_level[9]": -250,
+        "tap_level[10]": 1000,
+        "tap_level[11]": -340,
+        "pan[0]": 11,
+        "pan[1]": -11,
+        "pan[2]": 11,
+        "pan[3]": -11,
+        "pan[4]": 3,
+        "pan[5]": -11,
+        "pan[6]": 0,
+        "pan[7]": 11,
+        "pan[8]": -5,
+        "pan[9]": 11,
+        "pan[10]": -11,
+        "pan[11]": 11,
+        "allpass[0]": 500,
+        "allpass[1]": 500,
+        "allpass[2]": 1667,
+        "allpass[3]": 1891,
+        "feedback": 0,
+        "fb_tap": 2
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 4U - 052 - Select 1U Presets",
+  "source": {
+    "device": "DP/4",
+    "bank": "4U",
+    "number": "52",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -0.08
+      },
+      "knobs": {
+        "room_decay_sec": 32,
+        "room_predelay_time": 5,
+        "room_lf_decay_time": 8,
+        "room_hf_damping": 94,
+        "room_hf_bandwidth": 82,
+        "room_diffusn1": 70,
+        "diffusion2": 76,
+        "room_decay_definition": 34,
+        "room_detune_rate": 16,
+        "depth": 18,
+        "room_primary_send": 127,
+        "ref1_time": 8,
+        "ms_level": 9,
+        "send": 49,
+        "ref2_time": 11,
+        "ms_level_2": 9,
+        "send_2": 30,
+        "position_balance": 58,
+        "position_balance_2": -50,
+        "position_balance_3": 27
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -0.0
+      },
+      "knobs": {}
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -0.0
+      },
+      "knobs": {}
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -0.0
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "A plays in stereo. To audition another unit, bypass A and enable B, C or D.",
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 63..127 %, Mod2 Cntrl-7 to Room Decay sec 32..48 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

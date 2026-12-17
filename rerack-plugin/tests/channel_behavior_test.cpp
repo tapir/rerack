@@ -1,0 +1,108 @@
+#include "EffectEngine.h"
+#include "engine_defaults.h"
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdio>
+#include <vector>
+
+namespace
+{
+using Signal = std::vector<float>;
+struct Pair { Signal left, right; };
+constexpr int frames = 65536;
+
+bool verify (int unit, int index, double hostRate, int variant, const Signal& x, const Signal& y,
+             const Signal& mean, const Signal& silence)
+{
+    const auto& device = getDevice (unit);
+    const auto& effect = device.effects[index];
+    const auto context = getEngineContext (unit, hostRate);
+    const auto rate = context.sample_rate;
+    auto values = engineDefaults (effect);
+    const rr_channels* initial = device.channels (index, values.data(), rate);
+    if (variant >= 0)
+    {
+        const auto& knob = effect.knobs[variant / 2];
+        values[static_cast<std::size_t> (variant / 2)] =
+            engineRaw (knob, variant % 2 == 0 ? knob.min : knob.max);
+        if (initial == device.channels (index, values.data(), rate))
+            return true;
+    }
+    const rr_channels& info = *device.channels (index, values.data(), rate);
+    bool ok = ! channelBadge (info).empty();
+    for (int ch = 0; ch < 2; ++ch)
+    {
+        const WireMask suggested = recommendedRoute (info, ch);
+        if (info.input == RR_IN_AVERAGE)
+            ok = ok && suggested == (ch == 0 ? kWireLL | kWireLR : kWireRL | kWireRR);
+        else if (info.input == RR_IN_LEFT || info.input == RR_IN_RIGHT)
+            ok = ok && suggested == wireBit (ch, info.input == RR_IN_RIGHT ? 1 : 0);
+        else
+            ok = ok && suggested == 0;
+    }
+    const auto render = [&] (const Signal& l, const Signal& r) {
+        Pair result { Signal (frames), Signal (frames) };
+        auto engine = createEffectEngine (unit, index);
+        engine->prepare (context, values.data(), 500.0);
+        ok = ok && engine->isValid();
+        for (int i = 0; i < frames; i += 256)
+            engine->process (l.data() + i, r.data() + i, result.left.data() + i,
+                             result.right.data() + i, 256);
+        if (info.output == RR_OUT_MONO)
+            ok = ok && result.left == result.right;
+        if (info.output == RR_OUT_LEFT)
+            ok = ok && result.right == silence;
+        if (info.output == RR_OUT_RIGHT)
+            ok = ok && result.left == silence;
+        return result;
+    };
+    const auto pair = render (x, y);
+    const auto same = [&] (const Pair& test) {
+        return pair.left == test.left && pair.right == test.right;
+    };
+    switch (info.input)
+    {
+        case RR_IN_LEFT: ok = ok && same (render (x, silence)); break;
+        case RR_IN_RIGHT: ok = ok && same (render (silence, y)); break;
+        case RR_IN_DUAL:
+            ok = ok && pair.left == render (x, silence).left
+                    && pair.right == render (silence, y).right;
+            break;
+        case RR_IN_AVERAGE:
+        case RR_IN_SUM:
+            ok = ok && same (render (mean, mean)) && same (render (y, x));
+            break;
+        default: break;
+    }
+    if (! ok)
+        std::fprintf (stderr, "%s at %u: wet path contradicts %s\n", effect.key, rate, info.detail);
+    return ok;
+}
+} // namespace
+
+int main()
+{
+    Signal x (frames), y (frames), mean (frames), silence (frames);
+    unsigned seed = 59;
+    // Leave room for exact averaging before or after 16-bit input quantisation.
+    const auto sample = [&] {
+        seed = 1664525u * seed + 1013904223u;
+        return static_cast<float> (static_cast<int> (seed >> 22) - 512) / 4096.0f;
+    };
+    for (std::size_t i = 0; i < x.size(); ++i)
+    {
+        x[i] = sample();
+        y[i] = sample();
+        mean[i] = (x[i] + y[i]) * 0.5f;
+    }
+    int failures = 0;
+    for (int unit = 0; unit < kUnitCount; ++unit)
+        for (int effect = 0; effect < getEffectCount (unit); ++effect)
+            for (double rate : { 44100.0, 48000.0, 88200.0, 96000.0 })
+                for (int variant = -1; variant < 2 * getEffectInfo (unit, effect).knobCount; ++variant)
+                    failures += ! verify (unit, effect, rate, variant, x, y, mean, silence);
+    std::printf ("channel_behavior_test: %d contradictions\n", failures);
+    return failures != 0;
+}

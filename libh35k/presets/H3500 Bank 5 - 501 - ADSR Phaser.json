@@ -1,0 +1,52 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 5 - 501 - ADSR Phaser",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 5",
+    "number": "501",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_phaser",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "mix": 50,
+        "feedback": 0,
+        "sweep_rate": 40,
+        "env_decay": 100,
+        "adsr_rate": 1000,
+        "mode": 2,
+        "sweep_bottom": 0,
+        "sweep_top": 1000,
+        "adsr_attack": 200,
+        "adsr_decay": 200,
+        "adsr_sustain": 0,
+        "adsr_release": 10000,
+        "attack_threshold": 60,
+        "release_threshold": 40,
+        "env_channel": 0,
+        "env_exponential": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

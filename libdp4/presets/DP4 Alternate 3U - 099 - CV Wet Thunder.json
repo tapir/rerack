@@ -1,0 +1,135 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 3U - 099 - CV Wet Thunder",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 3U",
+    "number": "99",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_sine_noise_gen",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -32.64
+      },
+      "knobs": {
+        "sine_noise_gen_sine_freq_hz": 136,
+        "sine_noise_gen_balance": 127,
+        "noise_filter_low_pass_fc": 29,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 6,
+        "treble_fc": 5,
+        "khz_eq_gain_db": -6,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_phaser_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -4.78
+      },
+      "knobs": {
+        "phaser_lforate": 45,
+        "width": 127,
+        "phaser_center": 12,
+        "phaser_feedback": 90,
+        "phaser_notch_depth": 127,
+        "left_right_lfo": 0,
+        "phaser_sample_hold_rate": 0,
+        "phaser_left_delay_time_ms": 750,
+        "phaser_right_delay_time_ms": 500,
+        "phaser_delay_feedback": 0
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_eq_ddl_with_lfo",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 99.77,
+        "output": -0.28
+      },
+      "knobs": {
+        "ddl_lfoleft_delay_time_ms": 700,
+        "ddl_lforight_delay_time_ms": 400,
+        "ddl_lfolforate": 59,
+        "width": 73,
+        "left_right_lfo": 0,
+        "ddl_lfodelay_regen": -65,
+        "ddl_lfocross_regen": 85,
+        "ddl_lforegen_damping": 0,
+        "ddl_lforight_delay_input": 1,
+        "ddl_lforight_output_level": 127,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 104,
+        "plate_predelay_time": 108,
+        "large_plate_hf_damping": 0,
+        "large_plate_hf_bandwidth": 127,
+        "plate_diffsn1": 66,
+        "diffusion2": 89,
+        "plate_decay_definition": 50,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Sine/Noise Gen Balance 127..66 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

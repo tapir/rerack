@@ -1,0 +1,52 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 1U - 099 - Holy Ascend Delay",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 1U",
+    "number": "99",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_pitchshift_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "pitch_shift_vc1_semi": 1,
+        "fine": 18,
+        "pitch_shift_vc1_level": 127,
+        "pan": -128,
+        "pitch_shift_vc2_semi": 0,
+        "fine_2": 52,
+        "pitch_shift_vc2_level": 127,
+        "pan_2": 127,
+        "pitch_shift_dry_level_to_ddl": 62,
+        "pitch_shift_left_delay_time_ms": 547,
+        "pitch_shift_right_delay_time_ms": 217,
+        "pitch_shift_delay_mix": 64,
+        "regen": -98
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "source_config: a 1U record carries no config type, so the OS plays it with the config in force, which a cold start leaves at 1 Source with its AB/CD byte clear: that feeds the CD pair from the AB pair and mutes output jacks 1/2. The export pins the parallel 1 Source config, where the unit hears input jacks 1/2 and its own window reaches jacks 1/2"
+  ]
+}

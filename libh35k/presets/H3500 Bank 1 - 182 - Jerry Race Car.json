@@ -1,0 +1,68 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 1 - 182 - Jerry Race Car",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 1",
+    "number": "182",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_multishift",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "left_pitch": -15,
+        "left_pitch_delay": 0,
+        "left_delay": 11,
+        "right_pitch": 0,
+        "right_pitch_delay": 0,
+        "right_delay": 0,
+        "feedback": 285,
+        "image": 100,
+        "left_pitch_level": 70,
+        "right_pitch_level": 70,
+        "left_delay_level": 70,
+        "right_delay_level": 70,
+        "left_pitch_pan": 0,
+        "right_pitch_pan": 20,
+        "left_delay_pan": 7,
+        "right_delay_pan": 14,
+        "left_feedback_1": 70,
+        "left_feedback_2": 70,
+        "left_feedback_1_source": 1,
+        "left_feedback_2_source": 3,
+        "right_feedback_1": -70,
+        "right_feedback_2": 70,
+        "right_feedback_1_source": 1,
+        "right_feedback_2_source": 3,
+        "left_direction": 0,
+        "left_xfade": 1,
+        "left_deglitch": 1,
+        "left_splice": 25,
+        "right_direction": 0,
+        "right_xfade": 1,
+        "right_deglitch": 1,
+        "right_splice": 25
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

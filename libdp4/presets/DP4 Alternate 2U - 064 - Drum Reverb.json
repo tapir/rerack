@@ -1,0 +1,90 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 2U - 064 - Drum Reverb",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 2U",
+    "number": "64",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_nonlin_reverb1",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -6.19
+      },
+      "knobs": {
+        "env_levels_1_5": 0,
+        "env_levels_1_5_2": 44,
+        "env_levels_1_5_3": 127,
+        "env_levels_1_5_4": 127,
+        "env_levels_1_5_5": 127,
+        "env_levels_6_9": 127,
+        "env_levels_6_9_2": 127,
+        "env_levels_6_9_3": 100,
+        "env_levels_6_9_4": 0,
+        "non_lin_hf_damping": 43,
+        "non_lin_hf_bandwidth": 55,
+        "nlin_diffusn1": 55,
+        "diffusion2": 40,
+        "nlin_density1": 84,
+        "density2": 37,
+        "non_lin_primary_send": 127,
+        "ref1_time": 10,
+        "ms_send": 0,
+        "ref2_time": 14,
+        "ms_send_2": 0,
+        "left_right_balance": -40
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 81,
+        "plate_predelay_time": 0,
+        "large_plate_hf_damping": 62,
+        "large_plate_hf_bandwidth": 80,
+        "plate_diffsn1": 99,
+        "diffusion2": 99,
+        "plate_decay_definition": 59,
+        "early_ref_levels": 27,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    }
+  ]
+}

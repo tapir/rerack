@@ -1,0 +1,49 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 1U - 098 - Wild Solo Phaser",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 1U",
+    "number": "98",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_phaser_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -1.97
+      },
+      "knobs": {
+        "phaser_lforate": 79,
+        "width": 87,
+        "phaser_center": 4,
+        "phaser_feedback": 116,
+        "phaser_notch_depth": 99,
+        "left_right_lfo": 1,
+        "phaser_sample_hold_rate": 73,
+        "phaser_left_delay_time_ms": 369,
+        "phaser_right_delay_time_ms": 246,
+        "phaser_delay_feedback": 7
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "source_config: a 1U record carries no config type, so the OS plays it with the config in force, which a cold start leaves at 1 Source with its AB/CD byte clear: that feeds the CD pair from the AB pair and mutes output jacks 1/2. The export pins the parallel 1 Source config, where the unit hears input jacks 1/2 and its own window reaches jacks 1/2"
+  ]
+}

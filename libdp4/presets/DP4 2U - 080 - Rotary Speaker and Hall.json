@@ -1,0 +1,84 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 080 - Rotary Speaker and Hall",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "80",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_rotating_speaker",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "rotating_speaker_slow_speed": 3,
+        "rotating_speaker_fast_speed": 41,
+        "rotating_speaker_speed": 0,
+        "rotating_speaker_inertia": 86,
+        "distortion_level_in": 40,
+        "d_b_out": 0,
+        "rotating_speaker_distort_tone": 37,
+        "rotating_speaker_stereo_spread": 64
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_hall_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 32.42,
+        "output": -1.35
+      },
+      "knobs": {
+        "hall_decay_sec": 47,
+        "hall_predelay_time": 7,
+        "hall_lf_decay_time": 0,
+        "hall_hf_damping": 48,
+        "hall_hf_bandwidth": 72,
+        "hall_diffusn1": 84,
+        "diffusion2": 73,
+        "hall_decay_definition": 37,
+        "hall_detune_rate": 27,
+        "depth": 75,
+        "hall_primary_send": 117,
+        "ref1_time": 28,
+        "ms_level": 13,
+        "send": 22,
+        "ref2_time": 81,
+        "ms_level_2": 1,
+        "send_2": 10,
+        "position_balance": -108,
+        "position_balance_2": 75,
+        "position_balance_3": 73
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-7 to Rotating Speaker Speed 0..127 %, Mod2 Cntrl-6 to dB Out 0..38 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

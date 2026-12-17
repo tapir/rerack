@@ -1,0 +1,85 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Intellifex LTD - 091 - Slow Chorus and Reverb",
+  "source": {
+    "device": "Intellifex LTD",
+    "bank": "Hush;Chorus;Delay;Reverb",
+    "number": "91",
+    "firmware": "Intellifex LTD v1.0"
+  },
+  "settings": {
+    "master_input": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Intellifex LTD",
+      "effect": "ifx_chorus_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 70.48,
+        "output": 0.97
+      },
+      "knobs": {
+        "chorus_level": 56,
+        "delay_level": 58,
+        "reverb_level": 42,
+        "regen_left": 0,
+        "regen_right": 0,
+        "hush": 1,
+        "hush_threshold": 8,
+        "hush_release": 5,
+        "level1": 58,
+        "pan1": 0,
+        "delay1": 1,
+        "depth1": 32,
+        "rate1": 1,
+        "level2": 58,
+        "pan2": 100,
+        "delay2": 7,
+        "depth2": 32,
+        "rate2": 1,
+        "level3": 50,
+        "pan3": 0,
+        "delay3": 10,
+        "depth3": 32,
+        "rate3": 1,
+        "level4": 36,
+        "pan4": 100,
+        "delay4": 135,
+        "depth4": 22,
+        "rate4": 33,
+        "ducker": 0,
+        "ducker_sensitivity": 0,
+        "ducker_attenuation": 58,
+        "ducker_release": 0,
+        "rev_input": 1,
+        "dir_in_pan": 54,
+        "mix_dir_dly": 80,
+        "reverb_decay": 70,
+        "hf_damp": 40
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR",
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Both direct and wet paths receive the mean of L and R."
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 1U - 067 - Gated Reverb",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 1U",
+    "number": "67",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_gated_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 26.66,
+        "output": -1.47
+      },
+      "knobs": {
+        "gate_attack": 0,
+        "hold_time": 0,
+        "gate_decay": 98,
+        "s_releas_time": 19,
+        "gated_trigger_thresholdd_b": -28,
+        "gated_retrigger_thresholdd_b": -27,
+        "gated_hf_damping": 87,
+        "gated_diffus1": 99,
+        "diffusion2": 99,
+        "gated_decay_definition": 52,
+        "gated_slapback": 500,
+        "ms_level": 0,
+        "early_refs": 0,
+        "early_refs_2": 0,
+        "early_refs_3": 0,
+        "early_refs_4": 0,
+        "left_right_balance": -7
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "source_config: a 1U record carries no config type, so the OS plays it with the config in force, which a cold start leaves at 1 Source with its AB/CD byte clear: that feeds the CD pair from the AB pair and mutes output jacks 1/2. The export pins the parallel 1 Source config, where the unit hears input jacks 1/2 and its own window reaches jacks 1/2"
+  ]
+}

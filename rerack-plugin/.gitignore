@@ -1,0 +1,5 @@
+build/
+.codegraph/
+lib/aaxsdk/*
+!lib/aaxsdk/PLACE_AAX_SDK_HERE
+__pycache__/

@@ -1,0 +1,69 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 2U - 074 - Flanged Reverb 2",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 2U",
+    "number": "74",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 81,
+        "plate_predelay_time": 0,
+        "large_plate_hf_damping": 62,
+        "large_plate_hf_bandwidth": 80,
+        "plate_diffsn1": 99,
+        "diffusion2": 99,
+        "plate_decay_definition": 59,
+        "early_ref_levels": 27,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_flanger",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 34.2,
+        "output": -1.21
+      },
+      "knobs": {
+        "flanger_lforate": 21,
+        "width": 8,
+        "flanger_center": 1,
+        "flanger_regen": 7
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ]
+}

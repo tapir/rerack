@@ -1,0 +1,83 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 082 - Sparkles and Reverbs",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "82",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_chorus_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "chorus_lforate": 36,
+        "width": 9,
+        "chorus_center": 57,
+        "left_right_lfo": 0,
+        "chorus_left_delay_time_ms": 500,
+        "chorus_right_delay_time_ms": 375,
+        "chorus_delay_regen": 57,
+        "chorus_left_echo_time_ms": 1000,
+        "chorus_right_echo_time_ms": 750,
+        "chorus_echo_level": 0,
+        "bass_fc": 75,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 12,
+        "khz_eq_gain_db": 8,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_small_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 48.97,
+        "output": -0.22
+      },
+      "knobs": {
+        "small_plate_decay_sec": 58,
+        "plate_predelay_time": 0,
+        "small_plate_hf_damping": 43,
+        "small_plate_hf_bandwidth": 77,
+        "plate_diffsn1": 80,
+        "diffusion2": 80,
+        "plate_decay_definition": 44,
+        "early_ref_levels": 6,
+        "early_ref_levels_2": -6,
+        "early_ref_levels_3": 9,
+        "early_ref_levels_4": -12,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-7 to Width 0..9 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

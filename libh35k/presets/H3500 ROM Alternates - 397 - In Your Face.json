@@ -1,0 +1,60 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 ROM Alternates - 397 - In Your Face",
+  "source": {
+    "device": "H3500",
+    "bank": "ROM Alternates",
+    "number": "397",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_reverbfactory",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "predelay": 2,
+        "on_decay": 10,
+        "off_decay": 55,
+        "gate_time": 24,
+        "on_low_freq": 1,
+        "on_low_db": 0,
+        "on_high_freq": 3,
+        "on_high_db": -4,
+        "off_low_freq": 0,
+        "off_low_db": -6,
+        "off_high_freq": 3,
+        "off_high_db": 0,
+        "speed": 21,
+        "threshold": 46,
+        "enable": 1,
+        "delay[0]": 56,
+        "delay[1]": 88,
+        "delay[2]": 58,
+        "delay[3]": 658,
+        "delay[4]": 55,
+        "delay[5]": 464
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Second ROM entry for 397. Normal recall selects ACID REIGN."
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 9 - 993 - UK Style Reverb",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 9",
+    "number": "993",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_reverbfactory",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "predelay": 0,
+        "on_decay": 63,
+        "off_decay": 8,
+        "gate_time": 2,
+        "on_low_freq": 1,
+        "on_low_db": -2,
+        "on_high_freq": 0,
+        "on_high_db": 0,
+        "off_low_freq": 2,
+        "off_low_db": -1,
+        "off_high_freq": 2,
+        "off_high_db": -1,
+        "speed": 0,
+        "threshold": 34,
+        "enable": 1,
+        "delay[0]": 313,
+        "delay[1]": 579,
+        "delay[2]": 791,
+        "delay[3]": 1113,
+        "delay[4]": 1173,
+        "delay[5]": 1791
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

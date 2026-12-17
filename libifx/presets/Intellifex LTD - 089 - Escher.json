@@ -1,0 +1,73 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Intellifex LTD - 089 - Escher",
+  "source": {
+    "device": "Intellifex LTD",
+    "bank": "Hush;Pitch Shift;Delay",
+    "number": "89",
+    "firmware": "Intellifex LTD v1.0"
+  },
+  "settings": {
+    "master_input": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Intellifex LTD",
+      "effect": "ifx_pitch",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 70.48,
+        "output": 0.97
+      },
+      "knobs": {
+        "regen_left": 30,
+        "regen_right": 44,
+        "hush": 1,
+        "hush_threshold": 8,
+        "hush_release": 5,
+        "pitch1": 155,
+        "fine1": 20,
+        "level1": 58,
+        "pan1": 0,
+        "delay1": 75,
+        "pitch2": 110,
+        "fine2": 20,
+        "level2": 58,
+        "pan2": 100,
+        "delay2": 150,
+        "pitch3": 155,
+        "fine3": 36,
+        "level3": 46,
+        "pan3": 0,
+        "delay3": 75,
+        "pitch4": 110,
+        "fine4": 36,
+        "level4": 46,
+        "pan4": 100,
+        "delay4": 150
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR",
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Both direct and wet paths receive the mean of L and R."
+  ]
+}

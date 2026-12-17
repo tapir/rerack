@@ -1,0 +1,134 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 3U - 090 - Dirty Organ",
+  "source": {
+    "device": "DP/4",
+    "bank": "3U",
+    "number": "90",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_parametric_eq",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "bass_fc": 100,
+        "hz_gain_db_lo_shv": 0,
+        "mid1_fc": 1000,
+        "hz_gain": 0,
+        "d_b_q": 5,
+        "mid2_fc": 2000,
+        "hz_gain_2": 0,
+        "d_b_q_2": 5,
+        "treble_fc": 9,
+        "khz_gain_db_hi_shv": 13,
+        "eq_input_level_attenuation": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_eq_compressor",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "compressor_gaind_b": 0,
+        "comp_ratio_1": 23,
+        "thresholdd_b": -20,
+        "comp_attack": 13,
+        "release": 0,
+        "noise_gate_off_belowd_b": -66,
+        "noise_gate_on_aboved_b": -68,
+        "gate_release_time": 0,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_rotating_speaker",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 87.55,
+        "output": -1.52
+      },
+      "knobs": {
+        "rotating_speaker_slow_speed": 5,
+        "rotating_speaker_fast_speed": 41,
+        "rotating_speaker_speed": 0,
+        "rotating_speaker_inertia": 73,
+        "distortion_level_in": 43,
+        "d_b_out": 34,
+        "rotating_speaker_distort_tone": 61,
+        "rotating_speaker_stereo_spread": 127
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_small_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 37.93,
+        "output": -0.89
+      },
+      "knobs": {
+        "small_plate_decay_sec": 64,
+        "plate_predelay_time": 0,
+        "small_plate_hf_damping": 43,
+        "small_plate_hf_bandwidth": 77,
+        "plate_diffsn1": 80,
+        "diffusion2": 80,
+        "plate_decay_definition": 44,
+        "early_ref_levels": 23,
+        "early_ref_levels_2": -23,
+        "early_ref_levels_3": 20,
+        "early_ref_levels_4": -20,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit C's Mod1 Cntrl-7 to Rotating Speaker Speed 0..127 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

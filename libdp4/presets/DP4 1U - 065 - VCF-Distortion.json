@@ -1,0 +1,52 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 1U - 065 - VCF-Distortion",
+  "source": {
+    "device": "DP/4",
+    "bank": "1U",
+    "number": "65",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_vcf_distortion",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -5.91
+      },
+      "knobs": {
+        "distortion_level_in": 93,
+        "out": 70,
+        "pre_distortion_vcf_fc": 1,
+        "q": 22,
+        "envelope_follower_to_pre_vcf": 25,
+        "post_distortion_vcf_fc": 1,
+        "q_2": 3,
+        "envelope_follower_to_post_vcf": 38,
+        "envelope_follower_attack": 28,
+        "envelope_follower_release": 15,
+        "distortion_bypass": 0,
+        "pre_eq_high_pass_cutoff_hz": 27
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-7 to Distortion Bypass 127..0 %, Mod2 Cntrl-7 to Volume 127..103 %; at rest the controller sits at its own value and the knobs play as stored",
+    "source_config: a 1U record carries no config type, so the OS plays it with the config in force, which a cold start leaves at 1 Source with its AB/CD byte clear: that feeds the CD pair from the AB pair and mutes output jacks 1/2. The export pins the parallel 1 Source config, where the unit hears input jacks 1/2 and its own window reaches jacks 1/2"
+  ]
+}

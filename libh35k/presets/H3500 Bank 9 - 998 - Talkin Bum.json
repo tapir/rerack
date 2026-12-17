@@ -1,0 +1,62 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 9 - 998 - Talkin Bum",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 9",
+    "number": "998",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_patchfactory",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "cutoff_1": 247,
+        "cutoff_2": 1477,
+        "q_factor_1": 69,
+        "q_factor_2": 231,
+        "delay_1": 170,
+        "delay_2": 408,
+        "scale_1": -458,
+        "scale_2": 304,
+        "coarse_fine": -2076,
+        "p_delay": 11,
+        "low_note": 12,
+        "high_note": 2,
+        "source": 90,
+        "filt_1_in": 14,
+        "filt_2_in": 14,
+        "delay_1_in": 14,
+        "delay_2_in": 14,
+        "scale_1_in": 3,
+        "scale_2_in": 4,
+        "sum_1a_in": 5,
+        "sum_1b_in": 6,
+        "sum_2a_in": 0,
+        "sum_2b_in": 1,
+        "shift_in": 2,
+        "left_out": 9,
+        "right_out": 10
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

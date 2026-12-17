@@ -1,0 +1,139 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 4U - 078 - Fretless and Soft Pad",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 4U",
+    "number": "78",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "settings": {
+    "master_output": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 14.57,
+        "output": -1.46
+      },
+      "knobs": {
+        "large_plate_decay_sec": 86,
+        "plate_predelay_time": 0,
+        "large_plate_hf_damping": 17,
+        "large_plate_hf_bandwidth": 127,
+        "plate_diffsn1": 99,
+        "diffusion2": 99,
+        "plate_decay_definition": 59,
+        "early_ref_levels": 27,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_voice_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 54.11,
+        "output": -0.33
+      },
+      "knobs": {
+        "k_8_v_chorus_lforate": 24,
+        "width": 30,
+        "k_8_v_chorus_stereo_spread": 127,
+        "k_8_v_chorus_regen": 0,
+        "k_8_v_chorus_left_regen_time_ms": 300,
+        "k_8_v_chorus_right_regen_time_ms": 450,
+        "k_8_v_chorus_delay_regen": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -0.08
+      },
+      "knobs": {
+        "large_plate_decay_sec": 86,
+        "plate_predelay_time": 0,
+        "large_plate_hf_damping": 17,
+        "large_plate_hf_bandwidth": 127,
+        "plate_diffsn1": 99,
+        "diffusion2": 99,
+        "plate_decay_definition": 59,
+        "early_ref_levels": 27,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "A3",
+      "unit": "DP/4",
+      "effect": "dp4_voice_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 46.91,
+        "output": -0.2
+      },
+      "knobs": {
+        "k_8_v_chorus_lforate": 17,
+        "width": 38,
+        "k_8_v_chorus_stereo_spread": 127,
+        "k_8_v_chorus_regen": 0,
+        "k_8_v_chorus_left_regen_time_ms": 300,
+        "k_8_v_chorus_right_regen_time_ms": 450,
+        "k_8_v_chorus_delay_regen": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "A2",
+      "to": "A3"
+    },
+    {
+      "from": "A3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Two sources: mono AB uses L, mono CD uses R. Stereo pairs share the host inputs. Both returns feed stereo out."
+  ]
+}

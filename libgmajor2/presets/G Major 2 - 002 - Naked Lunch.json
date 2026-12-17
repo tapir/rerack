@@ -1,0 +1,222 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "G Major 2 - 002 - Naked Lunch",
+  "source": {
+    "device": "G Major 2",
+    "bank": "Factory Presets (ROM)",
+    "number": "2",
+    "firmware": "G Major 2 v1.02"
+  },
+  "settings": {
+    "bpm_source": "Manual",
+    "manual_bpm": 60.06006006006006,
+    "master_input": 1.1,
+    "master_output": -14.04
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "G Major 2",
+      "effect": "gate",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "mode": 0,
+        "threshold": -61,
+        "damping": 28,
+        "release": 74
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "G Major 2",
+      "effect": "eq",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "freq_1": 44,
+        "gain_1": 11,
+        "width_1": 14,
+        "freq_2": 124,
+        "gain_2": -12,
+        "width_2": 5,
+        "freq_3": 190,
+        "gain_3": 6,
+        "width_3": 14
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "G Major 2",
+      "effect": "comp",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "threshold": -15,
+        "ratio": 11,
+        "attack": 12,
+        "release": 15,
+        "gain": 0
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "G Major 2",
+      "effect": "resfilter",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -3.0
+      },
+      "knobs": {
+        "style": 0,
+        "hi_cut": 57,
+        "resonance": 19
+      }
+    },
+    {
+      "cell": "B6",
+      "unit": "G Major 2",
+      "effect": "whammy",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "pitch": 0,
+        "direction": 1,
+        "range": 1
+      }
+    },
+    {
+      "cell": "A6",
+      "unit": "G Major 2",
+      "effect": "tzflanger_pos",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "speed": 81,
+        "depth": 55,
+        "tempo": 0,
+        "feedback": 65,
+        "fb_cut": 56
+      }
+    },
+    {
+      "cell": "C6",
+      "unit": "G Major 2",
+      "effect": "revdelay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.14,
+        "output": -0.01
+      },
+      "knobs": {
+        "delay": 1000,
+        "tempo": 4,
+        "feedback": 0,
+        "fb_hi_cut": 56,
+        "fb_lo_cut": 8
+      }
+    },
+    {
+      "cell": "D6",
+      "unit": "G Major 2",
+      "effect": "reverb_room",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 28.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "decay": 19,
+        "pre_delay": 12,
+        "shape": 1,
+        "size": 3,
+        "hi_color": 2,
+        "hi_factor": 5,
+        "lo_color": 5,
+        "lo_factor": 6,
+        "room_level": 0,
+        "reverb_level": -2,
+        "diffuse": 9
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B6"
+    },
+    {
+      "from": "B5",
+      "to": "A6"
+    },
+    {
+      "from": "B5",
+      "to": "C6"
+    },
+    {
+      "from": "B5",
+      "to": "D6"
+    },
+    {
+      "from": "B6",
+      "to": "B10"
+    },
+    {
+      "from": "A6",
+      "to": "B10"
+    },
+    {
+      "from": "C6",
+      "to": "B10"
+    },
+    {
+      "from": "D6",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Parallel routing. Input and output levels are on the master strip.",
+    "Bypassed blocks pass their input through: gate, eq, comp, pitch."
+  ]
+}

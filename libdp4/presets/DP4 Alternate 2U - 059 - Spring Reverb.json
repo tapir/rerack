@@ -1,0 +1,76 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 2U - 059 - Spring Reverb",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 2U",
+    "number": "59",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_rotating_speaker",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "rotating_speaker_slow_speed": 1,
+        "rotating_speaker_fast_speed": 41,
+        "rotating_speaker_speed": 0,
+        "rotating_speaker_inertia": 4,
+        "distortion_level_in": 12,
+        "d_b_out": 64,
+        "rotating_speaker_distort_tone": 64,
+        "rotating_speaker_stereo_spread": 127
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 89,
+        "plate_predelay_time": 0,
+        "large_plate_hf_damping": 54,
+        "large_plate_hf_bandwidth": 80,
+        "plate_diffsn1": 99,
+        "diffusion2": 99,
+        "plate_decay_definition": 0,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "catalog_window: dp4_rotating_speaker.rotating_speaker_slow_speed stores 0, the catalog allows 1..55, so the block is clamped"
+  ]
+}

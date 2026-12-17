@@ -1,0 +1,54 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 1U - 064 - EQ Delay with LFO",
+  "source": {
+    "device": "DP/4",
+    "bank": "1U",
+    "number": "64",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_ddl_with_lfo",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 32.42,
+        "output": -1.35
+      },
+      "knobs": {
+        "ddl_lfoleft_delay_time_ms": 300,
+        "ddl_lforight_delay_time_ms": 300,
+        "ddl_lfolforate": 22,
+        "width": 3,
+        "left_right_lfo": 0,
+        "ddl_lfodelay_regen": 0,
+        "ddl_lfocross_regen": 43,
+        "ddl_lforegen_damping": 0,
+        "ddl_lforight_delay_input": 1,
+        "ddl_lforight_output_level": 127,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "source_config: a 1U record carries no config type, so the OS plays it with the config in force, which a cold start leaves at 1 Source with its AB/CD byte clear: that feeds the CD pair from the AB pair and mutes output jacks 1/2. The export pins the parallel 1 Source config, where the unit hears input jacks 1/2 and its own window reaches jacks 1/2"
+  ]
+}

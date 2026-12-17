@@ -1,0 +1,271 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 4U - 097 - Final Frontier",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 4U",
+    "number": "97",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_pitch_shifter",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "pitch_shifter_vc1_semi": -12,
+        "fine": 0,
+        "pitch_shifter_vc1_level": 127,
+        "pan": -128,
+        "pitch_shifter_vc2_semi": 12,
+        "fine_2": -3,
+        "pitch_shifter_vc2_level": 127,
+        "pan_2": 127,
+        "delay_vs_quality": 0,
+        "pitch_shifter_lforate": 0,
+        "width": 0
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_hall_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -4.78
+      },
+      "knobs": {
+        "hall_decay_sec": 77,
+        "hall_predelay_time": 0,
+        "hall_lf_decay_time": 0,
+        "hall_hf_damping": 0,
+        "hall_hf_bandwidth": 127,
+        "hall_diffusn1": 99,
+        "diffusion2": 99,
+        "hall_decay_definition": 40,
+        "hall_detune_rate": 25,
+        "depth": 20,
+        "hall_primary_send": 127,
+        "ref1_time": 90,
+        "ms_level": 0,
+        "send": 0,
+        "ref2_time": 100,
+        "ms_level_2": 0,
+        "send_2": 0,
+        "position_balance": 127,
+        "position_balance_2": 0,
+        "position_balance_3": 0
+      }
+    },
+    {
+      "cell": "B6",
+      "unit": "DP/4",
+      "effect": "dp4_eq_tremolo_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 90.34,
+        "output": -1.31
+      },
+      "knobs": {
+        "tremolo_rate": 90,
+        "depth": 41,
+        "left_right_lfo": 1,
+        "tremolo_sample_hold_rate": 0,
+        "tremolo_left_delay_time_ms": 375,
+        "tremolo_right_delay_time_ms": 500,
+        "tremolo_delay_regen": 12,
+        "tremolo_left_echo_time_ms": 625,
+        "tremolo_right_echo_time_ms": 750,
+        "tremolo_echo_level": 0,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B7",
+      "unit": "DP/4",
+      "effect": "dp4_phaser_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -3.09
+      },
+      "knobs": {
+        "phaser_lforate": 14,
+        "width": 99,
+        "phaser_center": 19,
+        "phaser_feedback": -111,
+        "phaser_notch_depth": 3,
+        "left_right_lfo": 1,
+        "phaser_sample_hold_rate": 70,
+        "phaser_left_delay_time_ms": 1002,
+        "phaser_right_delay_time_ms": 1200,
+        "phaser_delay_feedback": 14
+      }
+    },
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_pitch_shifter",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "pitch_shifter_vc1_semi": -12,
+        "fine": 0,
+        "pitch_shifter_vc1_level": 127,
+        "pan": -128,
+        "pitch_shifter_vc2_semi": 12,
+        "fine_2": -3,
+        "pitch_shifter_vc2_level": 127,
+        "pan_2": 127,
+        "delay_vs_quality": 0,
+        "pitch_shifter_lforate": 0,
+        "width": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_hall_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -7.25
+      },
+      "knobs": {
+        "hall_decay_sec": 77,
+        "hall_predelay_time": 0,
+        "hall_lf_decay_time": 0,
+        "hall_hf_damping": 0,
+        "hall_hf_bandwidth": 127,
+        "hall_diffusn1": 99,
+        "diffusion2": 99,
+        "hall_decay_definition": 40,
+        "hall_detune_rate": 25,
+        "depth": 20,
+        "hall_primary_send": 127,
+        "ref1_time": 90,
+        "ms_level": 0,
+        "send": 0,
+        "ref2_time": 100,
+        "ms_level_2": 0,
+        "send_2": 0,
+        "position_balance": 127,
+        "position_balance_2": 0,
+        "position_balance_3": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -2.81
+      },
+      "knobs": {}
+    },
+    {
+      "cell": "A6",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -14.25
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B1",
+      "to": "A2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B1",
+      "to": "B4",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "A6"
+    },
+    {
+      "from": "A2",
+      "to": "A6"
+    },
+    {
+      "from": "B5",
+      "to": "B6"
+    },
+    {
+      "from": "A2",
+      "to": "B6"
+    },
+    {
+      "from": "B6",
+      "to": "B7"
+    },
+    {
+      "from": "B7",
+      "to": "B10"
+    },
+    {
+      "from": "A6",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "AB feedback 1: one extra pass at -7.25 dB replaces the repeating return."
+  ]
+}

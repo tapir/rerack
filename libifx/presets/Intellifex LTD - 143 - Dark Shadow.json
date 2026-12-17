@@ -1,0 +1,85 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Intellifex LTD - 143 - Dark Shadow",
+  "source": {
+    "device": "Intellifex LTD",
+    "bank": "Hush;Chorus;Delay;Reverb",
+    "number": "143",
+    "firmware": "Intellifex LTD v1.0"
+  },
+  "settings": {
+    "master_input": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Intellifex LTD",
+      "effect": "ifx_chorus_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 70.48,
+        "output": 0.97
+      },
+      "knobs": {
+        "chorus_level": 58,
+        "delay_level": 0,
+        "reverb_level": 49,
+        "regen_left": 0,
+        "regen_right": 0,
+        "hush": 1,
+        "hush_threshold": 8,
+        "hush_release": 5,
+        "level1": 58,
+        "pan1": 0,
+        "delay1": 1,
+        "depth1": 48,
+        "rate1": 33,
+        "level2": 12,
+        "pan2": 100,
+        "delay2": 59,
+        "depth2": 0,
+        "rate2": 0,
+        "level3": 58,
+        "pan3": 100,
+        "delay3": 1,
+        "depth3": 46,
+        "rate3": 6,
+        "level4": 0,
+        "pan4": 100,
+        "delay4": 0,
+        "depth4": 0,
+        "rate4": 0,
+        "ducker": 0,
+        "ducker_sensitivity": 0,
+        "ducker_attenuation": 58,
+        "ducker_release": 0,
+        "rev_input": 1,
+        "dir_in_pan": 50,
+        "mix_dir_dly": 57,
+        "reverb_decay": 67,
+        "hf_damp": 95
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR",
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Both direct and wet paths receive the mean of L and R."
+  ]
+}

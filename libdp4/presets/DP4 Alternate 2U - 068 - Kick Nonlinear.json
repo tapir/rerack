@@ -1,0 +1,107 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 2U - 068 - Kick Nonlinear",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 2U",
+    "number": "68",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_nonlin_reverb1",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -1.41
+      },
+      "knobs": {
+        "env_levels_1_5": 0,
+        "env_levels_1_5_2": 44,
+        "env_levels_1_5_3": 82,
+        "env_levels_1_5_4": 82,
+        "env_levels_1_5_5": 82,
+        "env_levels_6_9": 82,
+        "env_levels_6_9_2": 82,
+        "env_levels_6_9_3": 82,
+        "env_levels_6_9_4": 0,
+        "non_lin_hf_damping": 43,
+        "non_lin_hf_bandwidth": 55,
+        "nlin_diffusn1": 55,
+        "diffusion2": 40,
+        "nlin_density1": 84,
+        "density2": 37,
+        "non_lin_primary_send": 127,
+        "ref1_time": 10,
+        "ms_send": 0,
+        "ref2_time": 14,
+        "ms_send_2": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_pitchshift_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 23.73,
+        "output": -1.63
+      },
+      "knobs": {
+        "pitch_shift_vc1_semi": -4,
+        "fine": 0,
+        "pitch_shift_vc1_level": 127,
+        "pan": -128,
+        "pitch_shift_vc2_semi": -4,
+        "fine_2": -8,
+        "pitch_shift_vc2_level": 127,
+        "pan_2": 127,
+        "pitch_shift_dry_level_to_ddl": 0,
+        "pitch_shift_left_delay_time_ms": 0,
+        "pitch_shift_right_delay_time_ms": 0,
+        "pitch_shift_delay_mix": 127,
+        "regen": 31
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -4.75
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    }
+  ]
+}

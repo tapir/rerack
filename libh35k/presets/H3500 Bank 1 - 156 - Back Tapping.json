@@ -1,0 +1,85 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 1 - 156 - Back Tapping",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 1",
+    "number": "156",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_ultratap",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "length": 100,
+        "diffusor": 12,
+        "width": 100,
+        "stereo": 0,
+        "spacing": 0,
+        "weights": 0,
+        "pans": 0,
+        "tap_delay[0]": 779,
+        "tap_delay[1]": 341,
+        "tap_delay[2]": 682,
+        "tap_delay[3]": 165,
+        "tap_delay[4]": 322,
+        "tap_delay[5]": 645,
+        "tap_delay[6]": 81,
+        "tap_delay[7]": 152,
+        "tap_delay[8]": 305,
+        "tap_delay[9]": 610,
+        "tap_delay[10]": 204,
+        "tap_delay[11]": 163,
+        "tap_level[0]": 1000,
+        "tap_level[1]": 1000,
+        "tap_level[2]": 1000,
+        "tap_level[3]": 1000,
+        "tap_level[4]": 1000,
+        "tap_level[5]": 1000,
+        "tap_level[6]": 1000,
+        "tap_level[7]": 1000,
+        "tap_level[8]": 1000,
+        "tap_level[9]": 1000,
+        "tap_level[10]": 1000,
+        "tap_level[11]": 1000,
+        "pan[0]": 0,
+        "pan[1]": -1,
+        "pan[2]": 2,
+        "pan[3]": -3,
+        "pan[4]": 4,
+        "pan[5]": -5,
+        "pan[6]": 6,
+        "pan[7]": -7,
+        "pan[8]": 8,
+        "pan[9]": -9,
+        "pan[10]": 10,
+        "pan[11]": -11,
+        "allpass[0]": 0,
+        "allpass[1]": 0,
+        "allpass[2]": 0,
+        "allpass[3]": 0,
+        "feedback": 18,
+        "fb_tap": 12
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

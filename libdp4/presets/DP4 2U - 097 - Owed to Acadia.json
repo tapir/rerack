@@ -1,0 +1,100 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 097 - Owed to Acadia",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "97",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 104,
+        "plate_predelay_time": 0,
+        "large_plate_hf_damping": 16,
+        "large_plate_hf_bandwidth": 108,
+        "plate_diffsn1": 60,
+        "diffusion2": 60,
+        "plate_decay_definition": 55,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_eq_panner_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "panner_rate": 91,
+        "width": 64,
+        "left_right_lfo": 0,
+        "panner_sample_hold_rate": 0,
+        "panner_left_delay_time_ms": 0,
+        "panner_right_delay_time_ms": 0,
+        "panner_delay_regen": 0,
+        "panner_left_echo_time_ms": 300,
+        "panner_right_echo_time_ms": 448,
+        "panner_echo_level": 0,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -13.75
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    }
+  ]
+}

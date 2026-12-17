@@ -1,0 +1,142 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 4U - 080 - Large Halls",
+  "source": {
+    "device": "DP/4",
+    "bank": "4U",
+    "number": "80",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -0.08
+      },
+      "knobs": {
+        "large_plate_decay_sec": 98,
+        "plate_predelay_time": 10,
+        "large_plate_hf_damping": 87,
+        "large_plate_hf_bandwidth": 85,
+        "plate_diffsn1": 99,
+        "diffusion2": 99,
+        "plate_decay_definition": 94,
+        "early_ref_levels": -44,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": -5
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 91.5,
+        "output": -1.33
+      },
+      "knobs": {
+        "large_plate_decay_sec": 72,
+        "plate_predelay_time": 4,
+        "large_plate_hf_damping": 52,
+        "large_plate_hf_bandwidth": 103,
+        "plate_diffsn1": 99,
+        "diffusion2": 99,
+        "plate_decay_definition": 39,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 99.7,
+        "output": -0.56
+      },
+      "knobs": {
+        "large_plate_decay_sec": 109,
+        "plate_predelay_time": 2,
+        "large_plate_hf_damping": 71,
+        "large_plate_hf_bandwidth": 93,
+        "plate_diffsn1": 63,
+        "diffusion2": 72,
+        "plate_decay_definition": 44,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 121,
+        "plate_predelay_time": 0,
+        "large_plate_hf_damping": 77,
+        "large_plate_hf_bandwidth": 52,
+        "plate_diffsn1": 99,
+        "diffusion2": 99,
+        "plate_decay_definition": 70,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": 16,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "A plays in stereo. To audition another unit, bypass A and enable B, C or D.",
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 52..127 %, Mod2 Cntrl-7 to Large PlateDecay sec 89..105 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to Mix 52..127 %, Mod2 Cntrl-7 to Large PlateDecay sec 89..105 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit C's Mod1 Cntrl-6 to Mix 52..127 %, Mod2 Cntrl-7 to Large PlateDecay sec 89..105 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit D's Mod1 Cntrl-6 to Mix 52..127 %, Mod2 Cntrl-7 to Large PlateDecay sec 89..105 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

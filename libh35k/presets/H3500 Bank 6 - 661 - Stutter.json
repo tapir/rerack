@@ -1,0 +1,74 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 6 - 661 - Stutter",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 6",
+    "number": "661",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_stutter",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "trigger_1": 0,
+        "trigger_2": 0,
+        "trigger_3": 0,
+        "trigger_4": 0,
+        "auto_off": 0,
+        "speed": 85,
+        "program": 0,
+        "length_1": 149,
+        "length_2": 178,
+        "count_1": 3,
+        "count_2": 4,
+        "trigger_1a": 3,
+        "trigger_1b": 0,
+        "trigger_2a": 32,
+        "trigger_2b": 34,
+        "trigger_3a": 9,
+        "trigger_3b": 22,
+        "trigger_4a": 1,
+        "trigger_4b": 5,
+        "left_pitch": -48,
+        "left_delay": 25,
+        "right_pitch": -48,
+        "right_delay": 25,
+        "left_feedback": 0,
+        "right_feedback": 0,
+        "up_1_rate": 20,
+        "up_1_max": 700,
+        "down_1_rate": 20,
+        "down_1_min": 700,
+        "up_2_rate": 40,
+        "up_2_max": 900,
+        "down_2_rate": 40,
+        "down_2_min": 900,
+        "random_pitch_1": 700,
+        "random_pitch_2": 700,
+        "low_note": 12,
+        "high_note": 2,
+        "source": 90
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

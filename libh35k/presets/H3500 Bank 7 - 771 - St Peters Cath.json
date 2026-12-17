@@ -1,0 +1,57 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 7 - 771 - St Peters Cath",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 7",
+    "number": "771",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_reverbfactory",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 1.29,
+        "output": -1.24
+      },
+      "knobs": {
+        "predelay": 10,
+        "on_decay": 17,
+        "off_decay": 20,
+        "gate_time": 1,
+        "on_low_freq": 1,
+        "on_low_db": 0,
+        "on_high_freq": 3,
+        "on_high_db": 0,
+        "off_low_freq": 1,
+        "off_low_db": 0,
+        "off_high_freq": 2,
+        "off_high_db": -1,
+        "speed": 50,
+        "threshold": 20,
+        "enable": 0,
+        "delay[0]": 1057,
+        "delay[1]": 1227,
+        "delay[2]": 1373,
+        "delay[3]": 1513,
+        "delay[4]": 1731,
+        "delay[5]": 1907
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

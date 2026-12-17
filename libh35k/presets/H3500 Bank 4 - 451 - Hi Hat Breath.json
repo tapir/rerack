@@ -1,0 +1,61 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 4 - 451 - Hi Hat Breath",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 4",
+    "number": "451",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_sweptreverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "m_delay": 0,
+        "m_rate": 5,
+        "m_depth": 7,
+        "m_fdback": 84,
+        "repeat": 1,
+        "glide_speed": 20,
+        "glide_enable": 0,
+        "rate[0]": 9,
+        "rate[1]": 8,
+        "rate[2]": 7,
+        "rate[3]": 10,
+        "rate[4]": 6,
+        "rate[5]": 5,
+        "depth[0]": 40,
+        "depth[1]": 40,
+        "depth[2]": 40,
+        "depth[3]": 40,
+        "depth[4]": 40,
+        "depth[5]": 40,
+        "delay[0]": 45,
+        "delay[1]": 51,
+        "delay[2]": 57,
+        "delay[3]": 63,
+        "delay[4]": 79,
+        "delay[5]": 91
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

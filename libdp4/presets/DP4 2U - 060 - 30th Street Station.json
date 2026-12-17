@@ -1,0 +1,87 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 060 - 30th Street Station",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "60",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_parametric_eq",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -1.13
+      },
+      "knobs": {
+        "bass_fc": 200,
+        "hz_gain_db_lo_shv": -48,
+        "mid1_fc": 758,
+        "hz_gain": 8,
+        "d_b_q": 11,
+        "mid2_fc": 1312,
+        "hz_gain_2": 20,
+        "d_b_q_2": 5,
+        "treble_fc": 5,
+        "khz_gain_db_hi_shv": -48,
+        "eq_input_level_attenuation": -24
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_hall_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 54.11,
+        "output": -0.33
+      },
+      "knobs": {
+        "hall_decay_sec": 71,
+        "hall_predelay_time": 62,
+        "hall_lf_decay_time": 13,
+        "hall_hf_damping": 54,
+        "hall_hf_bandwidth": 44,
+        "hall_diffusn1": 84,
+        "diffusion2": 73,
+        "hall_decay_definition": 37,
+        "hall_detune_rate": 27,
+        "depth": 75,
+        "hall_primary_send": 117,
+        "ref1_time": 28,
+        "ms_level": 13,
+        "send": 22,
+        "ref2_time": 81,
+        "ms_level_2": 1,
+        "send_2": 10,
+        "position_balance": 0,
+        "position_balance_2": 87,
+        "position_balance_3": 127
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to Mix 44..127 %, Mod2 Cntrl-7 to HallDecay sec 47..127 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

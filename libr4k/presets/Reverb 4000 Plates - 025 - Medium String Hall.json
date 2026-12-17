@@ -1,0 +1,68 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Reverb 4000 Plates - 025 - Medium String Hall",
+  "source": {
+    "device": "Reverb 4000",
+    "bank": "Plates",
+    "number": "Plates 25",
+    "firmware": "Reverb 4000 v1.11"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Reverb 4000",
+      "effect": "r4k_vss4",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "decay": 2000,
+        "df_size": 8,
+        "early_start": 43,
+        "pre_delay": 64,
+        "early_level": -100,
+        "df_level": 0,
+        "location": 1,
+        "position_a": 40,
+        "position_b": 8,
+        "early_stop": 100,
+        "diffuse": 21,
+        "mod_type": 5,
+        "mod_depth": 45,
+        "mod_rate": -24,
+        "early_lo_color": -5,
+        "early_hi_color": 16,
+        "early_reduction": 15,
+        "reverb_type": 0,
+        "lo_cut": 45,
+        "lo_damp": -17,
+        "hi_cut": 177,
+        "hi_soften": -8,
+        "lo_decay": 79,
+        "lo_mid_decay": 102,
+        "hi_mid_decay": 108,
+        "hi_decay": 63,
+        "lo_xover": 63,
+        "mid_xover": 135,
+        "hi_xover": 184
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Dry Level -100: the System Default record's Kill Dry word is on, so the H8 load gets dry level -100 and the dry mixer words are 0x000000; the record stores dry_level 0 dB"
+  ]
+}

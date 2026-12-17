@@ -1,0 +1,44 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 5 - 539 - Dual Delays",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 5",
+    "number": "539",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_dualdigiplex",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "left_delay": 152,
+        "right_delay": 150,
+        "left_feedback": 25,
+        "right_feedback": 25,
+        "repeat": 1,
+        "glide_speed": 20,
+        "glide_enable": 0,
+        "input_mode": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

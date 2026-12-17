@@ -1,0 +1,25 @@
+*.o
+/build/
+/.codegraph/
+/.ruff_cache/
+__pycache__/
+# Ghidra creates these while the project is open.
+*.lock
+*.lock~
+# The user's brief.
+/PROMPT.md
+/tools-to-use.txt
+# make ghidra-prepare: the downloads, the firmware and everything made from them.
+/reverse_engineering/downloads/
+/reverse_engineering/firmware/
+/reverse_engineering/asm/
+/reverse_engineering/callgraph/
+/reverse_engineering/pal/
+/reverse_engineering/memory_map.csv
+/reverse_engineering/entrypoints.csv
+/reverse_engineering/seeds.csv
+/reverse_engineering/segments.csv
+/reverse_engineering/ghidra/
+/reverse_engineering/ghidra_analysis/
+# Unverified scout notes, kept locally for reference.
+/reverse_engineering/notes/

@@ -1,0 +1,65 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 7 - 764 - Pluck Hit",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 7",
+    "number": "764",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_patchfactory",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "cutoff_1": 0,
+        "cutoff_2": 0,
+        "q_factor_1": 0,
+        "q_factor_2": 0,
+        "delay_1": 5050,
+        "delay_2": 5050,
+        "scale_1": 350,
+        "scale_2": 490,
+        "coarse_fine": 0,
+        "p_delay": 25,
+        "low_note": 12,
+        "high_note": 1,
+        "source": 50,
+        "filt_1_in": 13,
+        "filt_2_in": 0,
+        "delay_1_in": 1,
+        "delay_2_in": 1,
+        "scale_1_in": 0,
+        "scale_2_in": 2,
+        "sum_1a_in": 5,
+        "sum_1b_in": 6,
+        "sum_2a_in": 3,
+        "sum_2b_in": 4,
+        "shift_in": 6,
+        "left_out": 14,
+        "right_out": 6
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Audio input excites the patch instead of a front-panel trigger."
+  ]
+}

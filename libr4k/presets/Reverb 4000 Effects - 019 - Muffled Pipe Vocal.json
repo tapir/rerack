@@ -1,0 +1,50 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Reverb 4000 Effects - 019 - Muffled Pipe Vocal",
+  "source": {
+    "device": "Reverb 4000",
+    "bank": "Effects",
+    "number": "Effects 19",
+    "firmware": "Reverb 4000 v1.11"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Reverb 4000",
+      "effect": "r4k_nonlin2",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "attack": 0,
+        "hold": 169,
+        "release": 272,
+        "pre_delay": 42,
+        "style": 11,
+        "diffuse": 100,
+        "width": 19,
+        "lo_cut": 53,
+        "hi_cut": 175,
+        "twist_type": 5,
+        "twist_ratio": 62
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Dry Level -100: the System Default record's Kill Dry word is on, so the H8 load gets dry level -100 and the dry mixer words are 0x000000; the record stores dry_level 0 dB"
+  ]
+}

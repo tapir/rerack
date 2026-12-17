@@ -1,0 +1,82 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Intellifex LTD - 101 - Flange",
+  "source": {
+    "device": "Intellifex LTD",
+    "bank": "Hush;8 Voice Chorus;Delay",
+    "number": "101",
+    "firmware": "Intellifex LTD v1.0"
+  },
+  "settings": {},
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Intellifex LTD",
+      "effect": "ifx_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -2.5
+      },
+      "knobs": {
+        "regen_left": 0,
+        "regen_right": 0,
+        "hush": 1,
+        "hush_threshold": 8,
+        "hush_release": 5,
+        "level1": 58,
+        "pan1": 0,
+        "delay1": 2,
+        "depth1": 10,
+        "rate1": 13,
+        "level2": 58,
+        "pan2": 100,
+        "delay2": 2,
+        "depth2": 22,
+        "rate2": 11,
+        "level3": 58,
+        "pan3": 0,
+        "delay3": 2,
+        "depth3": 22,
+        "rate3": 13,
+        "level4": 58,
+        "pan4": 100,
+        "delay4": 2,
+        "depth4": 14,
+        "rate4": 11,
+        "level5": 0,
+        "pan5": 0,
+        "delay5": 0,
+        "depth5": 0,
+        "rate5": 0,
+        "level6": 0,
+        "pan6": 100,
+        "delay6": 0,
+        "depth6": 0,
+        "rate6": 0,
+        "level7": 0,
+        "pan7": 0,
+        "delay7": 0,
+        "depth7": 0,
+        "rate7": 0,
+        "level8": 0,
+        "pan8": 100,
+        "delay8": 0,
+        "depth8": 0,
+        "rate8": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

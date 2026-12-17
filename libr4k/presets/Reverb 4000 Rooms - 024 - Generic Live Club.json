@@ -1,0 +1,68 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Reverb 4000 Rooms - 024 - Generic Live Club",
+  "source": {
+    "device": "Reverb 4000",
+    "bank": "Rooms",
+    "number": "Rooms 24",
+    "firmware": "Reverb 4000 v1.11"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Reverb 4000",
+      "effect": "r4k_vss4",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "decay": 900,
+        "df_size": 7,
+        "early_start": 52,
+        "pre_delay": 24,
+        "early_level": 0,
+        "df_level": -10,
+        "location": 0,
+        "position_a": 40,
+        "position_b": 8,
+        "early_stop": 100,
+        "diffuse": 18,
+        "mod_type": 1,
+        "mod_depth": 77,
+        "mod_rate": -16,
+        "early_lo_color": -23,
+        "early_hi_color": 28,
+        "early_reduction": 12,
+        "reverb_type": 1,
+        "lo_cut": 57,
+        "lo_damp": -17,
+        "hi_cut": 191,
+        "hi_soften": 27,
+        "lo_decay": 97,
+        "lo_mid_decay": 128,
+        "hi_mid_decay": 75,
+        "hi_decay": 69,
+        "lo_xover": 81,
+        "mid_xover": 137,
+        "hi_xover": 188
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Dry Level -100: the System Default record's Kill Dry word is on, so the H8 load gets dry level -100 and the dry mixer words are 0x000000; the record stores dry_level 0 dB"
+  ]
+}

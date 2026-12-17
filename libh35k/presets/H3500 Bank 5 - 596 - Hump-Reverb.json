@@ -1,0 +1,85 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 5 - 596 - Hump-Reverb",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 5",
+    "number": "596",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_ultratap",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "length": 100,
+        "diffusor": 55,
+        "width": 100,
+        "stereo": 0,
+        "spacing": 0,
+        "weights": 0,
+        "pans": 0,
+        "tap_delay[0]": 0,
+        "tap_delay[1]": 81,
+        "tap_delay[2]": 144,
+        "tap_delay[3]": 91,
+        "tap_delay[4]": 92,
+        "tap_delay[5]": 115,
+        "tap_delay[6]": 176,
+        "tap_delay[7]": 143,
+        "tap_delay[8]": 181,
+        "tap_delay[9]": 162,
+        "tap_delay[10]": 290,
+        "tap_delay[11]": 423,
+        "tap_level[0]": 484,
+        "tap_level[1]": 461,
+        "tap_level[2]": 521,
+        "tap_level[3]": 483,
+        "tap_level[4]": 489,
+        "tap_level[5]": 519,
+        "tap_level[6]": 487,
+        "tap_level[7]": 511,
+        "tap_level[8]": 550,
+        "tap_level[9]": 491,
+        "tap_level[10]": 472,
+        "tap_level[11]": 458,
+        "pan[0]": -11,
+        "pan[1]": 11,
+        "pan[2]": -7,
+        "pan[3]": 0,
+        "pan[4]": 9,
+        "pan[5]": -8,
+        "pan[6]": 8,
+        "pan[7]": -1,
+        "pan[8]": 11,
+        "pan[9]": 6,
+        "pan[10]": -10,
+        "pan[11]": -5,
+        "allpass[0]": 2995,
+        "allpass[1]": 3224,
+        "allpass[2]": 2961,
+        "allpass[3]": 3386,
+        "feedback": 25,
+        "fb_tap": 12
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

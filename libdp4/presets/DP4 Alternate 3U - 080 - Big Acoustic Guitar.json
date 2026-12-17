@@ -1,0 +1,152 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 3U - 080 - Big Acoustic Guitar",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 3U",
+    "number": "80",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_compressor",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -4.5
+      },
+      "knobs": {
+        "compressor_gaind_b": 4,
+        "comp_ratio_1": 20,
+        "thresholdd_b": -21,
+        "comp_attack": 8,
+        "release": 13,
+        "noise_gate_off_belowd_b": -75,
+        "noise_gate_on_aboved_b": -50,
+        "gate_release_time": 13,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 2,
+        "khz_eq_gain_db": 13,
+        "eq_input_level_trim_db": -10
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_eq_chorus_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "chorus_lforate": 36,
+        "width": 3,
+        "chorus_center": 57,
+        "left_right_lfo": 0,
+        "chorus_left_delay_time_ms": 247,
+        "chorus_right_delay_time_ms": 125,
+        "chorus_delay_regen": 32,
+        "chorus_left_echo_time_ms": 63,
+        "chorus_right_echo_time_ms": 120,
+        "chorus_echo_level": 67,
+        "bass_fc": 75,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 9,
+        "khz_eq_gain_db": 12,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_rotating_speaker",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "rotating_speaker_slow_speed": 1,
+        "rotating_speaker_fast_speed": 44,
+        "rotating_speaker_speed": 0,
+        "rotating_speaker_inertia": 4,
+        "distortion_level_in": 21,
+        "d_b_out": 64,
+        "rotating_speaker_distort_tone": 100,
+        "rotating_speaker_stereo_spread": 127
+      }
+    },
+    {
+      "cell": "A3",
+      "unit": "DP/4",
+      "effect": "dp4_large_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -0.08
+      },
+      "knobs": {
+        "room_decay_sec": 55,
+        "room_predelay_time": 24,
+        "room_lf_decay_time": 6,
+        "room_hf_damping": 93,
+        "room_hf_bandwidth": 95,
+        "room_diffusn1": 56,
+        "diffusion2": 56,
+        "room_decay_definition": 25,
+        "room_detune_rate": 27,
+        "depth": 20,
+        "room_primary_send": 127,
+        "ref1_time": 11,
+        "ms_level": 0,
+        "send": 21,
+        "ref2_time": 22,
+        "ms_level_2": 0,
+        "send_2": 27,
+        "position_balance": 73,
+        "position_balance_2": 41,
+        "position_balance_3": 21
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "A2",
+      "to": "A3"
+    },
+    {
+      "from": "A3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "catalog_window: dp4_rotating_speaker.rotating_speaker_slow_speed stores 0, the catalog allows 1..55, so the block is clamped",
+    "grid_no_modulators: unit C's Mod1 Cntrl-6 to Rotating SpeakerDistort Tone 127..0 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit D's Mod1 Cntrl-6 to Mix 63..127 %, Mod2 Cntrl-7 to Room Decay sec 31..55 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

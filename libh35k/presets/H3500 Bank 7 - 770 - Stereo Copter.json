@@ -1,0 +1,62 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 7 - 770 - Stereo Copter",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 7",
+    "number": "770",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_patchfactory",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "cutoff_1": 220,
+        "cutoff_2": 329,
+        "q_factor_1": 667,
+        "q_factor_2": 964,
+        "delay_1": 15800,
+        "delay_2": 15000,
+        "scale_1": 990,
+        "scale_2": -980,
+        "coarse_fine": -800,
+        "p_delay": 25,
+        "low_note": 12,
+        "high_note": 2,
+        "source": 90,
+        "filt_1_in": 13,
+        "filt_2_in": 13,
+        "delay_1_in": 7,
+        "delay_2_in": 7,
+        "scale_1_in": 0,
+        "scale_2_in": 0,
+        "sum_1a_in": 3,
+        "sum_1b_in": 4,
+        "sum_2a_in": 11,
+        "sum_2b_in": 12,
+        "shift_in": 1,
+        "left_out": 14,
+        "right_out": 7
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

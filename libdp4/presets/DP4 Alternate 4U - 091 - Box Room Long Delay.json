@@ -1,0 +1,139 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 4U - 091 - Box Room Long Delay",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 4U",
+    "number": "91",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "settings": {
+    "master_output": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "room_decay_sec": 0,
+        "room_predelay_time": 0,
+        "room_lf_decay_time": 0,
+        "room_hf_damping": 0,
+        "room_hf_bandwidth": 127,
+        "room_diffusn1": 90,
+        "diffusion2": 90,
+        "room_decay_definition": 20,
+        "room_detune_rate": 20,
+        "depth": 0,
+        "room_primary_send": -128,
+        "ref1_time": 0,
+        "ms_level": 36,
+        "send": 0,
+        "ref2_time": 1,
+        "ms_level_2": 127,
+        "send_2": 0,
+        "position_balance": -77,
+        "position_balance_2": 40,
+        "position_balance_3": 12
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "room_decay_sec": 32,
+        "room_predelay_time": 41,
+        "room_lf_decay_time": 18,
+        "room_hf_damping": 45,
+        "room_hf_bandwidth": 81,
+        "room_diffusn1": 50,
+        "diffusion2": 78,
+        "room_decay_definition": 46,
+        "room_detune_rate": 20,
+        "depth": 4,
+        "room_primary_send": -99,
+        "ref1_time": 12,
+        "ms_level": 0,
+        "send": 45,
+        "ref2_time": 23,
+        "ms_level_2": 0,
+        "send_2": 19,
+        "position_balance": 94,
+        "position_balance_2": -19,
+        "position_balance_3": 32
+      }
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_ddl_2u",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "delay_time_ms": 3360,
+        "regen": 12,
+        "pan": 0,
+        "damping": 0,
+        "mode": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "A2",
+      "pins": [
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "C2"
+    },
+    {
+      "from": "C2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "3 sources: A and B use L and R. The second pair reuses the host inputs instead of jacks 3 and 4.",
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 63..127 %, Mod2 Cntrl-7 to Room Decay sec 32..48 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to Mix 63..127 %, Mod2 Cntrl-7 to Room Decay sec 32..0 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

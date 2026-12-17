@@ -1,0 +1,80 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 2U - 084 - Country Guitar",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 2U",
+    "number": "84",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_tremolo_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "tremolo_rate": 80,
+        "depth": 30,
+        "left_right_lfo": 1,
+        "tremolo_sample_hold_rate": 0,
+        "tremolo_left_delay_time_ms": 200,
+        "tremolo_right_delay_time_ms": 250,
+        "tremolo_delay_regen": 0,
+        "tremolo_left_echo_time_ms": 80,
+        "tremolo_right_echo_time_ms": 200,
+        "tremolo_echo_level": 96,
+        "bass_fc": 120,
+        "hz_eq_gain_db": 11,
+        "treble_fc": 2,
+        "khz_eq_gain_db": 18,
+        "eq_input_level_trim_db": -6
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 12.06,
+        "output": -1.53
+      },
+      "knobs": {
+        "large_plate_decay_sec": 56,
+        "plate_predelay_time": 0,
+        "large_plate_hf_damping": 77,
+        "large_plate_hf_bandwidth": 127,
+        "plate_diffsn1": 29,
+        "diffusion2": 39,
+        "plate_decay_definition": 55,
+        "early_ref_levels": 96,
+        "early_ref_levels_2": -68,
+        "early_ref_levels_3": -64,
+        "early_ref_levels_4": 32,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ]
+}

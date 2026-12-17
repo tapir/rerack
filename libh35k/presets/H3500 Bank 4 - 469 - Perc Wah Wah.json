@@ -1,0 +1,62 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 4 - 469 - Perc Wah Wah",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 4",
+    "number": "469",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_patchfactory",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "cutoff_1": 622,
+        "cutoff_2": 1385,
+        "q_factor_1": 891,
+        "q_factor_2": 779,
+        "delay_1": 2000,
+        "delay_2": 1500,
+        "scale_1": 1000,
+        "scale_2": 1000,
+        "coarse_fine": 0,
+        "p_delay": 4,
+        "low_note": 12,
+        "high_note": 2,
+        "source": 75,
+        "filt_1_in": 0,
+        "filt_2_in": 0,
+        "delay_1_in": 0,
+        "delay_2_in": 0,
+        "scale_1_in": 0,
+        "scale_2_in": 9,
+        "sum_1a_in": 3,
+        "sum_1b_in": 4,
+        "sum_2a_in": 11,
+        "sum_2b_in": 12,
+        "shift_in": 0,
+        "left_out": 7,
+        "right_out": 8
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

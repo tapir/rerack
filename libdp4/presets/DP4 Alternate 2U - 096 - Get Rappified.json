@@ -1,0 +1,138 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 2U - 096 - Get Rappified",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 2U",
+    "number": "96",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_tunable_speaker",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "mid1_fc": 120,
+        "hz_gain": 0,
+        "d_b_q": 1,
+        "mid2_fc": 1708,
+        "hz_gain_2": 9,
+        "d_b_q_2": 2,
+        "mid3_fc": 1597,
+        "hz_gain_3": 1,
+        "d_b_q_3": 1,
+        "speaker_input_attenuation": 0,
+        "speaker_output_gain": 2
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_tunable_speaker",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "mid1_fc": 120,
+        "hz_gain": 1,
+        "d_b_q": 1,
+        "mid2_fc": 223,
+        "hz_gain_2": -9,
+        "d_b_q_2": 1,
+        "mid3_fc": 1388,
+        "hz_gain_3": 1,
+        "d_b_q_3": 8,
+        "speaker_input_attenuation": 0,
+        "speaker_output_gain": 2
+      }
+    },
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_tunable_speaker",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "mid1_fc": 120,
+        "hz_gain": 0,
+        "d_b_q": 1,
+        "mid2_fc": 1708,
+        "hz_gain_2": 9,
+        "d_b_q_2": 2,
+        "mid3_fc": 1597,
+        "hz_gain_3": 1,
+        "d_b_q_3": 1,
+        "speaker_input_attenuation": 0,
+        "speaker_output_gain": 2
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_tunable_speaker",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -38.76
+      },
+      "knobs": {
+        "mid1_fc": 120,
+        "hz_gain": 1,
+        "d_b_q": 1,
+        "mid2_fc": 223,
+        "hz_gain_2": -9,
+        "d_b_q_2": 1,
+        "mid3_fc": 1388,
+        "hz_gain_3": 1,
+        "d_b_q_3": 8,
+        "speaker_input_attenuation": 0,
+        "speaker_output_gain": 2
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B1",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "AB feedback 2: one extra pass at -38.76 dB replaces the repeating return."
+  ]
+}

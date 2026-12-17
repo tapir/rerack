@@ -1,0 +1,71 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Reverb 4000 Halls - 035 - Boston Garden Hall",
+  "source": {
+    "device": "Reverb 4000",
+    "bank": "Halls",
+    "number": "Halls 35",
+    "firmware": "Reverb 4000 v1.11"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Reverb 4000",
+      "effect": "r4k_vss3",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "decay": 114,
+        "rev_delay": 49,
+        "lo_cut": 76,
+        "lo_damp": 0,
+        "hi_cut": 159,
+        "hi_soften": 12,
+        "lo_decay": 104,
+        "lo_mid_decay": 135,
+        "hi_mid_decay": 105,
+        "hi_decay": 71,
+        "lo_xover": 56,
+        "mid_xover": 107,
+        "hi_xover": 139,
+        "diffuse": 0,
+        "space_mod_type": 0,
+        "space_mod_depth": 0,
+        "space_mod_rate": 0,
+        "space_mod_width": 0,
+        "mod_type": 1,
+        "mod_rate": 0,
+        "mod_width": 83,
+        "hi_color": 0,
+        "early_level": 0,
+        "reverb_level": -7,
+        "early_balance": 0,
+        "balance": 0,
+        "early_type": 49,
+        "pre_delay": 0,
+        "reverb_type": 0,
+        "early_size": 1,
+        "early_position": 1,
+        "width": 3
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Dry Level -100: the System Default record's Kill Dry word is on, so the H8 load gets dry level -100 and the dry mixer words are 0x000000; the record stores dry_level 0 dB"
+  ]
+}

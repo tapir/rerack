@@ -1,0 +1,77 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 2U - 086 - Vocal EQ and Comp",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 2U",
+    "number": "86",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_parametric_eq",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -3.09
+      },
+      "knobs": {
+        "bass_fc": 100,
+        "hz_gain_db_lo_shv": 0,
+        "mid1_fc": 800,
+        "hz_gain": -1,
+        "d_b_q": 3,
+        "mid2_fc": 2000,
+        "hz_gain_2": 0,
+        "d_b_q_2": 5,
+        "treble_fc": 15,
+        "khz_gain_db_hi_shv": 1,
+        "eq_input_level_attenuation": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_eq_compressor",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "compressor_gaind_b": 5,
+        "comp_ratio_1": 23,
+        "thresholdd_b": -23,
+        "comp_attack": 16,
+        "release": 5,
+        "noise_gate_off_belowd_b": -75,
+        "noise_gate_on_aboved_b": -50,
+        "gate_release_time": 0,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": -4
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ]
+}

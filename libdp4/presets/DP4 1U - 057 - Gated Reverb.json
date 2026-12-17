@@ -1,0 +1,57 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 1U - 057 - Gated Reverb",
+  "source": {
+    "device": "DP/4",
+    "bank": "1U",
+    "number": "57",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_gated_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 37.93,
+        "output": -0.89
+      },
+      "knobs": {
+        "gate_attack": 0,
+        "hold_time": 14,
+        "gate_decay": 76,
+        "s_releas_time": 5,
+        "gated_trigger_thresholdd_b": -25,
+        "gated_retrigger_thresholdd_b": -7,
+        "gated_hf_damping": 0,
+        "gated_diffus1": 88,
+        "diffusion2": 89,
+        "gated_decay_definition": 75,
+        "gated_slapback": 22,
+        "ms_level": 0,
+        "early_refs": 11,
+        "early_refs_2": -20,
+        "early_refs_3": 30,
+        "early_refs_4": -26,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 55..127 %, Mod2 Cntrl-7 to ms Level 0..35 %; at rest the controller sits at its own value and the knobs play as stored",
+    "source_config: a 1U record carries no config type, so the OS plays it with the config in force, which a cold start leaves at 1 Source with its AB/CD byte clear: that feeds the CD pair from the AB pair and mutes output jacks 1/2. The export pins the parallel 1 Source config, where the unit hears input jacks 1/2 and its own window reaches jacks 1/2"
+  ]
+}

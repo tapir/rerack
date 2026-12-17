@@ -1,0 +1,72 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 053 - Luscious Plate",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "53",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 91,
+        "plate_predelay_time": 16,
+        "large_plate_hf_damping": 61,
+        "large_plate_hf_bandwidth": 90,
+        "plate_diffsn1": 89,
+        "diffusion2": 80,
+        "plate_decay_definition": 46,
+        "early_ref_levels": -5,
+        "early_ref_levels_2": 6,
+        "early_ref_levels_3": 3,
+        "early_ref_levels_4": -3,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_voice_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 14.57,
+        "output": -1.46
+      },
+      "knobs": {
+        "k_8_v_chorus_lforate": 5,
+        "width": 58,
+        "k_8_v_chorus_stereo_spread": 127,
+        "k_8_v_chorus_regen": 0,
+        "k_8_v_chorus_left_regen_time_ms": 45,
+        "k_8_v_chorus_right_regen_time_ms": 41,
+        "k_8_v_chorus_delay_regen": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ]
+}

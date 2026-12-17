@@ -1,0 +1,61 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 6 - 643 - Drum Processor",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 6",
+    "number": "643",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_sweptreverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "m_delay": 50,
+        "m_rate": 50,
+        "m_depth": 15,
+        "m_fdback": -90,
+        "repeat": 1,
+        "glide_speed": 80,
+        "glide_enable": 0,
+        "rate[0]": 100,
+        "rate[1]": 23,
+        "rate[2]": 83,
+        "rate[3]": 59,
+        "rate[4]": 41,
+        "rate[5]": 35,
+        "depth[0]": 1,
+        "depth[1]": 2,
+        "depth[2]": 3,
+        "depth[3]": 5,
+        "depth[4]": 7,
+        "depth[5]": 6,
+        "delay[0]": 1,
+        "delay[1]": 4,
+        "delay[2]": 3,
+        "delay[3]": 2,
+        "delay[4]": 5,
+        "delay[5]": 7
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

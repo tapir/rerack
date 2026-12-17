@@ -1,0 +1,49 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 1U - 092 - Slap Vocal",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 1U",
+    "number": "92",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_dual_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 12.06,
+        "output": -1.53
+      },
+      "knobs": {
+        "left_input_delay_time_ms": 157,
+        "knob_3": 34,
+        "left_input_delay_regen": 0,
+        "pan": -128,
+        "right_input_delay_time_ms": 124,
+        "knob_8": 83,
+        "right_input_delay_regen": 0,
+        "pan_2": 127,
+        "dual_delay_cross_regen": 0,
+        "dual_delay_regen_damping": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "source_config: a 1U record carries no config type, so the OS plays it with the config in force, which a cold start leaves at 1 Source with its AB/CD byte clear: that feeds the CD pair from the AB pair and mutes output jacks 1/2. The export pins the parallel 1 Source config, where the unit hears input jacks 1/2 and its own window reaches jacks 1/2"
+  ]
+}

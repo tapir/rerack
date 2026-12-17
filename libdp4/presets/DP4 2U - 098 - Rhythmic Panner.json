@@ -1,0 +1,78 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 098 - Rhythmic Panner",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "98",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_tempo_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 12.85,
+        "output": -1.51
+      },
+      "knobs": {
+        "tempo_delay_time": 6,
+        "internal_clock_tempo_120_bpm": 120,
+        "tempo_delay_fine_tune": 0,
+        "tempo_delay_regen": 44,
+        "pan": 0,
+        "tempo_delay_regen_damping": 71
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_eq_panner_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "panner_rate": 59,
+        "width": 77,
+        "left_right_lfo": 0,
+        "panner_sample_hold_rate": 0,
+        "panner_left_delay_time_ms": 0,
+        "panner_right_delay_time_ms": 0,
+        "panner_delay_regen": 0,
+        "panner_left_echo_time_ms": 300,
+        "panner_right_echo_time_ms": 448,
+        "panner_echo_level": 0,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Tempo Delay takes its beat length from the host when the host has one and falls back to the stored internal clock otherwise",
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 45..127 %, Mod2 Cntrl-7 to TempoDelayTime 6..7 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

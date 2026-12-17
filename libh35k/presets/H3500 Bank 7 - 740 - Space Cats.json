@@ -1,0 +1,81 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 7 - 740 - Space Cats",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 7",
+    "number": "740",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_sweptcombs",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "m_delay": 100,
+        "m_rate": 99,
+        "m_depth": 100,
+        "m_fdback": 100,
+        "image": 100,
+        "repeat": 1,
+        "glide_speed": 1,
+        "glide_enable": 0,
+        "stereo": 0,
+        "rate[0]": 16,
+        "rate[1]": 24,
+        "rate[2]": 33,
+        "rate[3]": 35,
+        "rate[4]": 44,
+        "rate[5]": 68,
+        "depth[0]": 12,
+        "depth[1]": 19,
+        "depth[2]": 25,
+        "depth[3]": 30,
+        "depth[4]": 36,
+        "depth[5]": 40,
+        "delay[0]": 33,
+        "delay[1]": 66,
+        "delay[2]": 99,
+        "delay[3]": 132,
+        "delay[4]": 165,
+        "delay[5]": 199,
+        "fdback[0]": 87,
+        "fdback[1]": 83,
+        "fdback[2]": 76,
+        "fdback[3]": 67,
+        "fdback[4]": 61,
+        "fdback[5]": 54,
+        "pan[0]": -11,
+        "pan[1]": -7,
+        "pan[2]": -2,
+        "pan[3]": 4,
+        "pan[4]": 8,
+        "pan[5]": 11,
+        "level[0]": 100,
+        "level[1]": 100,
+        "level[2]": 100,
+        "level[3]": 100,
+        "level[4]": 100,
+        "level[5]": 100
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

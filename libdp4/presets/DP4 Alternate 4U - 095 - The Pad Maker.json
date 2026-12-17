@@ -1,0 +1,221 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 4U - 095 - The Pad Maker",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 4U",
+    "number": "95",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_eq_ddl_with_lfo",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -0.08
+      },
+      "knobs": {
+        "ddl_lfoleft_delay_time_ms": 300,
+        "ddl_lforight_delay_time_ms": 300,
+        "ddl_lfolforate": 22,
+        "width": 3,
+        "left_right_lfo": 0,
+        "ddl_lfodelay_regen": 0,
+        "ddl_lfocross_regen": 43,
+        "ddl_lforegen_damping": 0,
+        "ddl_lforight_delay_input": 1,
+        "ddl_lforight_output_level": 127,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_multitap_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 32.42,
+        "output": -1.35
+      },
+      "knobs": {
+        "multi_tap1_time": 500,
+        "ms_level": 103,
+        "multi_tap1_regen": 26,
+        "pan": -128,
+        "multi_tap2_time": 500,
+        "ms_level_2": 103,
+        "multi_tap2_regen": 26,
+        "pan_2": -64,
+        "multi_tap3_time": 500,
+        "ms_level_3": 103,
+        "multi_tap3_regen": 13,
+        "pan_3": 26,
+        "multi_tap4_time": 500,
+        "ms_level_4": 103,
+        "multi_tap4_regen": 26,
+        "pan_4": 90,
+        "multi_tap_regen_damping": 64
+      }
+    },
+    {
+      "cell": "B6",
+      "unit": "DP/4",
+      "effect": "dp4_eq_vibrato_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 32.42,
+        "output": -1.35
+      },
+      "knobs": {
+        "vibrato_rate": 86,
+        "width": 4,
+        "left_right_lfo": 1,
+        "vibrato_sample_hold_rate": 0,
+        "vibrato_left_delay_time_ms": 250,
+        "vibrato_right_delay_time_ms": 500,
+        "vibrato_delay_regen": 7,
+        "vibrato_left_echo_time_ms": 1500,
+        "vibrato_right_echo_time_ms": 1000,
+        "vibrato_echo_level": 17,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "A6",
+      "unit": "DP/4",
+      "effect": "dp4_rotating_speaker",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "rotating_speaker_slow_speed": 7,
+        "rotating_speaker_fast_speed": 41,
+        "rotating_speaker_speed": 0,
+        "rotating_speaker_inertia": 103,
+        "distortion_level_in": 0,
+        "d_b_out": 64,
+        "rotating_speaker_distort_tone": 64,
+        "rotating_speaker_stereo_spread": 127
+      }
+    },
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_ddl_with_lfo",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -0.08
+      },
+      "knobs": {
+        "ddl_lfoleft_delay_time_ms": 300,
+        "ddl_lforight_delay_time_ms": 300,
+        "ddl_lfolforate": 22,
+        "width": 3,
+        "left_right_lfo": 0,
+        "ddl_lfodelay_regen": 0,
+        "ddl_lfocross_regen": 43,
+        "ddl_lforegen_damping": 0,
+        "ddl_lforight_delay_input": 1,
+        "ddl_lforight_output_level": 127,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_multitap_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -23.25
+      },
+      "knobs": {
+        "multi_tap1_time": 500,
+        "ms_level": 103,
+        "multi_tap1_regen": 26,
+        "pan": -128,
+        "multi_tap2_time": 500,
+        "ms_level_2": 103,
+        "multi_tap2_regen": 26,
+        "pan_2": -64,
+        "multi_tap3_time": 500,
+        "ms_level_3": 103,
+        "multi_tap3_regen": 13,
+        "pan_3": 26,
+        "multi_tap4_time": 500,
+        "ms_level_4": 103,
+        "multi_tap4_regen": 26,
+        "pan_4": 90,
+        "multi_tap_regen_damping": 64
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B1",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B6"
+    },
+    {
+      "from": "B5",
+      "to": "A6"
+    },
+    {
+      "from": "B6",
+      "to": "B10"
+    },
+    {
+      "from": "A6",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "AB feedback 2: one extra pass at -23.25 dB replaces the repeating return.",
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to None 58..127 %, Mod2 Cntrl-7 to None 95..127 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit D's Mod1 Cntrl-7 to None 0..127 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

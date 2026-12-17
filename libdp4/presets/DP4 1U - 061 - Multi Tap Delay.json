@@ -1,0 +1,57 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 1U - 061 - Multi Tap Delay",
+  "source": {
+    "device": "DP/4",
+    "bank": "1U",
+    "number": "61",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_multitap_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 18.1,
+        "output": -1.61
+      },
+      "knobs": {
+        "multi_tap1_time": 750,
+        "ms_level": 97,
+        "multi_tap1_regen": 26,
+        "pan": 0,
+        "multi_tap2_time": 125,
+        "ms_level_2": 90,
+        "multi_tap2_regen": 7,
+        "pan_2": 0,
+        "multi_tap3_time": 500,
+        "ms_level_3": 103,
+        "multi_tap3_regen": 0,
+        "pan_3": 127,
+        "multi_tap4_time": 375,
+        "ms_level_4": 103,
+        "multi_tap4_regen": 0,
+        "pan_4": -128,
+        "multi_tap_regen_damping": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 58..127 %, Mod2 Cntrl-7 to ms Level 95..127 %; at rest the controller sits at its own value and the knobs play as stored",
+    "source_config: a 1U record carries no config type, so the OS plays it with the config in force, which a cold start leaves at 1 Source with its AB/CD byte clear: that feeds the CD pair from the AB pair and mutes output jacks 1/2. The export pins the parallel 1 Source config, where the unit hears input jacks 1/2 and its own window reaches jacks 1/2"
+  ]
+}

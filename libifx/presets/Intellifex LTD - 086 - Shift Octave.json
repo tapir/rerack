@@ -1,0 +1,78 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Intellifex LTD - 086 - Shift Octave",
+  "source": {
+    "device": "Intellifex LTD",
+    "bank": "Hush;Pitch Shift;Delay;Reverb",
+    "number": "86",
+    "firmware": "Intellifex LTD v1.0"
+  },
+  "settings": {
+    "master_input": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Intellifex LTD",
+      "effect": "ifx_pitch_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 70.48,
+        "output": 0.97
+      },
+      "knobs": {
+        "pitch_level": 58,
+        "delay_level": 58,
+        "reverb_level": 48,
+        "regen_left": 0,
+        "regen_right": 0,
+        "hush": 1,
+        "hush_threshold": 8,
+        "hush_release": 5,
+        "pitch1": 60,
+        "fine1": 20,
+        "level1": 54,
+        "pan1": 22,
+        "delay1": 1,
+        "pitch2": 120,
+        "fine2": 36,
+        "level2": 54,
+        "pan2": 84,
+        "delay2": 1,
+        "level3": 31,
+        "pan3": 81,
+        "delay3": 160,
+        "ducker": 0,
+        "ducker_sensitivity": 0,
+        "ducker_attenuation": 58,
+        "ducker_release": 0,
+        "rev_input": 1,
+        "dir_in_pan": 50,
+        "mix_dir_dly": 50,
+        "reverb_decay": 66,
+        "hf_damp": 18
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR",
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Both direct and wet paths receive the mean of L and R."
+  ]
+}

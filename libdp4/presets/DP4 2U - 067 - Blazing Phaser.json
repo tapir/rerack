@@ -1,0 +1,76 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 067 - Blazing Phaser",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "67",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_phaser_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -4.78
+      },
+      "knobs": {
+        "phaser_lforate": 30,
+        "width": 127,
+        "phaser_center": -27,
+        "phaser_feedback": 107,
+        "phaser_notch_depth": 103,
+        "left_right_lfo": 1,
+        "phaser_sample_hold_rate": 0,
+        "phaser_left_delay_time_ms": 750,
+        "phaser_right_delay_time_ms": 500,
+        "phaser_delay_feedback": 31
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_phaser_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -5.34
+      },
+      "knobs": {
+        "phaser_lforate": 32,
+        "width": 29,
+        "phaser_center": 75,
+        "phaser_feedback": 102,
+        "phaser_notch_depth": -90,
+        "left_right_lfo": 1,
+        "phaser_sample_hold_rate": 54,
+        "phaser_left_delay_time_ms": 1074,
+        "phaser_right_delay_time_ms": 1326,
+        "phaser_delay_feedback": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to PhaserFeedback 98..118 %, Mod2 Cntrl-7 to PhaserDelayFeedback 44..63 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 4 - 447 - Gated Snare 2",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 4",
+    "number": "447",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_reverbfactory",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "predelay": 2,
+        "on_decay": 19,
+        "off_decay": 5,
+        "gate_time": 2,
+        "on_low_freq": 1,
+        "on_low_db": -2,
+        "on_high_freq": 1,
+        "on_high_db": -1,
+        "off_low_freq": 1,
+        "off_low_db": 0,
+        "off_high_freq": 0,
+        "off_high_db": -2,
+        "speed": 35,
+        "threshold": 40,
+        "enable": 1,
+        "delay[0]": 855,
+        "delay[1]": 905,
+        "delay[2]": 1544,
+        "delay[3]": 2017,
+        "delay[4]": 2326,
+        "delay[5]": 2543
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

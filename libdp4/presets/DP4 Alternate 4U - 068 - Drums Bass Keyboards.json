@@ -1,0 +1,166 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 4U - 068 - Drums Bass Keyboards",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 4U",
+    "number": "68",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "settings": {
+    "master_output": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "room_decay_sec": 27,
+        "room_predelay_time": 0,
+        "room_lf_decay_time": 3,
+        "room_hf_damping": 117,
+        "room_hf_bandwidth": 7,
+        "room_diffusn1": 99,
+        "diffusion2": 91,
+        "room_decay_definition": 29,
+        "room_detune_rate": 25,
+        "depth": 20,
+        "room_primary_send": 127,
+        "ref1_time": 5,
+        "ms_level": 0,
+        "send": 61,
+        "ref2_time": 8,
+        "ms_level_2": 0,
+        "send_2": 84,
+        "position_balance": 0,
+        "position_balance_2": 122,
+        "position_balance_3": 127
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_voice_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "k_8_v_chorus_lforate": 12,
+        "width": 44,
+        "k_8_v_chorus_stereo_spread": 0,
+        "k_8_v_chorus_regen": 17,
+        "k_8_v_chorus_left_regen_time_ms": 300,
+        "k_8_v_chorus_right_regen_time_ms": 300,
+        "k_8_v_chorus_delay_regen": 64
+      }
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_chorus_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 96.66,
+        "output": -1.11
+      },
+      "knobs": {
+        "chorus_lforate": 36,
+        "width": 8,
+        "chorus_center": 100,
+        "left_right_lfo": 0,
+        "chorus_left_delay_time_ms": 375,
+        "chorus_right_delay_time_ms": 250,
+        "chorus_delay_regen": 0,
+        "chorus_left_echo_time_ms": 575,
+        "chorus_right_echo_time_ms": 1000,
+        "chorus_echo_level": 0,
+        "bass_fc": 75,
+        "hz_eq_gain_db": 9,
+        "treble_fc": 10,
+        "khz_eq_gain_db": 8,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 13.68,
+        "output": -1.49
+      },
+      "knobs": {
+        "large_plate_decay_sec": 85,
+        "plate_predelay_time": 20,
+        "large_plate_hf_damping": 26,
+        "large_plate_hf_bandwidth": 81,
+        "plate_diffsn1": 80,
+        "diffusion2": 88,
+        "plate_decay_definition": 50,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "A2",
+      "pins": [
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "C2"
+    },
+    {
+      "from": "C2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "3 sources: A and B use L and R. The second pair reuses the host inputs instead of jacks 3 and 4.",
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to 8V Chorus LFORate 13..68 %, Mod2 Cntrl-7 to 8V Chorus Delay Regen 17..0 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit C's Mod1 Cntrl-1 to Chorus Delay Regen 64..90 %, Mod2 Cntrl-1 to ChorusEcho Level 0..52 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit D's Mod1 Cntrl-6 to Mix 49..127 %, Mod2 Cntrl-7 to Large PlateDecay sec 85..127 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

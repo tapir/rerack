@@ -1,0 +1,85 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 5 - 542 - Fat Slap",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 5",
+    "number": "542",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_ultratap",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "length": 100,
+        "diffusor": 27,
+        "width": 100,
+        "stereo": 0,
+        "spacing": 0,
+        "weights": 0,
+        "pans": 0,
+        "tap_delay[0]": 100,
+        "tap_delay[1]": 2700,
+        "tap_delay[2]": 7,
+        "tap_delay[3]": 12,
+        "tap_delay[4]": 27,
+        "tap_delay[5]": 23,
+        "tap_delay[6]": 10,
+        "tap_delay[7]": 19,
+        "tap_delay[8]": 12,
+        "tap_delay[9]": 14,
+        "tap_delay[10]": 33,
+        "tap_delay[11]": 50,
+        "tap_level[0]": 960,
+        "tap_level[1]": 880,
+        "tap_level[2]": 800,
+        "tap_level[3]": 720,
+        "tap_level[4]": 640,
+        "tap_level[5]": 560,
+        "tap_level[6]": 480,
+        "tap_level[7]": 400,
+        "tap_level[8]": 320,
+        "tap_level[9]": 240,
+        "tap_level[10]": 160,
+        "tap_level[11]": 80,
+        "pan[0]": -11,
+        "pan[1]": 11,
+        "pan[2]": -11,
+        "pan[3]": 11,
+        "pan[4]": -11,
+        "pan[5]": 11,
+        "pan[6]": -11,
+        "pan[7]": 11,
+        "pan[8]": -11,
+        "pan[9]": 11,
+        "pan[10]": -11,
+        "pan[11]": 11,
+        "allpass[0]": 82,
+        "allpass[1]": 115,
+        "allpass[2]": 42,
+        "allpass[3]": 103,
+        "feedback": 0,
+        "fb_tap": 12
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

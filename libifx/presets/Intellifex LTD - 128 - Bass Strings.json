@@ -1,0 +1,73 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Intellifex LTD - 128 - Bass Strings",
+  "source": {
+    "device": "Intellifex LTD",
+    "bank": "Hush;Pitch Shift;Delay",
+    "number": "128",
+    "firmware": "Intellifex LTD v1.0"
+  },
+  "settings": {
+    "master_input": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Intellifex LTD",
+      "effect": "ifx_pitch",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 73.31,
+        "output": 1.79
+      },
+      "knobs": {
+        "regen_left": 0,
+        "regen_right": 0,
+        "hush": 1,
+        "hush_threshold": 8,
+        "hush_release": 5,
+        "pitch1": 0,
+        "fine1": 20,
+        "level1": 54,
+        "pan1": 25,
+        "delay1": 0,
+        "pitch2": 60,
+        "fine2": 20,
+        "level2": 58,
+        "pan2": 75,
+        "delay2": 0,
+        "pitch3": 0,
+        "fine3": 34,
+        "level3": 54,
+        "pan3": 0,
+        "delay3": 0,
+        "pitch4": 60,
+        "fine4": 32,
+        "level4": 58,
+        "pan4": 100,
+        "delay4": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR",
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Both direct and wet paths receive the mean of L and R."
+  ]
+}

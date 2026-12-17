@@ -1,0 +1,239 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 4U - 094 - The Jitters",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 4U",
+    "number": "94",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_reverse_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "reverse_envelope_hold_time": 10,
+        "rev_attack": 8,
+        "release": 3,
+        "reverse_trigger_threshold_db": -60,
+        "reverse_hf_damping": 127,
+        "rev_difusion1": 81,
+        "diffusion2": 92,
+        "reverse_decay_definition": 84,
+        "reverse_slapback": 201,
+        "ms_level": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_fast_pitch_shift",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -0.08
+      },
+      "knobs": {
+        "pitch_shifter_vc1_fine": 13,
+        "pitch_shifter_vc1_level": 127,
+        "pan": -64,
+        "pitch_shifter_vc2_fine": -13,
+        "pitch_shifter_vc2_level": 127,
+        "pan_2": 64,
+        "pitch_shifter_lforate": 6,
+        "width": 10
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_phaser_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "phaser_lforate": 41,
+        "width": 75,
+        "phaser_center": -15,
+        "phaser_feedback": 68,
+        "phaser_notch_depth": 80,
+        "left_right_lfo": 0,
+        "phaser_sample_hold_rate": 0,
+        "phaser_left_delay_time_ms": 801,
+        "phaser_right_delay_time_ms": 523,
+        "phaser_delay_feedback": -40
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_nonlin_reverb2",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -0.84
+      },
+      "knobs": {
+        "env_levels_1_5": 127,
+        "env_levels_1_5_2": 96,
+        "env_levels_1_5_3": 78,
+        "env_levels_1_5_4": 47,
+        "env_levels_1_5_5": 17,
+        "env_levels_6_9": 84,
+        "env_levels_6_9_2": 97,
+        "env_levels_6_9_3": 127,
+        "env_levels_6_9_4": 2,
+        "non_lin_hf_damping": 12,
+        "non_lin_hf_bandwidth": 73,
+        "nlin_diffusn1": 89,
+        "diffusion2": 92,
+        "nlin_density1": 78,
+        "density2": 35,
+        "non_lin_primary_send": 0,
+        "ref1_time": 12,
+        "ms_send": 26,
+        "ref2_time": 62,
+        "ms_send_2": 61,
+        "left_right_balance": -4
+      }
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_phaser_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "phaser_lforate": 41,
+        "width": 75,
+        "phaser_center": -15,
+        "phaser_feedback": 68,
+        "phaser_notch_depth": 80,
+        "left_right_lfo": 0,
+        "phaser_sample_hold_rate": 0,
+        "phaser_left_delay_time_ms": 801,
+        "phaser_right_delay_time_ms": 523,
+        "phaser_delay_feedback": -40
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_nonlin_reverb2",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -28.25
+      },
+      "knobs": {
+        "env_levels_1_5": 127,
+        "env_levels_1_5_2": 96,
+        "env_levels_1_5_3": 78,
+        "env_levels_1_5_4": 47,
+        "env_levels_1_5_5": 17,
+        "env_levels_6_9": 84,
+        "env_levels_6_9_2": 97,
+        "env_levels_6_9_3": 127,
+        "env_levels_6_9_4": 2,
+        "non_lin_hf_damping": 12,
+        "non_lin_hf_bandwidth": 73,
+        "nlin_diffusn1": 89,
+        "diffusion2": 92,
+        "nlin_density1": 78,
+        "density2": 35,
+        "non_lin_primary_send": 0,
+        "ref1_time": 12,
+        "ms_send": 26,
+        "ref2_time": 62,
+        "ms_send_2": 61,
+        "left_right_balance": -4
+      }
+    },
+    {
+      "cell": "D2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -33.47
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "C2"
+    },
+    {
+      "from": "C2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B1",
+      "to": "D2"
+    },
+    {
+      "from": "B1",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    },
+    {
+      "from": "D2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "CD feedback 1: one extra pass at -28.25 dB replaces the repeating return.",
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to None 109..52 %, Mod2 Cntrl-7 to None 85..0 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit C's Mod1 Cntrl-6 to None 98..118 %, Mod2 Cntrl-7 to None 44..63 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit D's Mod1 Cntrl-6 to None 57..127 %, Mod2 Cntrl-7 to None 73..127 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

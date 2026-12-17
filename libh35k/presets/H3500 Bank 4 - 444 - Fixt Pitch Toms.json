@@ -1,0 +1,70 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 4 - 444 - Fixt Pitch Toms",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 4",
+    "number": "444",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_diatonicshift",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "left_feedback": 51,
+        "right_feedback": 55,
+        "key": 0,
+        "left_voice": 15,
+        "right_voice": 5,
+        "delay": 25,
+        "low_note": 12,
+        "high_note": 2,
+        "source": 70,
+        "scale_1[0]": 0,
+        "scale_1[1]": 0,
+        "scale_1[2]": 0,
+        "scale_1[3]": 0,
+        "scale_1[4]": 0,
+        "scale_1[5]": 0,
+        "scale_1[6]": 0,
+        "scale_1[7]": 0,
+        "scale_1[8]": 0,
+        "scale_1[9]": 0,
+        "scale_1[10]": 0,
+        "scale_1[11]": 0,
+        "scale_2[0]": 0,
+        "scale_2[1]": 0,
+        "scale_2[2]": 0,
+        "scale_2[3]": 0,
+        "scale_2[4]": 0,
+        "scale_2[5]": 0,
+        "scale_2[6]": 0,
+        "scale_2[7]": 0,
+        "scale_2[8]": 0,
+        "scale_2[9]": 0,
+        "scale_2[10]": 0,
+        "scale_2[11]": 0,
+        "quantize": 1
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

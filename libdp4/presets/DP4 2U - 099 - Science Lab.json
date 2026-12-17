@@ -1,0 +1,74 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 099 - Science Lab",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "99",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_sine_noise_gen",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 4.33,
+        "output": -15.17
+      },
+      "knobs": {
+        "sine_noise_gen_sine_freq_hz": 932,
+        "sine_noise_gen_balance": 64,
+        "noise_filter_low_pass_fc": 96,
+        "bass_fc": 68,
+        "hz_eq_gain_db": 48,
+        "treble_fc": 10,
+        "khz_eq_gain_db": 1,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_phaser_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "phaser_lforate": 58,
+        "width": 105,
+        "phaser_center": 0,
+        "phaser_feedback": -113,
+        "phaser_notch_depth": 127,
+        "left_right_lfo": 1,
+        "phaser_sample_hold_rate": 66,
+        "phaser_left_delay_time_ms": 369,
+        "phaser_right_delay_time_ms": 738,
+        "phaser_delay_feedback": -59
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to PhaserFeedback 98..118 %, Mod2 Cntrl-7 to PhaserDelayFeedback 44..63 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

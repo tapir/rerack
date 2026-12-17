@@ -1,0 +1,68 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Reverb 4000 Halls - 038 - Cool Pop Ballad",
+  "source": {
+    "device": "Reverb 4000",
+    "bank": "Halls",
+    "number": "Halls 38",
+    "firmware": "Reverb 4000 v1.11"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Reverb 4000",
+      "effect": "r4k_vss4",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "decay": 1100,
+        "df_size": 12,
+        "early_start": 37,
+        "pre_delay": 41,
+        "early_level": -13,
+        "df_level": -13,
+        "location": 1,
+        "position_a": 40,
+        "position_b": 8,
+        "early_stop": 94,
+        "diffuse": -3,
+        "mod_type": 4,
+        "mod_depth": 112,
+        "mod_rate": 0,
+        "early_lo_color": -6,
+        "early_hi_color": 29,
+        "early_reduction": 3,
+        "reverb_type": 0,
+        "lo_cut": 77,
+        "lo_damp": -4,
+        "hi_cut": 229,
+        "hi_soften": 1,
+        "lo_decay": 84,
+        "lo_mid_decay": 78,
+        "hi_mid_decay": 87,
+        "hi_decay": 250,
+        "lo_xover": 70,
+        "mid_xover": 114,
+        "hi_xover": 177
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Dry Level -100: the System Default record's Kill Dry word is on, so the H8 load gets dry level -100 and the dry mixer words are 0x000000; the record stores dry_level 0 dB"
+  ]
+}

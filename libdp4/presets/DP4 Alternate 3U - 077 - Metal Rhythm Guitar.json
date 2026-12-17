@@ -1,0 +1,141 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 3U - 077 - Metal Rhythm Guitar",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 3U",
+    "number": "77",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_guitar_amp1",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -14.63
+      },
+      "knobs": {
+        "amp_preamp_gain_db": 0,
+        "amp_output_level": 80,
+        "amp_tube_bias": 20,
+        "pre_eq_input_level_trim_db": 0,
+        "pre_eq_high_pass_cutoff_hz": 17,
+        "pre_eq_fc": 3762,
+        "hz_gain": 15,
+        "db_q": 7,
+        "noise_gate_off_belowd_b": -75,
+        "noise_gate_on_aboved_b": -65,
+        "gate_release_time": 18,
+        "speaker_high_pass_cutoff_hz": 17,
+        "out_eq1_fc": 120,
+        "hz_gain_2": 9,
+        "db_q_2": 3,
+        "out_eq2_fc": 2500,
+        "hz_gain_3": 3,
+        "db_q_3": 3,
+        "speaker_low_pass_cutoff_khz": 5
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_pitchshift_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 20.44,
+        "output": -1.51
+      },
+      "knobs": {
+        "pitch_shift_vc1_semi": 0,
+        "fine": 8,
+        "pitch_shift_vc1_level": 127,
+        "pan": -128,
+        "pitch_shift_vc2_semi": 0,
+        "fine_2": 7,
+        "pitch_shift_vc2_level": 127,
+        "pan_2": 127,
+        "pitch_shift_dry_level_to_ddl": 127,
+        "pitch_shift_left_delay_time_ms": 32,
+        "pitch_shift_right_delay_time_ms": 66,
+        "pitch_shift_delay_mix": 0,
+        "regen": 0
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_small_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 32.42,
+        "output": -1.35
+      },
+      "knobs": {
+        "small_plate_decay_sec": 53,
+        "plate_predelay_time": 0,
+        "small_plate_hf_damping": 58,
+        "small_plate_hf_bandwidth": 89,
+        "plate_diffsn1": 33,
+        "diffusion2": 44,
+        "plate_decay_definition": 40,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_dual_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -0.0
+      },
+      "knobs": {
+        "left_input_delay_time_ms": 600,
+        "knob_3": 0,
+        "left_input_delay_regen": 0,
+        "pan": -128,
+        "right_input_delay_time_ms": 300,
+        "knob_8": 0,
+        "right_input_delay_regen": 0,
+        "pan_2": 127,
+        "dual_delay_cross_regen": 30,
+        "dual_delay_regen_damping": 71
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ]
+}

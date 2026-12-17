@@ -1,0 +1,63 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 4U - 061 - Vocoder Preset",
+  "source": {
+    "device": "DP/4",
+    "bank": "4U",
+    "number": "61",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_vocoder",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "low_speech_gain": 8,
+        "low_sibilance_lev": 0,
+        "low_response_time": 1,
+        "low_pre_emphasis": 64,
+        "low_volume": 127,
+        "low_mix": 127,
+        "mid1_speech_gain": 16,
+        "mid1_sibilance_lev": 0,
+        "mid1_response_time": 1,
+        "mid1_pre_emphasis": 96,
+        "mid1_volume": 127,
+        "mid1_mix": 127,
+        "mid2_speech_gain": 23,
+        "mid2_sibilance_lev": 0,
+        "mid2_response_time": 2,
+        "mid2_pre_emphasis": 127,
+        "mid2_volume": 127,
+        "mid2_mix": 127,
+        "high_speech_gain": 39,
+        "high_sibilance_lev": 26,
+        "high_response_time": 2,
+        "high_pre_emphasis": 127,
+        "high_volume": 127,
+        "high_mix": 127
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Vocoder: feed speech to L and the carrier to R."
+  ]
+}

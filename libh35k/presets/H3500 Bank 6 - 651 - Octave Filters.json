@@ -1,0 +1,94 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 6 - 651 - Octave Filters",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 6",
+    "number": "651",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_banddelay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -1.04
+      },
+      "knobs": {
+        "delay": 0,
+        "frequency": 0,
+        "q_factor": 8000,
+        "global_pan": 100,
+        "band[0].frequency": 8400,
+        "band[0].q": 969,
+        "band[0].delay": 14000,
+        "band[0].output": 100,
+        "band[0].pan": 11,
+        "band[0].note": 60,
+        "band[1].frequency": 7200,
+        "band[1].q": 920,
+        "band[1].delay": 12000,
+        "band[1].output": -99,
+        "band[1].pan": 11,
+        "band[1].note": 60,
+        "band[2].frequency": 6000,
+        "band[2].q": 850,
+        "band[2].delay": 10000,
+        "band[2].output": 90,
+        "band[2].pan": 11,
+        "band[2].note": 60,
+        "band[3].frequency": 4800,
+        "band[3].q": 800,
+        "band[3].delay": 8000,
+        "band[3].output": -87,
+        "band[3].pan": 11,
+        "band[3].note": 60,
+        "band[4].frequency": 3600,
+        "band[4].q": 790,
+        "band[4].delay": 6000,
+        "band[4].output": 86,
+        "band[4].pan": 11,
+        "band[4].note": 60,
+        "band[5].frequency": 2400,
+        "band[5].q": 730,
+        "band[5].delay": 4000,
+        "band[5].output": -78,
+        "band[5].pan": 11,
+        "band[5].note": 60,
+        "band[6].frequency": 1200,
+        "band[6].q": 690,
+        "band[6].delay": 2000,
+        "band[6].output": 75,
+        "band[6].pan": 11,
+        "band[6].note": 60,
+        "band[7].frequency": 0,
+        "band[7].q": 610,
+        "band[7].delay": 0,
+        "band[7].output": -68,
+        "band[7].pan": 11,
+        "band[7].note": 60,
+        "note_mode": 0,
+        "feedback_delay": 0,
+        "feedback": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "The stored mix is dry. The strip starts at 50% to hear the effect."
+  ]
+}

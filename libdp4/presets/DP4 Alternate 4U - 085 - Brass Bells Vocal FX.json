@@ -1,0 +1,184 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 4U - 085 - Brass Bells Vocal FX",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 4U",
+    "number": "85",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "settings": {
+    "master_output": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 23,
+        "plate_predelay_time": 4,
+        "large_plate_hf_damping": 26,
+        "large_plate_hf_bandwidth": 81,
+        "plate_diffsn1": 80,
+        "diffusion2": 88,
+        "plate_decay_definition": 50,
+        "early_ref_levels": 32,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": -90,
+        "early_ref_levels_4": 84,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_chorus_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "chorus_lforate": 21,
+        "width": 29,
+        "chorus_center": 66,
+        "left_right_lfo": 0,
+        "chorus_left_delay_time_ms": 375,
+        "chorus_right_delay_time_ms": 500,
+        "chorus_delay_regen": 59,
+        "chorus_left_echo_time_ms": 1000,
+        "chorus_right_echo_time_ms": 750,
+        "chorus_echo_level": 76,
+        "bass_fc": 75,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 10,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_pitchshift_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 53.09,
+        "output": -0.2
+      },
+      "knobs": {
+        "pitch_shift_vc1_semi": 0,
+        "fine": -9,
+        "pitch_shift_vc1_level": 127,
+        "pan": -128,
+        "pitch_shift_vc2_semi": 0,
+        "fine_2": 8,
+        "pitch_shift_vc2_level": 127,
+        "pan_2": 127,
+        "pitch_shift_dry_level_to_ddl": 96,
+        "pitch_shift_left_delay_time_ms": 680,
+        "pitch_shift_right_delay_time_ms": 750,
+        "pitch_shift_delay_mix": 8,
+        "regen": 23
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 97,
+        "plate_predelay_time": 6,
+        "large_plate_hf_damping": 59,
+        "large_plate_hf_bandwidth": 69,
+        "plate_diffsn1": 76,
+        "diffusion2": 82,
+        "plate_decay_definition": 38,
+        "early_ref_levels": 37,
+        "early_ref_levels_2": -29,
+        "early_ref_levels_3": -34,
+        "early_ref_levels_4": 29,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -6.02
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "A2",
+      "pins": [
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "C2",
+      "pins": [
+        "LL",
+        "LR",
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "C2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "3 sources: A and B use L and R. The second pair reuses the host inputs instead of jacks 3 and 4.",
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to None 49..127 %, Mod2 Cntrl-7 to None 85..127 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

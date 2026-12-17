@@ -1,0 +1,103 @@
+diff --git a/crates/emu/src/core.rs b/crates/emu/src/core.rs
+index 09f248c..2c6d60b 100644
+--- a/crates/emu/src/core.rs
++++ b/crates/emu/src/core.rs
+@@ -1099,6 +1099,17 @@ impl DspState {
+
+         let mut r_reg = self.registers[reg::R0 + numreg] as i32;
+
++        // A power-of-two buffer's wrap detector sees only the low bits, so
++        // an offset longer than the buffer moves whole buffers linearly and
++        // wraps its remainder inside the buffer it lands in. The manual's
++        // Nn = P * 2^k case is the remainder of zero.
++        if modulo == bufsize && orig_modifier.unsigned_abs() > modulo {
++            let hop = (orig_modifier / bufsize as i32).wrapping_mul(bufsize as i32);
++            let low = r_reg.wrapping_add(orig_modifier) as u32 & (bufsize - 1);
++            self.registers[reg::R0 + numreg] = (lobound.wrapping_add(hop as u32) | low) & r_mask;
++            return;
++        }
++
+         if orig_modifier > (modulo as i32) {
+             let bs = bufsize as i32;
+             while modifier > bs {
+@@ -1120,7 +1131,7 @@ impl DspState {
+         // >= lobound is plain arithmetic - silicon does NOT re-normalize
+         // it into the buffer (probed: M=5, r=$0247: (r)+ -> $0242 but
+         // (r)- -> $0246).
+-        if orig_modifier != (modulo as i32) {
++        if orig_modifier != modulo as i32 && orig_modifier != -(bufsize as i32) {
+             if modifier > 0 && r_reg > (hibound as i32) {
+                 r_reg = r_reg.wrapping_sub(modulo as i32);
+             } else if modifier < 0 && r_reg < (lobound as i32) {
+@@ -1927,14 +1938,13 @@ mod tests {
+
+     #[test]
+     fn test_modulo_negative_wrap() {
+-        // M0 = 3 means modulo 4. Large negative modifier triggers the
+-        // while (modifier < -bufsize) loop.
++        // M0 = 3 means modulo 4. A negative modifier longer than the buffer
++        // moves two buffers back and wraps its remainder of -2.
+         let mut state = DspState::new(MemoryMap::default());
+         state.registers[reg::M0] = 3; // modulo = M+1 = 4
+-        state.registers[reg::R0] = 6; // start address
++        state.registers[reg::R0] = 13; // start address
+         state.registers[reg::N0] = 0;
+         state.update_rn(0, -10);
+-        let r = state.registers[reg::R0];
+-        assert!(r <= 7, "R0 should be within modulo buffer bounds, got {r}");
++        assert_eq!(state.registers[reg::R0], 7);
+     }
+ }
+diff --git a/crates/emu/tests/emu/agu.rs b/crates/emu/tests/emu/agu.rs
+index 3335778..73d1e54 100644
+--- a/crates/emu/tests/emu/agu.rs
++++ b/crates/emu/tests/emu/agu.rs
+@@ -807,6 +807,48 @@ fn test_modulo_buffer_to_buffer_jump() {
+         15,
+         "modulo 8: +8 from 7 should jump to end of next buffer (15)"
+     );
++
++    s.update_rn(0, -8);
++    assert_eq!(
++        s.registers[reg::R0],
++        7,
++        "-8 should return to the original buffer"
++    );
++
++    s.registers[reg::R0] = 0x5100;
++    s.update_rn(0, 9);
++    assert_eq!(
++        s.registers[reg::R0],
++        0x5109,
++        "+9 is one buffer forward and one word in"
++    );
++    s.update_rn(0, 9);
++    assert_eq!(
++        s.registers[reg::R0],
++        0x5112,
++        "+9 is linear when the remainder stays inside"
++    );
++    s.registers[reg::R0] = 0x510f;
++    s.update_rn(0, 9);
++    assert_eq!(
++        s.registers[reg::R0],
++        0x5110,
++        "the remainder wraps inside the next buffer"
++    );
++    s.update_rn(0, 16);
++    assert_eq!(s.registers[reg::R0], 0x5120, "+16 is two buffers forward");
++    s.update_rn(0, -9);
++    assert_eq!(
++        s.registers[reg::R0],
++        0x511f,
++        "-9 is one buffer back and wraps one word down"
++    );
++    s.update_rn(0, -17);
++    assert_eq!(
++        s.registers[reg::R0],
++        0x510e,
++        "-17 is two buffers back and one word down"
++    );
+ }
+
+ #[test]

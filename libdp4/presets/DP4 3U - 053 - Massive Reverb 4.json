@@ -1,0 +1,168 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 3U - 053 - Massive Reverb 4",
+  "source": {
+    "device": "DP/4",
+    "bank": "3U",
+    "number": "53",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 11,
+        "plate_predelay_time": 0,
+        "large_plate_hf_damping": 57,
+        "large_plate_hf_bandwidth": 71,
+        "plate_diffsn1": 86,
+        "diffusion2": 90,
+        "plate_decay_definition": 44,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": -10,
+        "early_ref_levels_3": 22,
+        "early_ref_levels_4": -27,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_hall_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "hall_decay_sec": 8,
+        "hall_predelay_time": 0,
+        "hall_lf_decay_time": 1,
+        "hall_hf_damping": 67,
+        "hall_hf_bandwidth": 85,
+        "hall_diffusn1": 85,
+        "diffusion2": 76,
+        "hall_decay_definition": 42,
+        "hall_detune_rate": 34,
+        "depth": 63,
+        "hall_primary_send": 110,
+        "ref1_time": 53,
+        "ms_level": 0,
+        "send": 22,
+        "ref2_time": 23,
+        "ms_level_2": 0,
+        "send_2": 62,
+        "position_balance": 36,
+        "position_balance_2": -26,
+        "position_balance_3": 17
+      }
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_small_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "small_plate_decay_sec": 16,
+        "plate_predelay_time": 0,
+        "small_plate_hf_damping": 43,
+        "small_plate_hf_bandwidth": 77,
+        "plate_diffsn1": 80,
+        "diffusion2": 80,
+        "plate_decay_definition": 44,
+        "early_ref_levels": 23,
+        "early_ref_levels_2": -23,
+        "early_ref_levels_3": 20,
+        "early_ref_levels_4": -20,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "D2",
+      "unit": "DP/4",
+      "effect": "dp4_nonlin_reverb1",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -12.66
+      },
+      "knobs": {
+        "env_levels_1_5": 44,
+        "env_levels_1_5_2": 54,
+        "env_levels_1_5_3": 70,
+        "env_levels_1_5_4": 89,
+        "env_levels_1_5_5": 113,
+        "env_levels_6_9": 81,
+        "env_levels_6_9_2": 55,
+        "env_levels_6_9_3": 28,
+        "env_levels_6_9_4": 13,
+        "non_lin_hf_damping": 80,
+        "non_lin_hf_bandwidth": 86,
+        "nlin_diffusn1": 45,
+        "diffusion2": 62,
+        "nlin_density1": 59,
+        "density2": 37,
+        "non_lin_primary_send": 127,
+        "ref1_time": 21,
+        "ms_send": 105,
+        "ref2_time": 0,
+        "ms_send_2": 0,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "C2"
+    },
+    {
+      "from": "B1",
+      "to": "D2"
+    },
+    {
+      "from": "C2",
+      "to": "B10"
+    },
+    {
+      "from": "D2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit C's Mod1 Cntrl-6 to Mix 64..127 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit D's Mod1 Cntrl-6 to Mix 53..127 %, Mod2 Cntrl-7 to NonLinHF Damping 80..0 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

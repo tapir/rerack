@@ -1,0 +1,108 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 2U - 066 - Drums Y",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 2U",
+    "number": "66",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_large_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 85.43,
+        "output": -1.46
+      },
+      "knobs": {
+        "room_decay_sec": 17,
+        "room_predelay_time": 10,
+        "room_lf_decay_time": 6,
+        "room_hf_damping": 93,
+        "room_hf_bandwidth": 105,
+        "room_diffusn1": 56,
+        "diffusion2": 56,
+        "room_decay_definition": 25,
+        "room_detune_rate": 27,
+        "depth": 20,
+        "room_primary_send": 127,
+        "ref1_time": 11,
+        "ms_level": 0,
+        "send": 21,
+        "ref2_time": 22,
+        "ms_level_2": 0,
+        "send_2": 27,
+        "position_balance": 127,
+        "position_balance_2": -112,
+        "position_balance_3": 77
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -2.53
+      },
+      "knobs": {
+        "large_plate_decay_sec": 43,
+        "plate_predelay_time": 0,
+        "large_plate_hf_damping": 62,
+        "large_plate_hf_bandwidth": 80,
+        "plate_diffsn1": 99,
+        "diffusion2": 99,
+        "plate_decay_definition": 59,
+        "early_ref_levels": 96,
+        "early_ref_levels_2": -41,
+        "early_ref_levels_3": 26,
+        "early_ref_levels_4": -17,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -0.0
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 63..127 %, Mod2 Cntrl-7 to Room Decay sec 31..55 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

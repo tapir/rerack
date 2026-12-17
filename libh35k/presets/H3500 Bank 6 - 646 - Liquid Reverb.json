@@ -1,0 +1,91 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 6 - 646 - Liquid Reverb",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 6",
+    "number": "646",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_banddelay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "delay": 0,
+        "frequency": 0,
+        "q_factor": 6800,
+        "global_pan": -100,
+        "band[0].frequency": 0,
+        "band[0].q": 800,
+        "band[0].delay": 14000,
+        "band[0].output": 100,
+        "band[0].pan": 18,
+        "band[0].note": 60,
+        "band[1].frequency": 1200,
+        "band[1].q": 850,
+        "band[1].delay": 12000,
+        "band[1].output": -100,
+        "band[1].pan": 8,
+        "band[1].note": 60,
+        "band[2].frequency": 1902,
+        "band[2].q": 900,
+        "band[2].delay": 10000,
+        "band[2].output": -80,
+        "band[2].pan": 15,
+        "band[2].note": 60,
+        "band[3].frequency": 2400,
+        "band[3].q": 950,
+        "band[3].delay": 8000,
+        "band[3].output": -80,
+        "band[3].pan": 3,
+        "band[3].note": 60,
+        "band[4].frequency": 2786,
+        "band[4].q": 999,
+        "band[4].delay": 6000,
+        "band[4].output": -60,
+        "band[4].pan": 18,
+        "band[4].note": 60,
+        "band[5].frequency": 3102,
+        "band[5].q": 999,
+        "band[5].delay": 4000,
+        "band[5].output": -60,
+        "band[5].pan": 9,
+        "band[5].note": 60,
+        "band[6].frequency": 3368,
+        "band[6].q": 999,
+        "band[6].delay": 2000,
+        "band[6].output": 60,
+        "band[6].pan": 22,
+        "band[6].note": 60,
+        "band[7].frequency": 3600,
+        "band[7].q": 999,
+        "band[7].delay": 0,
+        "band[7].output": 60,
+        "band[7].pan": 4,
+        "band[7].note": 60,
+        "note_mode": 0,
+        "feedback_delay": 0,
+        "feedback": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

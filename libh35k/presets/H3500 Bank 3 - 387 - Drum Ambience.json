@@ -1,0 +1,68 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 3 - 387 - Drum Ambience",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 3",
+    "number": "387",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_denseroom",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "predelay": 17,
+        "rev_time": 9,
+        "high_cut": 100,
+        "size": 756,
+        "position": 13,
+        "pan": 10,
+        "early_mix": 98,
+        "diffusion": 35,
+        "delay[0]": 250,
+        "delay[1]": 750,
+        "delay[2]": 800,
+        "delay[3]": 900,
+        "delay[4]": 1200,
+        "delay[5]": 1205,
+        "ap_delay[0]": 457,
+        "ap_delay[1]": 613,
+        "ap_delay[2]": 777,
+        "ap_gain[0]": 656,
+        "ap_gain[1]": 683,
+        "ap_gain[2]": 600,
+        "pan_line[0]": 8,
+        "pan_line[1]": 12,
+        "pan_line[2]": 6,
+        "pan_line[3]": 14,
+        "pan_line[4]": 0,
+        "pan_line[5]": 20,
+        "level[0]": 47,
+        "level[1]": 46,
+        "level[2]": 50,
+        "level[3]": 50,
+        "level[4]": 100,
+        "level[5]": 100
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

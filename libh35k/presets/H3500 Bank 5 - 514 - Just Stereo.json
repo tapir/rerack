@@ -1,0 +1,68 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 5 - 514 - Just Stereo",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 5",
+    "number": "514",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_multishift",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "left_pitch": 5,
+        "left_pitch_delay": 2,
+        "left_delay": 7,
+        "right_pitch": -4,
+        "right_pitch_delay": 3,
+        "right_delay": 9,
+        "feedback": 180,
+        "image": 100,
+        "left_pitch_level": 81,
+        "right_pitch_level": 85,
+        "left_delay_level": 91,
+        "right_delay_level": 89,
+        "left_pitch_pan": 6,
+        "right_pitch_pan": 14,
+        "left_delay_pan": 0,
+        "right_delay_pan": 19,
+        "left_feedback_1": 82,
+        "left_feedback_2": 83,
+        "left_feedback_1_source": 3,
+        "left_feedback_2_source": 3,
+        "right_feedback_1": -83,
+        "right_feedback_2": -80,
+        "right_feedback_1_source": 1,
+        "right_feedback_2_source": 1,
+        "left_direction": 0,
+        "left_xfade": 1,
+        "left_deglitch": 1,
+        "left_splice": 16,
+        "right_direction": 0,
+        "right_xfade": 1,
+        "right_deglitch": 1,
+        "right_splice": 16
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

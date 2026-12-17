@@ -1,0 +1,57 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 9 - 995 - Small and Live Reverb",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 9",
+    "number": "995",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_reverbfactory",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "predelay": 0,
+        "on_decay": 60,
+        "off_decay": 16,
+        "gate_time": 1,
+        "on_low_freq": 3,
+        "on_low_db": -4,
+        "on_high_freq": 3,
+        "on_high_db": -6,
+        "off_low_freq": 2,
+        "off_low_db": -2,
+        "off_high_freq": 2,
+        "off_high_db": -3,
+        "speed": 100,
+        "threshold": 100,
+        "enable": 1,
+        "delay[0]": 311,
+        "delay[1]": 517,
+        "delay[2]": 719,
+        "delay[3]": 935,
+        "delay[4]": 1121,
+        "delay[5]": 1733
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

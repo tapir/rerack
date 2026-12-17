@@ -1,0 +1,79 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 6 - 687 - LS Nostalgia Keyboard",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 6",
+    "number": "687",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_stringmodeller",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "pitch": 0,
+        "decay": 63,
+        "release": 46,
+        "sustain": 0,
+        "gate": 56,
+        "gate_mode": 2,
+        "hold": 0,
+        "offset": 0,
+        "noise_frequency": 7800,
+        "noise_q": 43,
+        "bright": 68,
+        "high_amount": 0,
+        "band_amount": 0,
+        "low_amount": 0,
+        "in_amount": 25,
+        "chorus": 42,
+        "speed": 89,
+        "depth": 9,
+        "k_decay": 20,
+        "k_gate": 0,
+        "k_level": -13,
+        "k_bright": 0,
+        "v_decay": 0,
+        "v_gate": 0,
+        "v_level": 0,
+        "v_bright": 100,
+        "k_release": 0,
+        "note[0]": 36,
+        "note[1]": 36,
+        "note[2]": 36,
+        "note[3]": 57,
+        "note[4]": 38,
+        "note[5]": 50,
+        "start[0]": 1,
+        "start[1]": 1,
+        "start[2]": 1,
+        "start[3]": 53,
+        "start[4]": 46,
+        "start[5]": 50
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "MIDI notes pluck and retune the strings; the plugin has the knobs only",
+    "Open strings use the audio input instead of a one-shot or MIDI pluck."
+  ]
+}

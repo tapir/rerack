@@ -1,0 +1,61 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 3 - 398 - Kaleidoscopeyes",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 3",
+    "number": "398",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_sweptreverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "m_delay": 100,
+        "m_rate": 17,
+        "m_depth": 95,
+        "m_fdback": -80,
+        "repeat": 1,
+        "glide_speed": 25,
+        "glide_enable": 0,
+        "rate[0]": 9,
+        "rate[1]": 8,
+        "rate[2]": 7,
+        "rate[3]": 10,
+        "rate[4]": 9,
+        "rate[5]": 9,
+        "depth[0]": 6,
+        "depth[1]": 6,
+        "depth[2]": 6,
+        "depth[3]": 6,
+        "depth[4]": 6,
+        "depth[5]": 40,
+        "delay[0]": 0,
+        "delay[1]": 0,
+        "delay[2]": 0,
+        "delay[3]": 0,
+        "delay[4]": 0,
+        "delay[5]": 200
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

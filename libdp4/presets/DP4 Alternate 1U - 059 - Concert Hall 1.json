@@ -1,0 +1,60 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 1U - 059 - Concert Hall 1",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 1U",
+    "number": "59",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_hall_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 62.07,
+        "output": -0.89
+      },
+      "knobs": {
+        "hall_decay_sec": 62,
+        "hall_predelay_time": 0,
+        "hall_lf_decay_time": 11,
+        "hall_hf_damping": 32,
+        "hall_hf_bandwidth": 54,
+        "hall_diffusn1": 0,
+        "diffusion2": 64,
+        "hall_decay_definition": 40,
+        "hall_detune_rate": 25,
+        "depth": 20,
+        "hall_primary_send": 64,
+        "ref1_time": 105,
+        "ms_level": 0,
+        "send": 0,
+        "ref2_time": 120,
+        "ms_level_2": 0,
+        "send_2": 0,
+        "position_balance": 62,
+        "position_balance_2": 18,
+        "position_balance_3": 71
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 59..127 %, Mod2 Cntrl-7 to HallHF Bandwidth 54..127 %; at rest the controller sits at its own value and the knobs play as stored",
+    "source_config: a 1U record carries no config type, so the OS plays it with the config in force, which a cold start leaves at 1 Source with its AB/CD byte clear: that feeds the CD pair from the AB pair and mutes output jacks 1/2. The export pins the parallel 1 Source config, where the unit hears input jacks 1/2 and its own window reaches jacks 1/2"
+  ]
+}

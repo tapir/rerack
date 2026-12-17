@@ -1,0 +1,51 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 1U - 080 - Pitch Shifter",
+  "source": {
+    "device": "DP/4",
+    "bank": "1U",
+    "number": "80",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_pitch_shifter",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 32.42,
+        "output": -1.35
+      },
+      "knobs": {
+        "pitch_shifter_vc1_semi": -5,
+        "fine": 0,
+        "pitch_shifter_vc1_level": 127,
+        "pan": -127,
+        "pitch_shifter_vc2_semi": 4,
+        "fine_2": 0,
+        "pitch_shifter_vc2_level": 127,
+        "pan_2": 127,
+        "delay_vs_quality": 0,
+        "pitch_shifter_lforate": 0,
+        "width": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-7 to PitchShifterVc1Semi 39..45 %, Mod2 Cntrl-7 to PitchShifterVc2Semi 90..84 %; at rest the controller sits at its own value and the knobs play as stored",
+    "source_config: a 1U record carries no config type, so the OS plays it with the config in force, which a cold start leaves at 1 Source with its AB/CD byte clear: that feeds the CD pair from the AB pair and mutes output jacks 1/2. The export pins the parallel 1 Source config, where the unit hears input jacks 1/2 and its own window reaches jacks 1/2"
+  ]
+}

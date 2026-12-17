@@ -1,0 +1,152 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 4U - 053 - Stereo Input Keyboards",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 4U",
+    "number": "53",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_parametric_eq",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "bass_fc": 70,
+        "hz_gain_db_lo_shv": 0,
+        "mid1_fc": 800,
+        "hz_gain": 0,
+        "d_b_q": 5,
+        "mid2_fc": 5000,
+        "hz_gain_2": 0,
+        "d_b_q_2": 6,
+        "treble_fc": 9,
+        "khz_gain_db_hi_shv": 7,
+        "eq_input_level_attenuation": -5
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_voice_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "k_8_v_chorus_lforate": 0,
+        "width": 90,
+        "k_8_v_chorus_stereo_spread": 127,
+        "k_8_v_chorus_regen": 86,
+        "k_8_v_chorus_left_regen_time_ms": 500,
+        "k_8_v_chorus_right_regen_time_ms": 250,
+        "k_8_v_chorus_delay_regen": 22
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 86,
+        "plate_predelay_time": 15,
+        "large_plate_hf_damping": 45,
+        "large_plate_hf_bandwidth": 103,
+        "plate_diffsn1": 80,
+        "diffusion2": 80,
+        "plate_decay_definition": 39,
+        "early_ref_levels": 38,
+        "early_ref_levels_2": -26,
+        "early_ref_levels_3": 22,
+        "early_ref_levels_4": -22,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "A3",
+      "unit": "DP/4",
+      "effect": "dp4_voice_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -7.59
+      },
+      "knobs": {
+        "k_8_v_chorus_lforate": 31,
+        "width": 23,
+        "k_8_v_chorus_stereo_spread": 127,
+        "k_8_v_chorus_regen": 43,
+        "k_8_v_chorus_left_regen_time_ms": 375,
+        "k_8_v_chorus_right_regen_time_ms": 500,
+        "k_8_v_chorus_delay_regen": 13
+      }
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -2.75
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "C2"
+    },
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "C2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "A2",
+      "to": "A3"
+    },
+    {
+      "from": "A3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit C's Mod1 Cntrl-6 to None 55..127 %, Mod2 Cntrl-7 to None 86..127 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit D's Mod1 Cntrl-6 to None 64..80 %, Mod2 Cntrl-7 to None 43..99 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

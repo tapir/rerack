@@ -1,0 +1,93 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Intellifex LTD - 105 - Chorus Pong",
+  "source": {
+    "device": "Intellifex LTD",
+    "bank": "Hush;8 Voice Chorus;Delay",
+    "number": "105",
+    "firmware": "Intellifex LTD v1.0"
+  },
+  "settings": {
+    "master_input": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Intellifex LTD",
+      "effect": "ifx_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 70.48,
+        "output": 0.97
+      },
+      "knobs": {
+        "regen_left": 0,
+        "regen_right": 35,
+        "hush": 1,
+        "hush_threshold": 8,
+        "hush_release": 5,
+        "level1": 58,
+        "pan1": 0,
+        "delay1": 25,
+        "depth1": 32,
+        "rate1": 31,
+        "level2": 58,
+        "pan2": 100,
+        "delay2": 0,
+        "depth2": 32,
+        "rate2": 4,
+        "level3": 58,
+        "pan3": 0,
+        "delay3": 104,
+        "depth3": 0,
+        "rate3": 0,
+        "level4": 58,
+        "pan4": 100,
+        "delay4": 208,
+        "depth4": 0,
+        "rate4": 0,
+        "level5": 0,
+        "pan5": 0,
+        "delay5": 0,
+        "depth5": 0,
+        "rate5": 0,
+        "level6": 0,
+        "pan6": 0,
+        "delay6": 0,
+        "depth6": 0,
+        "rate6": 0,
+        "level7": 0,
+        "pan7": 0,
+        "delay7": 0,
+        "depth7": 0,
+        "rate7": 0,
+        "level8": 0,
+        "pan8": 0,
+        "delay8": 0,
+        "depth8": 0,
+        "rate8": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR",
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Both direct and wet paths receive the mean of L and R."
+  ]
+}

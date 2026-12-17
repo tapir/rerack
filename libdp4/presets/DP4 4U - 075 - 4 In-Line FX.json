@@ -1,0 +1,187 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 4U - 075 - 4 In-Line FX",
+  "source": {
+    "device": "DP/4",
+    "bank": "4U",
+    "number": "75",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "settings": {
+    "master_output": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_tempo_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 37.37,
+        "output": -6.4
+      },
+      "knobs": {
+        "tempo_delay_time": 6,
+        "internal_clock_tempo_120_bpm": 120,
+        "tempo_delay_fine_tune": 0,
+        "tempo_delay_regen": 44,
+        "pan": 0,
+        "tempo_delay_regen_damping": 71
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_phaser_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "phaser_lforate": 32,
+        "width": 80,
+        "phaser_center": 21,
+        "phaser_feedback": 68,
+        "phaser_notch_depth": 117,
+        "left_right_lfo": 1,
+        "phaser_sample_hold_rate": 0,
+        "phaser_left_delay_time_ms": 738,
+        "phaser_right_delay_time_ms": 369,
+        "phaser_delay_feedback": 18
+      }
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 27.75,
+        "output": -6.86
+      },
+      "knobs": {
+        "large_plate_decay_sec": 35,
+        "plate_predelay_time": 0,
+        "large_plate_hf_damping": 42,
+        "large_plate_hf_bandwidth": 92,
+        "plate_diffsn1": 88,
+        "diffusion2": 95,
+        "plate_decay_definition": 56,
+        "early_ref_levels": 12,
+        "early_ref_levels_2": -49,
+        "early_ref_levels_3": 62,
+        "early_ref_levels_4": 77,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "D2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_flanger_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 91.34,
+        "output": -1.89
+      },
+      "knobs": {
+        "flanger_lforate": 24,
+        "width": 52,
+        "flanger_center": 11,
+        "flanger_feedback": 103,
+        "flanger_notch_depth": 0,
+        "left_right_lfo": 0,
+        "flanger_sample_hold_rate": 0,
+        "flanger_left_delay_time_ms": 500,
+        "flanger_right_delay_time_ms": 750,
+        "flanger_delay_feedback": 14,
+        "flanger_left_echo_time_ms": 1250,
+        "flanger_right_echo_time_ms": 1500,
+        "flanger_echo_level": 57,
+        "bass_fc": 64,
+        "hz_eq_gain_db": -3,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10",
+      "pins": [
+        "LL",
+        "RL"
+      ]
+    },
+    {
+      "from": "B1",
+      "to": "A2",
+      "pins": [
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "A2",
+      "to": "B10",
+      "pins": [
+        "LR",
+        "RR"
+      ]
+    },
+    {
+      "from": "B1",
+      "to": "C2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "C2",
+      "to": "B10",
+      "pins": [
+        "LL",
+        "RL"
+      ]
+    },
+    {
+      "from": "B1",
+      "to": "D2",
+      "pins": [
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "D2",
+      "to": "B10",
+      "pins": [
+        "LR",
+        "RR"
+      ]
+    }
+  ],
+  "notes": [
+    "4 sources: A and B use L and R. The second pair reuses the host inputs instead of jacks 3 and 4.",
+    "Tempo Delay takes its beat length from the host when the host has one and falls back to the stored internal clock otherwise",
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 45..127 %, Mod2 Cntrl-7 to TempoDelayTime 6..7 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to PhaserFeedback 98..118 %, Mod2 Cntrl-7 to PhaserDelayFeedback 44..63 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit C's Mod1 Cntrl-6 to Mix 40..127 %, Mod2 Cntrl-7 to Large PlateDecay sec 35..127 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

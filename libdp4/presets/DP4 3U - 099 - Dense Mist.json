@@ -1,0 +1,214 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 3U - 099 - Dense Mist",
+  "source": {
+    "device": "DP/4",
+    "bank": "3U",
+    "number": "99",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 99.77,
+        "output": -0.28
+      },
+      "knobs": {
+        "large_plate_decay_sec": 85,
+        "plate_predelay_time": 20,
+        "large_plate_hf_damping": 26,
+        "large_plate_hf_bandwidth": 81,
+        "plate_diffsn1": 80,
+        "diffusion2": 88,
+        "plate_decay_definition": 50,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_phaser_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 53.09,
+        "output": -0.2
+      },
+      "knobs": {
+        "phaser_lforate": 19,
+        "width": 31,
+        "phaser_center": 78,
+        "phaser_feedback": 87,
+        "phaser_notch_depth": 40,
+        "left_right_lfo": 1,
+        "phaser_sample_hold_rate": 0,
+        "phaser_left_delay_time_ms": 0,
+        "phaser_right_delay_time_ms": 0,
+        "phaser_delay_feedback": 0
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_voice_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 87.55,
+        "output": -1.52
+      },
+      "knobs": {
+        "k_8_v_chorus_lforate": 3,
+        "width": 85,
+        "k_8_v_chorus_stereo_spread": 127,
+        "k_8_v_chorus_regen": 0,
+        "k_8_v_chorus_left_regen_time_ms": 0,
+        "k_8_v_chorus_right_regen_time_ms": 0,
+        "k_8_v_chorus_delay_regen": 0
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -1.13
+      },
+      "knobs": {
+        "large_plate_decay_sec": 100,
+        "plate_predelay_time": 6,
+        "large_plate_hf_damping": 0,
+        "large_plate_hf_bandwidth": 127,
+        "plate_diffsn1": 99,
+        "diffusion2": 99,
+        "plate_decay_definition": 49,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_voice_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 87.55,
+        "output": -1.52
+      },
+      "knobs": {
+        "k_8_v_chorus_lforate": 3,
+        "width": 85,
+        "k_8_v_chorus_stereo_spread": 127,
+        "k_8_v_chorus_regen": 0,
+        "k_8_v_chorus_left_regen_time_ms": 0,
+        "k_8_v_chorus_right_regen_time_ms": 0,
+        "k_8_v_chorus_delay_regen": 0
+      }
+    },
+    {
+      "cell": "A3",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -50.75
+      },
+      "knobs": {
+        "large_plate_decay_sec": 100,
+        "plate_predelay_time": 6,
+        "large_plate_hf_damping": 0,
+        "large_plate_hf_bandwidth": 127,
+        "plate_diffsn1": 99,
+        "diffusion2": 99,
+        "plate_decay_definition": 49,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -26.72
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "A2",
+      "to": "A3"
+    },
+    {
+      "from": "A3",
+      "to": "B4"
+    },
+    {
+      "from": "B1",
+      "to": "C2"
+    },
+    {
+      "from": "B1",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    },
+    {
+      "from": "C2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "CD feedback 1: one extra pass at -50.75 dB replaces the repeating return.",
+    "grid_no_modulators: unit B's Mod2 Cntrl-7 to PhaserDelayFeedback 44..63 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit C's Mod1 Cntrl-6 to Mix 64..80 %, Mod2 Cntrl-7 to 8V Chorus Regen 43..99 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

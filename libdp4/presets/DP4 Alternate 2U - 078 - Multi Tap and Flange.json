@@ -1,0 +1,94 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 2U - 078 - Multi Tap and Flange",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 2U",
+    "number": "78",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_multitap_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -7.59
+      },
+      "knobs": {
+        "multi_tap1_time": 750,
+        "ms_level": 97,
+        "multi_tap1_regen": 26,
+        "pan": 0,
+        "multi_tap2_time": 125,
+        "ms_level_2": 81,
+        "multi_tap2_regen": 16,
+        "pan_2": 0,
+        "multi_tap3_time": 500,
+        "ms_level_3": 103,
+        "multi_tap3_regen": 0,
+        "pan_3": 127,
+        "multi_tap4_time": 375,
+        "ms_level_4": 103,
+        "multi_tap4_regen": 0,
+        "pan_4": -128,
+        "multi_tap_regen_damping": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_flanger",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 71.78,
+        "output": -1.37
+      },
+      "knobs": {
+        "flanger_lforate": 31,
+        "width": 7,
+        "flanger_center": 3,
+        "flanger_regen": -89
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -0.25
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 4U - 068 - R and B Mixdown",
+  "source": {
+    "device": "DP/4",
+    "bank": "4U",
+    "number": "68",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "settings": {
+    "master_output": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_voice_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "k_8_v_chorus_lforate": 11,
+        "width": 49,
+        "k_8_v_chorus_stereo_spread": 127,
+        "k_8_v_chorus_regen": 0,
+        "k_8_v_chorus_left_regen_time_ms": 300,
+        "k_8_v_chorus_right_regen_time_ms": 600,
+        "k_8_v_chorus_delay_regen": 14
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_pitch_shifter",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "pitch_shifter_vc1_semi": 0,
+        "fine": 3,
+        "pitch_shifter_vc1_level": 127,
+        "pan": -127,
+        "pitch_shifter_vc2_semi": 0,
+        "fine_2": 3,
+        "pitch_shifter_vc2_level": 127,
+        "pan_2": 127,
+        "delay_vs_quality": 0,
+        "pitch_shifter_lforate": 0,
+        "width": 0
+      }
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 81,
+        "plate_predelay_time": 0,
+        "large_plate_hf_damping": 22,
+        "large_plate_hf_bandwidth": 80,
+        "plate_diffsn1": 99,
+        "diffusion2": 99,
+        "plate_decay_definition": 59,
+        "early_ref_levels": 27,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "D2",
+      "unit": "DP/4",
+      "effect": "dp4_dual_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "left_input_delay_time_ms": 400,
+        "knob_3": 8,
+        "left_input_delay_regen": 0,
+        "pan": 127,
+        "right_input_delay_time_ms": 800,
+        "knob_8": 8,
+        "right_input_delay_regen": 0,
+        "pan_2": -128,
+        "dual_delay_cross_regen": 100,
+        "dual_delay_regen_damping": 64
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "A2",
+      "pins": [
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "C2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "C2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "D2",
+      "pins": [
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "D2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "4 sources: A and B use L and R. The second pair reuses the host inputs instead of jacks 3 and 4."
+  ]
+}

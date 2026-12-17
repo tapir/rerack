@@ -1,0 +1,89 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 084 - Backing Vocals-Rock",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "84",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_pitch_shifter",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 70.15,
+        "output": -1.26
+      },
+      "knobs": {
+        "pitch_shifter_vc1_semi": 0,
+        "fine": 11,
+        "pitch_shifter_vc1_level": 127,
+        "pan": -127,
+        "pitch_shifter_vc2_semi": 0,
+        "fine_2": -12,
+        "pitch_shifter_vc2_level": 127,
+        "pan_2": 127,
+        "delay_vs_quality": 1,
+        "pitch_shifter_lforate": 0,
+        "width": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_nonlin_reverb1",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 25.16,
+        "output": -1.55
+      },
+      "knobs": {
+        "env_levels_1_5": 77,
+        "env_levels_1_5_2": 82,
+        "env_levels_1_5_3": 99,
+        "env_levels_1_5_4": 114,
+        "env_levels_1_5_5": 127,
+        "env_levels_6_9": 96,
+        "env_levels_6_9_2": 64,
+        "env_levels_6_9_3": 32,
+        "env_levels_6_9_4": 0,
+        "non_lin_hf_damping": 29,
+        "non_lin_hf_bandwidth": 94,
+        "nlin_diffusn1": 82,
+        "diffusion2": 83,
+        "nlin_density1": 77,
+        "density2": 18,
+        "non_lin_primary_send": 73,
+        "ref1_time": 39,
+        "ms_send": 73,
+        "ref2_time": 89,
+        "ms_send_2": 82,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    }
+  ]
+}

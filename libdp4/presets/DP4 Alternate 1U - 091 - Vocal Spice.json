@@ -1,0 +1,56 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 1U - 091 - Vocal Spice",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 1U",
+    "number": "91",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_multitap_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 18.1,
+        "output": -1.61
+      },
+      "knobs": {
+        "multi_tap1_time": 575,
+        "ms_level": 51,
+        "multi_tap1_regen": 30,
+        "pan": 0,
+        "multi_tap2_time": 23,
+        "ms_level_2": 127,
+        "multi_tap2_regen": 13,
+        "pan_2": 127,
+        "multi_tap3_time": 74,
+        "ms_level_3": 127,
+        "multi_tap3_regen": 14,
+        "pan_3": -128,
+        "multi_tap4_time": 76,
+        "ms_level_4": 127,
+        "multi_tap4_regen": 2,
+        "pan_4": 127,
+        "multi_tap_regen_damping": 112
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "source_config: a 1U record carries no config type, so the OS plays it with the config in force, which a cold start leaves at 1 Source with its AB/CD byte clear: that feeds the CD pair from the AB pair and mutes output jacks 1/2. The export pins the parallel 1 Source config, where the unit hears input jacks 1/2 and its own window reaches jacks 1/2"
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Intellifex LTD - 149 - Detune Reverb",
+  "source": {
+    "device": "Intellifex LTD",
+    "bank": "Hush;Pitch Shift;Delay;Reverb",
+    "number": "149",
+    "firmware": "Intellifex LTD v1.0"
+  },
+  "settings": {
+    "master_input": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Intellifex LTD",
+      "effect": "ifx_pitch_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 70.48,
+        "output": 0.97
+      },
+      "knobs": {
+        "pitch_level": 58,
+        "delay_level": 58,
+        "reverb_level": 46,
+        "regen_left": 0,
+        "regen_right": 0,
+        "hush": 1,
+        "hush_threshold": 8,
+        "hush_release": 5,
+        "pitch1": 120,
+        "fine1": 2,
+        "level1": 58,
+        "pan1": 25,
+        "delay1": 3,
+        "pitch2": 120,
+        "fine2": 38,
+        "level2": 58,
+        "pan2": 75,
+        "delay2": 6,
+        "level3": 10,
+        "pan3": 90,
+        "delay3": 160,
+        "ducker": 0,
+        "ducker_sensitivity": 0,
+        "ducker_attenuation": 58,
+        "ducker_release": 0,
+        "rev_input": 1,
+        "dir_in_pan": 45,
+        "mix_dir_dly": 57,
+        "reverb_decay": 68,
+        "hf_damp": 33
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR",
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Both direct and wet paths receive the mean of L and R."
+  ]
+}

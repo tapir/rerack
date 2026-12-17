@@ -1,0 +1,57 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 5 - 583 - Dark Room",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 5",
+    "number": "583",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_reverbfactory",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "predelay": 10,
+        "on_decay": 28,
+        "off_decay": 20,
+        "gate_time": 1,
+        "on_low_freq": 1,
+        "on_low_db": 0,
+        "on_high_freq": 1,
+        "on_high_db": -5,
+        "off_low_freq": 1,
+        "off_low_db": 0,
+        "off_high_freq": 1,
+        "off_high_db": -5,
+        "speed": 50,
+        "threshold": 20,
+        "enable": 0,
+        "delay[0]": 1409,
+        "delay[1]": 1637,
+        "delay[2]": 1831,
+        "delay[3]": 2017,
+        "delay[4]": 2309,
+        "delay[5]": 2543
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

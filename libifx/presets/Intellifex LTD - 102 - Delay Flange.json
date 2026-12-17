@@ -1,0 +1,93 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Intellifex LTD - 102 - Delay Flange",
+  "source": {
+    "device": "Intellifex LTD",
+    "bank": "Hush;8 Voice Chorus;Delay",
+    "number": "102",
+    "firmware": "Intellifex LTD v1.0"
+  },
+  "settings": {
+    "master_input": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Intellifex LTD",
+      "effect": "ifx_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 60.85,
+        "output": -1.24
+      },
+      "knobs": {
+        "regen_left": 18,
+        "regen_right": 36,
+        "hush": 1,
+        "hush_threshold": 8,
+        "hush_release": 5,
+        "level1": 54,
+        "pan1": 0,
+        "delay1": 171,
+        "depth1": 34,
+        "rate1": 7,
+        "level2": 53,
+        "pan2": 100,
+        "delay2": 171,
+        "depth2": 45,
+        "rate2": 6,
+        "level3": 53,
+        "pan3": 0,
+        "delay3": 171,
+        "depth3": 41,
+        "rate3": 5,
+        "level4": 56,
+        "pan4": 100,
+        "delay4": 171,
+        "depth4": 27,
+        "rate4": 48,
+        "level5": 48,
+        "pan5": 0,
+        "delay5": 171,
+        "depth5": 30,
+        "rate5": 14,
+        "level6": 43,
+        "pan6": 100,
+        "delay6": 171,
+        "depth6": 13,
+        "rate6": 5,
+        "level7": 33,
+        "pan7": 0,
+        "delay7": 171,
+        "depth7": 16,
+        "rate7": 9,
+        "level8": 27,
+        "pan8": 100,
+        "delay8": 171,
+        "depth8": 4,
+        "rate8": 1
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR",
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Both direct and wet paths receive the mean of L and R."
+  ]
+}

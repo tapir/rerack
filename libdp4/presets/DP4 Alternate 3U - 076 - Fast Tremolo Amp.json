@@ -1,0 +1,147 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 3U - 076 - Fast Tremolo Amp",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 3U",
+    "number": "76",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_compressor",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "compressor_gaind_b": 10,
+        "comp_ratio_1": 20,
+        "thresholdd_b": -21,
+        "comp_attack": 5,
+        "release": 30,
+        "noise_gate_off_belowd_b": -75,
+        "noise_gate_on_aboved_b": -68,
+        "gate_release_time": 10,
+        "bass_fc": 1000,
+        "hz_eq_gain_db": 3,
+        "treble_fc": 3,
+        "khz_eq_gain_db": 12,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_guitar_amp1",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -7.03
+      },
+      "knobs": {
+        "amp_preamp_gain_db": -12,
+        "amp_output_level": 72,
+        "amp_tube_bias": 0,
+        "pre_eq_input_level_trim_db": -12,
+        "pre_eq_high_pass_cutoff_hz": 17,
+        "pre_eq_fc": 2240,
+        "hz_gain": 6,
+        "db_q": 3,
+        "noise_gate_off_belowd_b": -70,
+        "noise_gate_on_aboved_b": -55,
+        "gate_release_time": 17,
+        "speaker_high_pass_cutoff_hz": 17,
+        "out_eq1_fc": 120,
+        "hz_gain_2": 1,
+        "db_q_2": 3,
+        "out_eq2_fc": 2056,
+        "hz_gain_3": 10,
+        "db_q_3": 3,
+        "speaker_low_pass_cutoff_khz": 4
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_eq_tremolo_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "tremolo_rate": 91,
+        "depth": 34,
+        "left_right_lfo": 1,
+        "tremolo_sample_hold_rate": 0,
+        "tremolo_left_delay_time_ms": 0,
+        "tremolo_right_delay_time_ms": 0,
+        "tremolo_delay_regen": 0,
+        "tremolo_left_echo_time_ms": 0,
+        "tremolo_right_echo_time_ms": 0,
+        "tremolo_echo_level": 0,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 3,
+        "treble_fc": 1,
+        "khz_eq_gain_db": 4,
+        "eq_input_level_trim_db": -4
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_dual_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 12.85,
+        "output": -1.51
+      },
+      "knobs": {
+        "left_input_delay_time_ms": 67,
+        "knob_3": 0,
+        "left_input_delay_regen": 17,
+        "pan": -128,
+        "right_input_delay_time_ms": 91,
+        "knob_8": 0,
+        "right_input_delay_regen": 17,
+        "pan_2": 127,
+        "dual_delay_cross_regen": 14,
+        "dual_delay_regen_damping": 64
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit C's Mod1 Cntrl-6 to Tremolo Rate 51..58 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

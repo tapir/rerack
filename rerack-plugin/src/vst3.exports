@@ -1,0 +1,6 @@
+/* What the bundle's library exports: the three VST3 entry points. The compiler leaves template
+   instantiations over std types visible whatever its visibility flags say. */
+{
+    global: GetPluginFactory; ModuleEntry; ModuleExit;
+    local: *;
+};

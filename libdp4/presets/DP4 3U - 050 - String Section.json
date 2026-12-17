@@ -1,0 +1,145 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 3U - 050 - String Section",
+  "source": {
+    "device": "DP/4",
+    "bank": "3U",
+    "number": "50",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_parametric_eq",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "bass_fc": 70,
+        "hz_gain_db_lo_shv": 0,
+        "mid1_fc": 800,
+        "hz_gain": 0,
+        "d_b_q": 5,
+        "mid2_fc": 5000,
+        "hz_gain_2": 0,
+        "d_b_q_2": 6,
+        "treble_fc": 15,
+        "khz_gain_db_hi_shv": 0,
+        "eq_input_level_attenuation": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_hall_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 25.16,
+        "output": -1.55
+      },
+      "knobs": {
+        "hall_decay_sec": 67,
+        "hall_predelay_time": 0,
+        "hall_lf_decay_time": 0,
+        "hall_hf_damping": 39,
+        "hall_hf_bandwidth": 127,
+        "hall_diffusn1": 30,
+        "diffusion2": 32,
+        "hall_decay_definition": 43,
+        "hall_detune_rate": 45,
+        "depth": 62,
+        "hall_primary_send": 118,
+        "ref1_time": 25,
+        "ms_level": 0,
+        "send": 70,
+        "ref2_time": 120,
+        "ms_level_2": 0,
+        "send_2": 49,
+        "position_balance": 66,
+        "position_balance_2": -38,
+        "position_balance_3": 114
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_multitap_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 11.32,
+        "output": -1.55
+      },
+      "knobs": {
+        "multi_tap1_time": 750,
+        "ms_level": 97,
+        "multi_tap1_regen": 26,
+        "pan": 0,
+        "multi_tap2_time": 125,
+        "ms_level_2": 90,
+        "multi_tap2_regen": 7,
+        "pan_2": 0,
+        "multi_tap3_time": 500,
+        "ms_level_3": 103,
+        "multi_tap3_regen": 0,
+        "pan_3": 127,
+        "multi_tap4_time": 375,
+        "ms_level_4": 103,
+        "multi_tap4_regen": 0,
+        "pan_4": -128,
+        "multi_tap_regen_damping": 62
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_voice_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -0.08
+      },
+      "knobs": {
+        "k_8_v_chorus_lforate": 0,
+        "width": 90,
+        "k_8_v_chorus_stereo_spread": 127,
+        "k_8_v_chorus_regen": 0,
+        "k_8_v_chorus_left_regen_time_ms": 45,
+        "k_8_v_chorus_right_regen_time_ms": 34,
+        "k_8_v_chorus_delay_regen": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit D's Mod1 Cntrl-6 to Mix 64..80 %, Mod2 Cntrl-7 to 8V Chorus Regen 43..99 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Reverb 4000 Effects - 033 - Rich Reverb M5k",
+  "source": {
+    "device": "Reverb 4000",
+    "bank": "Effects",
+    "number": "Effects 33",
+    "firmware": "Reverb 4000 v1.11"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Reverb 4000",
+      "effect": "r4k_vss3",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "decay": 110,
+        "rev_delay": 80,
+        "lo_cut": 80,
+        "lo_damp": -5,
+        "hi_cut": 198,
+        "hi_soften": 0,
+        "lo_decay": 60,
+        "lo_mid_decay": 100,
+        "hi_mid_decay": 100,
+        "hi_decay": 85,
+        "lo_xover": 24,
+        "mid_xover": 80,
+        "hi_xover": 216,
+        "diffuse": 0,
+        "space_mod_type": 0,
+        "space_mod_depth": 8,
+        "space_mod_rate": 0,
+        "space_mod_width": 73,
+        "mod_type": 6,
+        "mod_rate": 0,
+        "mod_width": 200,
+        "hi_color": 7,
+        "early_level": 0,
+        "reverb_level": -17,
+        "early_balance": 0,
+        "balance": 0,
+        "early_type": 38,
+        "pre_delay": 0,
+        "reverb_type": 0,
+        "early_size": 2,
+        "early_position": 1,
+        "width": 3
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Dry Level -100: the System Default record's Kill Dry word is on, so the H8 load gets dry level -100 and the dry mixer words are 0x000000; the record stores dry_level 0 dB"
+  ]
+}

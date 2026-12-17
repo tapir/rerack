@@ -1,0 +1,88 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 7 - 712 - Bounce Reverb",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 7",
+    "number": "712",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_ultratap",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "length": 1,
+        "diffusor": 98,
+        "width": -100,
+        "stereo": 0,
+        "spacing": 0,
+        "weights": 0,
+        "pans": 0,
+        "tap_delay[0]": 2160,
+        "tap_delay[1]": 1980,
+        "tap_delay[2]": 1800,
+        "tap_delay[3]": 1620,
+        "tap_delay[4]": 1440,
+        "tap_delay[5]": 1260,
+        "tap_delay[6]": 1080,
+        "tap_delay[7]": 900,
+        "tap_delay[8]": 720,
+        "tap_delay[9]": 540,
+        "tap_delay[10]": 360,
+        "tap_delay[11]": 180,
+        "tap_level[0]": 456,
+        "tap_level[1]": 920,
+        "tap_level[2]": 831,
+        "tap_level[3]": 661,
+        "tap_level[4]": 322,
+        "tap_level[5]": 652,
+        "tap_level[6]": 311,
+        "tap_level[7]": 614,
+        "tap_level[8]": 220,
+        "tap_level[9]": 449,
+        "tap_level[10]": 898,
+        "tap_level[11]": 796,
+        "pan[0]": -11,
+        "pan[1]": -9,
+        "pan[2]": -7,
+        "pan[3]": -5,
+        "pan[4]": -3,
+        "pan[5]": -1,
+        "pan[6]": 1,
+        "pan[7]": 3,
+        "pan[8]": 5,
+        "pan[9]": 7,
+        "pan[10]": 9,
+        "pan[11]": 11,
+        "allpass[0]": 98,
+        "allpass[1]": 42,
+        "allpass[2]": 103,
+        "allpass[3]": 145,
+        "feedback": 0,
+        "fb_tap": 1
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "fb_tap 0 is outside the catalog window 1..12 and is exported clamped"
+  ]
+}

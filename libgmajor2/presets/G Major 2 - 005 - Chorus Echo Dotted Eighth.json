@@ -1,0 +1,214 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "G Major 2 - 005 - Chorus Echo Dotted Eighth",
+  "source": {
+    "device": "G Major 2",
+    "bank": "Factory Presets (ROM)",
+    "number": "5",
+    "firmware": "G Major 2 v1.02"
+  },
+  "settings": {
+    "bpm_source": "Manual",
+    "manual_bpm": 60.06006006006006,
+    "master_input": 1.1,
+    "master_output": -7.1
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "G Major 2",
+      "effect": "gate",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "mode": 1,
+        "threshold": -61,
+        "damping": 50,
+        "release": 100
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "G Major 2",
+      "effect": "eq",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "freq_1": 55,
+        "gain_1": 6,
+        "width_1": 7,
+        "freq_2": 126,
+        "gain_2": 0,
+        "width_2": 7,
+        "freq_3": 184,
+        "gain_3": 0,
+        "width_3": 7
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "G Major 2",
+      "effect": "comp",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "threshold": -35,
+        "ratio": 9,
+        "attack": 14,
+        "release": 20,
+        "gain": 6
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "G Major 2",
+      "effect": "resfilter",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "style": 0,
+        "hi_cut": 57,
+        "resonance": 56
+      }
+    },
+    {
+      "cell": "B6",
+      "unit": "G Major 2",
+      "effect": "detune",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 25.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "voice_l": 9,
+        "voice_r": -9,
+        "delay_l": 20,
+        "delay_r": 22
+      }
+    },
+    {
+      "cell": "B8",
+      "unit": "G Major 2",
+      "effect": "vibrato",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "speed": 89,
+        "depth": 63,
+        "tempo": 0,
+        "hi_cut": 53
+      }
+    },
+    {
+      "cell": "B7",
+      "unit": "G Major 2",
+      "effect": "dyndelay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 3.1,
+        "output": -0.2
+      },
+      "knobs": {
+        "delay": 749,
+        "tempo": 8,
+        "feedback": 31,
+        "fb_hi_cut": 60,
+        "fb_lo_cut": 13,
+        "offset": 1,
+        "sense": -43,
+        "damp": 100,
+        "release": 12
+      }
+    },
+    {
+      "cell": "B9",
+      "unit": "G Major 2",
+      "effect": "reverb_room",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 16.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "decay": 18,
+        "pre_delay": 0,
+        "shape": 0,
+        "size": 3,
+        "hi_color": 4,
+        "hi_factor": 3,
+        "lo_color": 3,
+        "lo_factor": 0,
+        "room_level": 0,
+        "reverb_level": -3,
+        "diffuse": 10
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B6"
+    },
+    {
+      "from": "B7",
+      "to": "B8"
+    },
+    {
+      "from": "B6",
+      "to": "B7"
+    },
+    {
+      "from": "B8",
+      "to": "B9"
+    },
+    {
+      "from": "B9",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Serial 2 routing. Input and output levels are on the master strip.",
+    "Bypassed blocks pass their input through: gate, eq, comp, filter, pitch."
+  ]
+}

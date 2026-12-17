@@ -1,0 +1,46 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 2 - 272 - Lo and Behold",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 2",
+    "number": "272",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_reverseshift",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -1.04
+      },
+      "knobs": {
+        "left_feedback": 19,
+        "right_feedback": 24,
+        "left_pitch": 1200,
+        "left_length": 1,
+        "right_pitch": -1200,
+        "right_length": 1,
+        "sustain": 1
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "The stored mix is dry. The strip starts at 50% to hear the effect."
+  ]
+}

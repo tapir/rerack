@@ -1,0 +1,66 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 6 - 675 - A 440",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 6",
+    "number": "675",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_patchfactory",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -1.04
+      },
+      "knobs": {
+        "cutoff_1": 440,
+        "cutoff_2": 110,
+        "q_factor_1": 1000,
+        "q_factor_2": 500,
+        "delay_1": 2000,
+        "delay_2": 1500,
+        "scale_1": 150,
+        "scale_2": -20,
+        "coarse_fine": 0,
+        "p_delay": 25,
+        "low_note": 12,
+        "high_note": 2,
+        "source": 90,
+        "filt_1_in": 6,
+        "filt_2_in": 13,
+        "delay_1_in": 0,
+        "delay_2_in": 0,
+        "scale_1_in": 9,
+        "scale_2_in": 8,
+        "sum_1a_in": 3,
+        "sum_1b_in": 4,
+        "sum_2a_in": 11,
+        "sum_2b_in": 12,
+        "shift_in": 0,
+        "left_out": 5,
+        "right_out": 5
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "The stored mix is dry. The strip starts at 50% to hear the effect.",
+    "Approximate panel settings for scale_1."
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 3 - 374 - Cabo Boing",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 3",
+    "number": "374",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_sweptcombs",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "m_delay": 2,
+        "m_rate": 69,
+        "m_depth": 66,
+        "m_fdback": 27,
+        "image": 100,
+        "repeat": 1,
+        "glide_speed": 23,
+        "glide_enable": 0,
+        "stereo": 0,
+        "rate[0]": 9,
+        "rate[1]": 8,
+        "rate[2]": 8,
+        "rate[3]": 7,
+        "rate[4]": 9,
+        "rate[5]": 8,
+        "depth[0]": 40,
+        "depth[1]": 40,
+        "depth[2]": 40,
+        "depth[3]": 40,
+        "depth[4]": 40,
+        "depth[5]": 40,
+        "delay[0]": 179,
+        "delay[1]": 183,
+        "delay[2]": 191,
+        "delay[3]": 188,
+        "delay[4]": 185,
+        "delay[5]": 184,
+        "fdback[0]": 100,
+        "fdback[1]": 100,
+        "fdback[2]": 100,
+        "fdback[3]": 100,
+        "fdback[4]": 100,
+        "fdback[5]": 100,
+        "pan[0]": -11,
+        "pan[1]": 11,
+        "pan[2]": -11,
+        "pan[3]": 11,
+        "pan[4]": -11,
+        "pan[5]": 11,
+        "level[0]": 40,
+        "level[1]": 40,
+        "level[2]": 40,
+        "level[3]": 40,
+        "level[4]": 40,
+        "level[5]": 40
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

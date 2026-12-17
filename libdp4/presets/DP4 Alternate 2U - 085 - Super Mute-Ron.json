@@ -1,0 +1,84 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 2U - 085 - Super Mute-Ron",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 2U",
+    "number": "85",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_vcf_distortion",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "distortion_level_in": 26,
+        "out": 116,
+        "pre_distortion_vcf_fc": 1,
+        "q": 23,
+        "envelope_follower_to_pre_vcf": 30,
+        "post_distortion_vcf_fc": 99,
+        "q_2": 1,
+        "envelope_follower_to_post_vcf": 0,
+        "envelope_follower_attack": 18,
+        "envelope_follower_release": 0,
+        "distortion_bypass": 0,
+        "pre_eq_high_pass_cutoff_hz": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_guitar_amp3",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "amp_preamp_gain_db": 25,
+        "amp_output_level": 47,
+        "pre_eq_input_level_trim_db": -6,
+        "pre_eq_fc": 2530,
+        "hz_gain": 7,
+        "d_b_q": 2,
+        "expnd_ratio_1": 16,
+        "thresholdd_b": -10,
+        "noise_gate_off_belowd_b": -70,
+        "noise_gate_on_aboved_b": -64,
+        "gate_release_time": 8,
+        "speaker_high_pass_cutoff_hz": 0,
+        "out_eq1_fc": 120,
+        "hz_gain_2": 8,
+        "d_b_q_2": 2,
+        "out_eq2_fc": 715,
+        "hz_gain_3": -16,
+        "d_b_q_3": 10,
+        "speaker_low_pass_cutoff_khz": 2
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 3U - 083 - Studio Tremolo",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 3U",
+    "number": "83",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_compressor",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "compressor_gaind_b": 15,
+        "comp_ratio_1": 27,
+        "thresholdd_b": -31,
+        "comp_attack": 12,
+        "release": 17,
+        "noise_gate_off_belowd_b": -75,
+        "noise_gate_on_aboved_b": -65,
+        "gate_release_time": 14,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 6,
+        "khz_eq_gain_db": 5,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_eq_tremolo_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "tremolo_rate": 80,
+        "depth": 40,
+        "left_right_lfo": 1,
+        "tremolo_sample_hold_rate": 0,
+        "tremolo_left_delay_time_ms": 600,
+        "tremolo_right_delay_time_ms": 300,
+        "tremolo_delay_regen": 5,
+        "tremolo_left_echo_time_ms": 600,
+        "tremolo_right_echo_time_ms": 300,
+        "tremolo_echo_level": 0,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 34.2,
+        "output": -1.21
+      },
+      "knobs": {
+        "room_decay_sec": 32,
+        "room_predelay_time": 41,
+        "room_lf_decay_time": 18,
+        "room_hf_damping": 45,
+        "room_hf_bandwidth": 81,
+        "room_diffusn1": 50,
+        "diffusion2": 78,
+        "room_decay_definition": 46,
+        "room_detune_rate": 20,
+        "depth": 4,
+        "room_primary_send": -99,
+        "ref1_time": 12,
+        "ms_level": 0,
+        "send": 45,
+        "ref2_time": 23,
+        "ms_level_2": 0,
+        "send_2": 19,
+        "position_balance": 94,
+        "position_balance_2": -19,
+        "position_balance_3": 32
+      }
+    },
+    {
+      "cell": "A4",
+      "unit": "DP/4",
+      "effect": "dp4_dual_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -25.31
+      },
+      "knobs": {
+        "left_input_delay_time_ms": 375,
+        "knob_3": 0,
+        "left_input_delay_regen": 0,
+        "pan": -128,
+        "right_input_delay_time_ms": 750,
+        "knob_8": 0,
+        "right_input_delay_regen": 0,
+        "pan_2": 127,
+        "dual_delay_cross_regen": 25,
+        "dual_delay_regen_damping": 41
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B3",
+      "to": "A4"
+    },
+    {
+      "from": "B4",
+      "to": "B10"
+    },
+    {
+      "from": "A4",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit C's Mod1 Cntrl-6 to Mix 63..127 %, Mod2 Cntrl-7 to Room Decay sec 32..0 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit D's Mod1 Cntrl-6 to Mix 31..127 %, Mod2 Cntrl-7 to Dual Delay Cross Regen 50..109 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

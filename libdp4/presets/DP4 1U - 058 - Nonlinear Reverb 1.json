@@ -1,0 +1,61 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 1U - 058 - Nonlinear Reverb 1",
+  "source": {
+    "device": "DP/4",
+    "bank": "1U",
+    "number": "58",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_nonlin_reverb1",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -0.08
+      },
+      "knobs": {
+        "env_levels_1_5": 44,
+        "env_levels_1_5_2": 105,
+        "env_levels_1_5_3": 70,
+        "env_levels_1_5_4": 89,
+        "env_levels_1_5_5": 53,
+        "env_levels_6_9": 81,
+        "env_levels_6_9_2": 85,
+        "env_levels_6_9_3": 77,
+        "env_levels_6_9_4": 75,
+        "non_lin_hf_damping": 45,
+        "non_lin_hf_bandwidth": 81,
+        "nlin_diffusn1": 83,
+        "diffusion2": 8,
+        "nlin_density1": 77,
+        "density2": 18,
+        "non_lin_primary_send": 127,
+        "ref1_time": 47,
+        "ms_send": 0,
+        "ref2_time": 80,
+        "ms_send_2": 26,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 53..127 %, Mod2 Cntrl-7 to NonLinHF Damping 80..0 %; at rest the controller sits at its own value and the knobs play as stored",
+    "source_config: a 1U record carries no config type, so the OS plays it with the config in force, which a cold start leaves at 1 Source with its AB/CD byte clear: that feeds the CD pair from the AB pair and mutes output jacks 1/2. The export pins the parallel 1 Source config, where the unit hears input jacks 1/2 and its own window reaches jacks 1/2"
+  ]
+}

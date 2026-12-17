@@ -1,0 +1,144 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 3U - 067 - Phased Vocals",
+  "source": {
+    "device": "DP/4",
+    "bank": "3U",
+    "number": "67",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_compressor",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "compressor_gaind_b": -3,
+        "comp_ratio_1": 21,
+        "thresholdd_b": -7,
+        "comp_attack": 10,
+        "release": 0,
+        "noise_gate_off_belowd_b": -75,
+        "noise_gate_on_aboved_b": -50,
+        "gate_release_time": 0,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 10,
+        "khz_eq_gain_db": 7,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_phaser_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 99.14,
+        "output": -0.56
+      },
+      "knobs": {
+        "phaser_lforate": 41,
+        "width": 75,
+        "phaser_center": 0,
+        "phaser_feedback": 68,
+        "phaser_notch_depth": 80,
+        "left_right_lfo": 1,
+        "phaser_sample_hold_rate": 0,
+        "phaser_left_delay_time_ms": 369,
+        "phaser_right_delay_time_ms": 738,
+        "phaser_delay_feedback": 0
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_nonlin_reverb1",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 12.06,
+        "output": -1.53
+      },
+      "knobs": {
+        "env_levels_1_5": 67,
+        "env_levels_1_5_2": 82,
+        "env_levels_1_5_3": 99,
+        "env_levels_1_5_4": 114,
+        "env_levels_1_5_5": 127,
+        "env_levels_6_9": 96,
+        "env_levels_6_9_2": 64,
+        "env_levels_6_9_3": 32,
+        "env_levels_6_9_4": 0,
+        "non_lin_hf_damping": 29,
+        "non_lin_hf_bandwidth": 94,
+        "nlin_diffusn1": 82,
+        "diffusion2": 83,
+        "nlin_density1": 77,
+        "density2": 18,
+        "non_lin_primary_send": 73,
+        "ref1_time": 39,
+        "ms_send": 73,
+        "ref2_time": 89,
+        "ms_send_2": 82,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "A4",
+      "unit": "DP/4",
+      "effect": "dp4_tempo_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 1.49,
+        "output": -0.84
+      },
+      "knobs": {
+        "tempo_delay_time": 8,
+        "internal_clock_tempo_120_bpm": 120,
+        "tempo_delay_fine_tune": 32,
+        "tempo_delay_regen": 34,
+        "pan": 0,
+        "tempo_delay_regen_damping": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B3",
+      "to": "A4"
+    },
+    {
+      "from": "B4",
+      "to": "B10"
+    },
+    {
+      "from": "A4",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Tempo Delay takes its beat length from the host when the host has one and falls back to the stored internal clock otherwise"
+  ]
+}

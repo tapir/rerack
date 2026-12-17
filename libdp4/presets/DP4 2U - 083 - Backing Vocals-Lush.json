@@ -1,0 +1,93 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 083 - Backing Vocals-Lush",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "83",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_dual_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 70.15,
+        "output": -1.26
+      },
+      "knobs": {
+        "left_input_delay_time_ms": 23,
+        "knob_3": 0,
+        "left_input_delay_regen": 0,
+        "pan": -128,
+        "right_input_delay_time_ms": 12,
+        "knob_8": 28,
+        "right_input_delay_regen": 0,
+        "pan_2": 127,
+        "dual_delay_cross_regen": 0,
+        "dual_delay_regen_damping": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_voice_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 79.56,
+        "output": -1.51
+      },
+      "knobs": {
+        "k_8_v_chorus_lforate": 23,
+        "width": 32,
+        "k_8_v_chorus_stereo_spread": 127,
+        "k_8_v_chorus_regen": 0,
+        "k_8_v_chorus_left_regen_time_ms": 430,
+        "k_8_v_chorus_right_regen_time_ms": 410,
+        "k_8_v_chorus_delay_regen": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -3.5
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit B's Mod1 Cntrl-7 to 8V Chorus Delay Regen 0..67 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

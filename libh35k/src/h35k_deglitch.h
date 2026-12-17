@@ -1,0 +1,61 @@
+/* Shared autocorrelation pitch tracker ($0012): decimates a window of delay
+ * audio through a 2nd-order IIR filter, normalizes it, finds the first strong
+ * autocorrelation peak past the shortest lag, refines the period by
+ * zero-crossing interpolation and scales it into a splice length.
+ */
+#ifndef H35K_DEGLITCH_H
+#define H35K_DEGLITCH_H
+
+#include <stdint.h>
+
+typedef struct {
+  int16_t filter[5];   /* 2nd-order decimation IIR coefficients */
+  int16_t table_words; /* half the analysis table length */
+  int16_t shortest;    /* shortest lag */
+  int16_t multiplier;  /* decimation factor: 1, 2, 4, 8 or 16 */
+  int16_t scale;       /* normalized table scale (3000) */
+  int16_t threshold;   /* peak acceptance share (source * 327) */
+  int16_t floor_level; /* minimum half-range (100) */
+} h35k_deglitch_params;
+
+typedef struct {
+  int16_t input[2];
+  int16_t output[2];
+} h35k_deglitch_history;
+
+/* Populate tracker parameters from Low Note (0..59), High Note (0..4) and
+ * Source (0..100). Returns the initial splice length (half of shortest *
+ * multiplier). */
+int16_t h35k_deglitch_setup(int low_note, int high_note, int source, h35k_deglitch_params *params);
+
+/* Delay-memory offset from the write pointer ($712A / $719A / $713A) that
+ * anchors the analysis window near delay_ms for the given Low and High Notes. */
+uint16_t h35k_deglitch_offset(int low_note, int high_note, int delay_ms);
+
+/* Analyze delay audio anchored at base_addr (= write_ptr + offset). Reads
+ * contiguous samples oldest-to-newest starting at base_addr + 63 and walking
+ * downward, matching $09DC. Writes *splice_out and returns 1 when a period is
+ * found; returns 0 (leaving *splice_out untouched) when quiet or no peak
+ * crosses the threshold. Zero history only at initialization. */
+int h35k_deglitch_analyze(const h35k_deglitch_params *params, const int16_t *delay,
+                          uint16_t base_addr, h35k_deglitch_history *history, int16_t *splice_out);
+
+/* Stereo Shift ($0212) variant: correlates left, and when both_channels is
+ * nonzero (or left is below floor) also correlates right, adding into the
+ * shared correlation row when both are active. Finds the highest peak above
+ * threshold, computes the splice from (period, fraction), then refines
+ * (*period_io, *fraction_io) for the following pass. */
+int h35k_deglitch_analyze_stereo(const h35k_deglitch_params *params, const int16_t *delay,
+                                 uint16_t left_base, uint16_t right_base, int both_channels,
+                                 h35k_deglitch_history *history, int16_t *period_io,
+                                 int16_t *fraction_io, int16_t *splice_out);
+
+/* Diatonic Shift ($0312) variant: correlates from lag 3 upward, searches from
+ * params->shortest for a splice period (*splice_out) and then from lag 3 for
+ * the fundamental pitch period (*pitch_out, updated only when zero-crossing
+ * refinement succeeds). */
+int h35k_deglitch_analyze_diatonic(const h35k_deglitch_params *params, const int16_t *delay,
+                                   uint16_t base_addr, h35k_deglitch_history *history,
+                                   int16_t *splice_out, int16_t *pitch_out);
+
+#endif /* H35K_DEGLITCH_H */

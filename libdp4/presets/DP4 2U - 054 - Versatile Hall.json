@@ -1,0 +1,89 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 054 - Versatile Hall",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "54",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_hall_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "hall_decay_sec": 41,
+        "hall_predelay_time": 6,
+        "hall_lf_decay_time": 11,
+        "hall_hf_damping": 0,
+        "hall_hf_bandwidth": 64,
+        "hall_diffusn1": 79,
+        "diffusion2": 80,
+        "hall_decay_definition": 41,
+        "hall_detune_rate": 27,
+        "depth": 33,
+        "hall_primary_send": 87,
+        "ref1_time": 55,
+        "ms_level": 0,
+        "send": 41,
+        "ref2_time": 100,
+        "ms_level_2": 0,
+        "send_2": 26,
+        "position_balance": 41,
+        "position_balance_2": -59,
+        "position_balance_3": 36
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_small_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -3.38
+      },
+      "knobs": {
+        "small_plate_decay_sec": 41,
+        "plate_predelay_time": 0,
+        "small_plate_hf_damping": 51,
+        "small_plate_hf_bandwidth": 46,
+        "plate_diffsn1": 88,
+        "diffusion2": 81,
+        "plate_decay_definition": 48,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    }
+  ]
+}

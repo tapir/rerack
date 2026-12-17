@@ -1,0 +1,176 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 065 - Bend Down Reverb",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "65",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_pitch_shifter",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "pitch_shifter_vc1_semi": -1,
+        "fine": 0,
+        "pitch_shifter_vc1_level": 127,
+        "pan": 0,
+        "pitch_shifter_vc2_semi": 0,
+        "fine_2": 0,
+        "pitch_shifter_vc2_level": 0,
+        "pan_2": 0,
+        "delay_vs_quality": 0,
+        "pitch_shifter_lforate": 0,
+        "width": 0
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_large_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -9.28
+      },
+      "knobs": {
+        "room_decay_sec": 77,
+        "room_predelay_time": 0,
+        "room_lf_decay_time": -13,
+        "room_hf_damping": 0,
+        "room_hf_bandwidth": 127,
+        "room_diffusn1": 99,
+        "diffusion2": 99,
+        "room_decay_definition": 40,
+        "room_detune_rate": 25,
+        "depth": 20,
+        "room_primary_send": 127,
+        "ref1_time": 7,
+        "ms_level": 0,
+        "send": 0,
+        "ref2_time": 10,
+        "ms_level_2": 0,
+        "send_2": 0,
+        "position_balance": 120,
+        "position_balance_2": -20,
+        "position_balance_3": 15
+      }
+    },
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_pitch_shifter",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "pitch_shifter_vc1_semi": -1,
+        "fine": 0,
+        "pitch_shifter_vc1_level": 127,
+        "pan": 0,
+        "pitch_shifter_vc2_semi": 0,
+        "fine_2": 0,
+        "pitch_shifter_vc2_level": 0,
+        "pan_2": 0,
+        "delay_vs_quality": 0,
+        "pitch_shifter_lforate": 0,
+        "width": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_large_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -0.0
+      },
+      "knobs": {
+        "room_decay_sec": 77,
+        "room_predelay_time": 0,
+        "room_lf_decay_time": -13,
+        "room_hf_damping": 0,
+        "room_hf_bandwidth": 127,
+        "room_diffusn1": 99,
+        "diffusion2": 99,
+        "room_decay_definition": 40,
+        "room_detune_rate": 25,
+        "depth": 20,
+        "room_primary_send": 127,
+        "ref1_time": 7,
+        "ms_level": 0,
+        "send": 0,
+        "ref2_time": 10,
+        "ms_level_2": 0,
+        "send_2": 0,
+        "position_balance": 120,
+        "position_balance_2": -20,
+        "position_balance_3": 15
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -2.25
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B1",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "AB feedback 1: one extra pass at -0 dB replaces the repeating return."
+  ]
+}

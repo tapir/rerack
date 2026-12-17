@@ -1,0 +1,79 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 6 - 682 - LS Clavichord",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 6",
+    "number": "682",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_stringmodeller",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "pitch": -2,
+        "decay": 77,
+        "release": 45,
+        "sustain": 0,
+        "gate": 50,
+        "gate_mode": 2,
+        "hold": 0,
+        "offset": 0,
+        "noise_frequency": 2900,
+        "noise_q": 35,
+        "bright": 96,
+        "high_amount": 0,
+        "band_amount": 0,
+        "low_amount": 0,
+        "in_amount": 25,
+        "chorus": 26,
+        "speed": 24,
+        "depth": 25,
+        "k_decay": 17,
+        "k_gate": 0,
+        "k_level": 0,
+        "k_bright": 49,
+        "v_decay": -5,
+        "v_gate": 0,
+        "v_level": 0,
+        "v_bright": 76,
+        "k_release": 0,
+        "note[0]": 36,
+        "note[1]": 37,
+        "note[2]": 37,
+        "note[3]": 37,
+        "note[4]": 37,
+        "note[5]": 37,
+        "start[0]": 22,
+        "start[1]": 20,
+        "start[2]": 3,
+        "start[3]": 1,
+        "start[4]": 2,
+        "start[5]": 2
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "MIDI notes pluck and retune the strings; the plugin has the knobs only",
+    "Open strings use the audio input instead of a one-shot or MIDI pluck."
+  ]
+}

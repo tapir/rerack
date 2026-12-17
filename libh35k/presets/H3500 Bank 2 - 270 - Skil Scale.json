@@ -1,0 +1,73 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 2 - 270 - Skil Scale",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 2",
+    "number": "270",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_diatonicshift",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -1.04
+      },
+      "knobs": {
+        "left_feedback": 0,
+        "right_feedback": 75,
+        "key": 0,
+        "left_voice": 19,
+        "right_voice": 19,
+        "delay": 245,
+        "low_note": 0,
+        "high_note": 2,
+        "source": 95,
+        "scale_1[0]": 1200,
+        "scale_1[1]": -1200,
+        "scale_1[2]": 1200,
+        "scale_1[3]": -2400,
+        "scale_1[4]": -1200,
+        "scale_1[5]": 1200,
+        "scale_1[6]": 1200,
+        "scale_1[7]": 0,
+        "scale_1[8]": -2400,
+        "scale_1[9]": 1200,
+        "scale_1[10]": -2400,
+        "scale_1[11]": 0,
+        "scale_2[0]": 0,
+        "scale_2[1]": 0,
+        "scale_2[2]": 0,
+        "scale_2[3]": 0,
+        "scale_2[4]": 0,
+        "scale_2[5]": 0,
+        "scale_2[6]": 0,
+        "scale_2[7]": 0,
+        "scale_2[8]": 0,
+        "scale_2[9]": 0,
+        "scale_2[10]": 0,
+        "scale_2[11]": 0,
+        "quantize": 1
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "The stored mix is dry. The strip starts at 50% to hear the effect."
+  ]
+}

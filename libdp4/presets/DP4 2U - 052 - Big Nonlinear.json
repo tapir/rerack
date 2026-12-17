@@ -1,0 +1,88 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 052 - Big Nonlinear",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "52",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_nonlin_reverb3",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "env_levels_1_5": 0,
+        "env_levels_1_5_2": 32,
+        "env_levels_1_5_3": 96,
+        "env_levels_1_5_4": 96,
+        "env_levels_1_5_5": 96,
+        "env_levels_6_9": 90,
+        "env_levels_6_9_2": 90,
+        "env_levels_6_9_3": 59,
+        "env_levels_6_9_4": 34,
+        "non_lin_hf_damping": 62,
+        "non_lin_hf_bandwidth": 107,
+        "nlin_diffusn1": 89,
+        "diffusion2": 83,
+        "nlin_density1": 55,
+        "density2": 11,
+        "non_lin_primary_send": 103,
+        "ref1_time": 36,
+        "ms_send": 75,
+        "ref2_time": 23,
+        "ms_send_2": -52,
+        "left_right_balance": -14
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_pitch_shifter",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 48.97,
+        "output": -0.22
+      },
+      "knobs": {
+        "pitch_shifter_vc1_semi": -4,
+        "fine": 8,
+        "pitch_shifter_vc1_level": 127,
+        "pan": -127,
+        "pitch_shifter_vc2_semi": -4,
+        "fine_2": -7,
+        "pitch_shifter_vc2_level": 127,
+        "pan_2": 127,
+        "delay_vs_quality": 1,
+        "pitch_shifter_lforate": 0,
+        "width": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 63..127 %, Mod2 Cntrl-7 to NonLinHF Damping 62..0 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

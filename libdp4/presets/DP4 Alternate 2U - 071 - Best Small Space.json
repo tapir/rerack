@@ -1,0 +1,101 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 2U - 071 - Best Small Space",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 2U",
+    "number": "71",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -15.75
+      },
+      "knobs": {
+        "room_decay_sec": 18,
+        "room_predelay_time": 1,
+        "room_lf_decay_time": 0,
+        "room_hf_damping": 40,
+        "room_hf_bandwidth": 66,
+        "room_diffusn1": 32,
+        "diffusion2": 64,
+        "room_decay_definition": 36,
+        "room_detune_rate": 18,
+        "depth": 8,
+        "room_primary_send": 113,
+        "ref1_time": 55,
+        "ms_level": 0,
+        "send": 0,
+        "ref2_time": 25,
+        "ms_level_2": 0,
+        "send_2": 0,
+        "position_balance": 0,
+        "position_balance_2": 0,
+        "position_balance_3": 127
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -7.59
+      },
+      "knobs": {
+        "room_decay_sec": 22,
+        "room_predelay_time": 0,
+        "room_lf_decay_time": 2,
+        "room_hf_damping": 39,
+        "room_hf_bandwidth": 120,
+        "room_diffusn1": 50,
+        "diffusion2": 50,
+        "room_decay_definition": 27,
+        "room_detune_rate": 15,
+        "depth": 13,
+        "room_primary_send": 96,
+        "ref1_time": 14,
+        "ms_level": 53,
+        "send": 39,
+        "ref2_time": 21,
+        "ms_level_2": 48,
+        "send_2": 39,
+        "position_balance": 127,
+        "position_balance_2": -90,
+        "position_balance_3": 7
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod2 Cntrl-1 to Volume 0..127 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit B's Mod2 Cntrl-1 to Volume 0..127 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

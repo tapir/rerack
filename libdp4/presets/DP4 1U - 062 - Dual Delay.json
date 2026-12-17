@@ -1,0 +1,50 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 1U - 062 - Dual Delay",
+  "source": {
+    "device": "DP/4",
+    "bank": "1U",
+    "number": "62",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_dual_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 15.99,
+        "output": -1.69
+      },
+      "knobs": {
+        "left_input_delay_time_ms": 375,
+        "knob_3": 0,
+        "left_input_delay_regen": 27,
+        "pan": -128,
+        "right_input_delay_time_ms": 500,
+        "knob_8": 9,
+        "right_input_delay_regen": 27,
+        "pan_2": 127,
+        "dual_delay_cross_regen": -60,
+        "dual_delay_regen_damping": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 31..127 %, Mod2 Cntrl-7 to Dual Delay Cross Regen 50..109 %; at rest the controller sits at its own value and the knobs play as stored",
+    "source_config: a 1U record carries no config type, so the OS plays it with the config in force, which a cold start leaves at 1 Source with its AB/CD byte clear: that feeds the CD pair from the AB pair and mutes output jacks 1/2. The export pins the parallel 1 Source config, where the unit hears input jacks 1/2 and its own window reaches jacks 1/2"
+  ]
+}

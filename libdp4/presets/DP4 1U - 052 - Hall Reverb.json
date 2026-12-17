@@ -1,0 +1,60 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 1U - 052 - Hall Reverb",
+  "source": {
+    "device": "DP/4",
+    "bank": "1U",
+    "number": "52",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_hall_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 32.42,
+        "output": -1.35
+      },
+      "knobs": {
+        "hall_decay_sec": 47,
+        "hall_predelay_time": 7,
+        "hall_lf_decay_time": 0,
+        "hall_hf_damping": 48,
+        "hall_hf_bandwidth": 72,
+        "hall_diffusn1": 84,
+        "diffusion2": 73,
+        "hall_decay_definition": 37,
+        "hall_detune_rate": 27,
+        "depth": 75,
+        "hall_primary_send": 117,
+        "ref1_time": 28,
+        "ms_level": 13,
+        "send": 22,
+        "ref2_time": 81,
+        "ms_level_2": 1,
+        "send_2": 10,
+        "position_balance": -108,
+        "position_balance_2": 75,
+        "position_balance_3": 73
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 44..127 %, Mod2 Cntrl-7 to HallDecay sec 47..93 %; at rest the controller sits at its own value and the knobs play as stored",
+    "source_config: a 1U record carries no config type, so the OS plays it with the config in force, which a cold start leaves at 1 Source with its AB/CD byte clear: that feeds the CD pair from the AB pair and mutes output jacks 1/2. The export pins the parallel 1 Source config, where the unit hears input jacks 1/2 and its own window reaches jacks 1/2"
+  ]
+}

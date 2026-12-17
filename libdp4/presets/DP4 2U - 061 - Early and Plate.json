@@ -1,0 +1,90 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 061 - Early and Plate",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "61",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_nonlin_reverb1",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -11.53
+      },
+      "knobs": {
+        "env_levels_1_5": 127,
+        "env_levels_1_5_2": 113,
+        "env_levels_1_5_3": 60,
+        "env_levels_1_5_4": 77,
+        "env_levels_1_5_5": 74,
+        "env_levels_6_9": 64,
+        "env_levels_6_9_2": 51,
+        "env_levels_6_9_3": 39,
+        "env_levels_6_9_4": 20,
+        "non_lin_hf_damping": 54,
+        "non_lin_hf_bandwidth": 109,
+        "nlin_diffusn1": 76,
+        "diffusion2": 59,
+        "nlin_density1": 64,
+        "density2": 25,
+        "non_lin_primary_send": 112,
+        "ref1_time": 20,
+        "ms_send": 101,
+        "ref2_time": 18,
+        "ms_send_2": 26,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 40,
+        "plate_predelay_time": 14,
+        "large_plate_hf_damping": 62,
+        "large_plate_hf_bandwidth": 30,
+        "plate_diffsn1": 86,
+        "diffusion2": 86,
+        "plate_decay_definition": 68,
+        "early_ref_levels": 23,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    }
+  ]
+}

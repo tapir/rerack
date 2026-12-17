@@ -1,0 +1,70 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Intellifex LTD - 159 - Hush",
+  "source": {
+    "device": "Intellifex LTD",
+    "bank": "Hush;Pitch Shift;Delay;Reverb",
+    "number": "159",
+    "firmware": "Intellifex LTD v1.0"
+  },
+  "settings": {},
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Intellifex LTD",
+      "effect": "ifx_pitch_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 3.01
+      },
+      "knobs": {
+        "pitch_level": 0,
+        "delay_level": 58,
+        "reverb_level": 0,
+        "regen_left": 0,
+        "regen_right": 0,
+        "hush": 1,
+        "hush_threshold": 24,
+        "hush_release": 5,
+        "pitch1": 120,
+        "fine1": 20,
+        "level1": 0,
+        "pan1": 0,
+        "delay1": 0,
+        "pitch2": 120,
+        "fine2": 20,
+        "level2": 0,
+        "pan2": 0,
+        "delay2": 0,
+        "level3": 58,
+        "pan3": 50,
+        "delay3": 0,
+        "ducker": 0,
+        "ducker_sensitivity": 0,
+        "ducker_attenuation": 58,
+        "ducker_release": 0,
+        "rev_input": 0,
+        "dir_in_pan": 50,
+        "mix_dir_dly": 50,
+        "reverb_decay": 0,
+        "hf_damp": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Hush uses the centered zero-time delay voice instead of the ungated strip dry path."
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Intellifex LTD - 124 - Pan Delay",
+  "source": {
+    "device": "Intellifex LTD",
+    "bank": "Hush;Delay;Ducker",
+    "number": "124",
+    "firmware": "Intellifex LTD v1.0"
+  },
+  "settings": {
+    "master_input": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Intellifex LTD",
+      "effect": "ifx_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 64.23,
+        "output": -0.55
+      },
+      "knobs": {
+        "hush": 1,
+        "hush_threshold": 8,
+        "hush_release": 5,
+        "delay": 1,
+        "mute_type": 0,
+        "level1": 54,
+        "pan1": 100,
+        "time1": 64,
+        "regen1": 42,
+        "level2": 58,
+        "pan2": 0,
+        "time2": 65,
+        "regen2": 18,
+        "delay_type": 0,
+        "hf_damp": 15,
+        "ducker": 1,
+        "ducker_sensitivity": 18,
+        "ducker_attenuation": 31,
+        "ducker_release": 4
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR",
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Both direct and wet paths receive the mean of L and R."
+  ]
+}

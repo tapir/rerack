@@ -1,0 +1,61 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 5 - 564 - Empty Room",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 5",
+    "number": "564",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_sweptreverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 84.68,
+        "output": -1.91
+      },
+      "knobs": {
+        "m_delay": 32,
+        "m_rate": 2,
+        "m_depth": 2,
+        "m_fdback": 81,
+        "repeat": 1,
+        "glide_speed": 0,
+        "glide_enable": 0,
+        "rate[0]": 50,
+        "rate[1]": 50,
+        "rate[2]": 50,
+        "rate[3]": 50,
+        "rate[4]": 50,
+        "rate[5]": 50,
+        "depth[0]": 25,
+        "depth[1]": 25,
+        "depth[2]": 25,
+        "depth[3]": 25,
+        "depth[4]": 25,
+        "depth[5]": 25,
+        "delay[0]": 118,
+        "delay[1]": 89,
+        "delay[2]": 59,
+        "delay[3]": 71,
+        "delay[4]": 61,
+        "delay[5]": 41
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

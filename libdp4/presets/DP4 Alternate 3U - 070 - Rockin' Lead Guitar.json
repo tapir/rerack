@@ -1,0 +1,147 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 3U - 070 - Rockin' Lead Guitar",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 3U",
+    "number": "70",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_guitar_amp3",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "amp_preamp_gain_db": 48,
+        "amp_output_level": 58,
+        "pre_eq_input_level_trim_db": 0,
+        "pre_eq_fc": 600,
+        "hz_gain": 9,
+        "d_b_q": 10,
+        "expnd_ratio_1": 3,
+        "thresholdd_b": -10,
+        "noise_gate_off_belowd_b": -75,
+        "noise_gate_on_aboved_b": -65,
+        "gate_release_time": 23,
+        "speaker_high_pass_cutoff_hz": 17,
+        "out_eq1_fc": 104,
+        "hz_gain_2": 4,
+        "d_b_q_2": 11,
+        "out_eq2_fc": 2290,
+        "hz_gain_3": 0,
+        "d_b_q_3": 5,
+        "speaker_low_pass_cutoff_khz": 7
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_tunable_speaker",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "mid1_fc": 827,
+        "hz_gain": -11,
+        "d_b_q": 3,
+        "mid2_fc": 100,
+        "hz_gain_2": 1,
+        "d_b_q_2": 10,
+        "mid3_fc": 6036,
+        "hz_gain_3": 11,
+        "d_b_q_3": 4,
+        "speaker_input_attenuation": 0,
+        "speaker_output_gain": 6
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_fast_pitch_shift",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -0.08
+      },
+      "knobs": {
+        "pitch_shifter_vc1_fine": -7,
+        "pitch_shifter_vc1_level": 127,
+        "pan": -128,
+        "pitch_shifter_vc2_fine": 13,
+        "pitch_shifter_vc2_level": 127,
+        "pan_2": 127,
+        "pitch_shifter_lforate": 0,
+        "width": 0
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_multitap_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 23.73,
+        "output": -1.63
+      },
+      "knobs": {
+        "multi_tap1_time": 750,
+        "ms_level": 97,
+        "multi_tap1_regen": 26,
+        "pan": 0,
+        "multi_tap2_time": 125,
+        "ms_level_2": 81,
+        "multi_tap2_regen": 16,
+        "pan_2": 0,
+        "multi_tap3_time": 500,
+        "ms_level_3": 103,
+        "multi_tap3_regen": 0,
+        "pan_3": 127,
+        "multi_tap4_time": 375,
+        "ms_level_4": 103,
+        "multi_tap4_regen": 0,
+        "pan_4": -128,
+        "multi_tap_regen_damping": 35
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod2 Cntrl-7 to AmpOutput Level 58..53 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit B's Mod2 Cntrl-7 to dB Q 9..43 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit D's Mod1 Cntrl-6 to Mix 40..64 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

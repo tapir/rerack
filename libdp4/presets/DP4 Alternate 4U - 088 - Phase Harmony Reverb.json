@@ -1,0 +1,177 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 4U - 088 - Phase Harmony Reverb",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 4U",
+    "number": "88",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "settings": {
+    "master_output": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_phaser_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -6.19
+      },
+      "knobs": {
+        "phaser_lforate": 39,
+        "width": 25,
+        "phaser_center": 95,
+        "phaser_feedback": 109,
+        "phaser_notch_depth": 127,
+        "left_right_lfo": 1,
+        "phaser_sample_hold_rate": 61,
+        "phaser_left_delay_time_ms": 375,
+        "phaser_right_delay_time_ms": 500,
+        "phaser_delay_feedback": 8
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_pitch_shifter",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "pitch_shifter_vc1_semi": 0,
+        "fine": 9,
+        "pitch_shifter_vc1_level": 127,
+        "pan": -127,
+        "pitch_shifter_vc2_semi": 0,
+        "fine_2": -9,
+        "pitch_shifter_vc2_level": 127,
+        "pan_2": 127,
+        "delay_vs_quality": 0,
+        "pitch_shifter_lforate": 0,
+        "width": 0
+      }
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -7.59
+      },
+      "knobs": {
+        "room_decay_sec": 18,
+        "room_predelay_time": 1,
+        "room_lf_decay_time": 0,
+        "room_hf_damping": 40,
+        "room_hf_bandwidth": 66,
+        "room_diffusn1": 32,
+        "diffusion2": 64,
+        "room_decay_definition": 36,
+        "room_detune_rate": 18,
+        "depth": 8,
+        "room_primary_send": 113,
+        "ref1_time": 55,
+        "ms_level": 0,
+        "send": 0,
+        "ref2_time": 25,
+        "ms_level_2": 0,
+        "send_2": 0,
+        "position_balance": 0,
+        "position_balance_2": 0,
+        "position_balance_3": 127
+      }
+    },
+    {
+      "cell": "D2",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "room_decay_sec": 22,
+        "room_predelay_time": 0,
+        "room_lf_decay_time": 2,
+        "room_hf_damping": 39,
+        "room_hf_bandwidth": 120,
+        "room_diffusn1": 50,
+        "diffusion2": 50,
+        "room_decay_definition": 27,
+        "room_detune_rate": 15,
+        "depth": 13,
+        "room_primary_send": 96,
+        "ref1_time": 14,
+        "ms_level": 53,
+        "send": 39,
+        "ref2_time": 21,
+        "ms_level_2": 48,
+        "send_2": 39,
+        "position_balance": 127,
+        "position_balance_2": -90,
+        "position_balance_3": 7
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "A2",
+      "pins": [
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "C2"
+    },
+    {
+      "from": "B1",
+      "to": "D2"
+    },
+    {
+      "from": "C2",
+      "to": "B10"
+    },
+    {
+      "from": "D2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "3 sources: A and B use L and R. The second pair reuses the host inputs instead of jacks 3 and 4.",
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Width 25..0 %, Mod2 Cntrl-7 to PhaserDelayFeedback 68..64 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit C's Mod2 Cntrl-1 to Volume 0..127 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit D's Mod2 Cntrl-1 to Volume 0..127 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

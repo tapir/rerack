@@ -1,0 +1,83 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 2U - 092 - Vibrates and Pans",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 2U",
+    "number": "92",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_vibrato_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "vibrato_rate": 85,
+        "width": 9,
+        "left_right_lfo": 1,
+        "vibrato_sample_hold_rate": 0,
+        "vibrato_left_delay_time_ms": 0,
+        "vibrato_right_delay_time_ms": 0,
+        "vibrato_delay_regen": 0,
+        "vibrato_left_echo_time_ms": 600,
+        "vibrato_right_echo_time_ms": 700,
+        "vibrato_echo_level": 0,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_eq_panner_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "panner_rate": 42,
+        "width": 80,
+        "left_right_lfo": 0,
+        "panner_sample_hold_rate": 0,
+        "panner_left_delay_time_ms": 0,
+        "panner_right_delay_time_ms": 0,
+        "panner_delay_regen": 0,
+        "panner_left_echo_time_ms": 300,
+        "panner_right_echo_time_ms": 448,
+        "panner_echo_level": 0,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ]
+}

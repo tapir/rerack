@@ -1,0 +1,78 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 3 - 376 - Close Encounters",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 3",
+    "number": "376",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_stringmodeller",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 54.1,
+        "output": -3.5
+      },
+      "knobs": {
+        "pitch": 913,
+        "decay": 84,
+        "release": 22,
+        "sustain": 0,
+        "gate": 100,
+        "gate_mode": 2,
+        "hold": 0,
+        "offset": 1000,
+        "noise_frequency": 10000,
+        "noise_q": 20,
+        "bright": 20,
+        "high_amount": 0,
+        "band_amount": 0,
+        "low_amount": 0,
+        "in_amount": 100,
+        "chorus": 100,
+        "speed": 40,
+        "depth": 94,
+        "k_decay": 18,
+        "k_gate": 12,
+        "k_level": 15,
+        "k_bright": 90,
+        "v_decay": 58,
+        "v_gate": 36,
+        "v_level": 0,
+        "v_bright": 72,
+        "k_release": 94,
+        "note[0]": 40,
+        "note[1]": 47,
+        "note[2]": 50,
+        "note[3]": 54,
+        "note[4]": 57,
+        "note[5]": 64,
+        "start[0]": 10,
+        "start[1]": 20,
+        "start[2]": 30,
+        "start[3]": 40,
+        "start[4]": 50,
+        "start[5]": 60
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "MIDI notes pluck and retune the strings; the plugin has the knobs only"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Reverb 4000 Halls - 047 - Live Vocals Hall",
+  "source": {
+    "device": "Reverb 4000",
+    "bank": "Halls",
+    "number": "Halls 47",
+    "firmware": "Reverb 4000 v1.11"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Reverb 4000",
+      "effect": "r4k_vss4",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "decay": 2100,
+        "df_size": 12,
+        "early_start": 6,
+        "pre_delay": 22,
+        "early_level": -24,
+        "df_level": -24,
+        "location": 0,
+        "position_a": 37,
+        "position_b": 13,
+        "early_stop": 100,
+        "diffuse": 0,
+        "mod_type": 0,
+        "mod_depth": 112,
+        "mod_rate": 0,
+        "early_lo_color": 1,
+        "early_hi_color": 0,
+        "early_reduction": 13,
+        "reverb_type": 1,
+        "lo_cut": 77,
+        "lo_damp": -4,
+        "hi_cut": 193,
+        "hi_soften": 0,
+        "lo_decay": 84,
+        "lo_mid_decay": 78,
+        "hi_mid_decay": 87,
+        "hi_decay": 72,
+        "lo_xover": 69,
+        "mid_xover": 100,
+        "hi_xover": 147
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Dry Level -100: the System Default record's Kill Dry word is on, so the H8 load gets dry level -100 and the dry mixer words are 0x000000; the record stores dry_level 0 dB"
+  ]
+}

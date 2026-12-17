@@ -1,0 +1,95 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 2U - 070 - Wet Nonlinear",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 2U",
+    "number": "70",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_nonlin_reverb1",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "env_levels_1_5": 44,
+        "env_levels_1_5_2": 54,
+        "env_levels_1_5_3": 70,
+        "env_levels_1_5_4": 89,
+        "env_levels_1_5_5": 113,
+        "env_levels_6_9": 81,
+        "env_levels_6_9_2": 55,
+        "env_levels_6_9_3": 28,
+        "env_levels_6_9_4": 13,
+        "non_lin_hf_damping": 80,
+        "non_lin_hf_bandwidth": 86,
+        "nlin_diffusn1": 45,
+        "diffusion2": 62,
+        "nlin_density1": 59,
+        "density2": 37,
+        "non_lin_primary_send": 127,
+        "ref1_time": 21,
+        "ms_send": 105,
+        "ref2_time": 0,
+        "ms_send_2": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_gated_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 55.13,
+        "output": -0.45
+      },
+      "knobs": {
+        "gate_attack": 0,
+        "hold_time": 15,
+        "gate_decay": 114,
+        "s_releas_time": 5,
+        "gated_trigger_thresholdd_b": -24,
+        "gated_retrigger_thresholdd_b": -12,
+        "gated_hf_damping": 0,
+        "gated_diffus1": 79,
+        "diffusion2": 83,
+        "gated_decay_definition": 55,
+        "gated_slapback": 101,
+        "ms_level": 0,
+        "early_refs": 0,
+        "early_refs_2": 0,
+        "early_refs_3": 0,
+        "early_refs_4": 0,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 53..127 %, Mod2 Cntrl-7 to NonLinHF Damping 80..0 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to Mix 68..127 %, Mod2 Cntrl-7 to ms Level 0..35 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

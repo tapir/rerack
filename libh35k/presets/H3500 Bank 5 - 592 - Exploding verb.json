@@ -1,0 +1,57 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 5 - 592 - Exploding verb",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 5",
+    "number": "592",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_reverbfactory",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "predelay": 30,
+        "on_decay": 74,
+        "off_decay": 9,
+        "gate_time": 30,
+        "on_low_freq": 3,
+        "on_low_db": 0,
+        "on_high_freq": 3,
+        "on_high_db": 0,
+        "off_low_freq": 1,
+        "off_low_db": 0,
+        "off_high_freq": 2,
+        "off_high_db": -3,
+        "speed": 50,
+        "threshold": 50,
+        "enable": 1,
+        "delay[0]": 2817,
+        "delay[1]": 3273,
+        "delay[2]": 3667,
+        "delay[3]": 4033,
+        "delay[4]": 4617,
+        "delay[5]": 5089
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 3 - 367 - Acidreign",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 3",
+    "number": "367",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_reverseshift",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 17.4,
+        "mix_right": 23.01,
+        "mix_linked": false,
+        "output": -2.68,
+        "output_right": -2.98,
+        "output_linked": false
+      },
+      "knobs": {
+        "left_feedback": 6,
+        "right_feedback": 6,
+        "left_pitch": 8,
+        "left_length": 1400,
+        "right_pitch": -8,
+        "right_length": 1400,
+        "sustain": 1
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

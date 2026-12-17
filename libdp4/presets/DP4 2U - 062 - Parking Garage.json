@@ -1,0 +1,89 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 062 - Parking Garage",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "62",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 62.07,
+        "output": -0.89
+      },
+      "knobs": {
+        "large_plate_decay_sec": 91,
+        "plate_predelay_time": 30,
+        "large_plate_hf_damping": 16,
+        "large_plate_hf_bandwidth": 78,
+        "plate_diffsn1": 41,
+        "diffusion2": 78,
+        "plate_decay_definition": 54,
+        "early_ref_levels": 53,
+        "early_ref_levels_2": -25,
+        "early_ref_levels_3": 26,
+        "early_ref_levels_4": -12,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_large_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -11.81
+      },
+      "knobs": {
+        "room_decay_sec": 83,
+        "room_predelay_time": 77,
+        "room_lf_decay_time": 3,
+        "room_hf_damping": 0,
+        "room_hf_bandwidth": 87,
+        "room_diffusn1": 36,
+        "diffusion2": 68,
+        "room_decay_definition": 26,
+        "room_detune_rate": 27,
+        "depth": 18,
+        "room_primary_send": 90,
+        "ref1_time": 74,
+        "ms_level": 55,
+        "send": 77,
+        "ref2_time": 119,
+        "ms_level_2": 76,
+        "send_2": 36,
+        "position_balance": 73,
+        "position_balance_2": -94,
+        "position_balance_3": 73
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    }
+  ]
+}

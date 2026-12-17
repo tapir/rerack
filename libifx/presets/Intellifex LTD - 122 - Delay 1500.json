@@ -1,0 +1,67 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Intellifex LTD - 122 - Delay 1500",
+  "source": {
+    "device": "Intellifex LTD",
+    "bank": "Hush;Delay;Ducker",
+    "number": "122",
+    "firmware": "Intellifex LTD v1.0"
+  },
+  "settings": {
+    "master_input": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Intellifex LTD",
+      "effect": "ifx_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 70.48,
+        "output": 0.97
+      },
+      "knobs": {
+        "hush": 1,
+        "hush_threshold": 8,
+        "hush_release": 5,
+        "delay": 1,
+        "mute_type": 0,
+        "level1": 58,
+        "pan1": 100,
+        "time1": 150,
+        "regen1": 26,
+        "level2": 58,
+        "pan2": 0,
+        "time2": 149,
+        "regen2": 0,
+        "delay_type": 2,
+        "hf_damp": 0,
+        "ducker": 0,
+        "ducker_sensitivity": 0,
+        "ducker_attenuation": 58,
+        "ducker_release": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR",
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Both direct and wet paths receive the mean of L and R."
+  ]
+}

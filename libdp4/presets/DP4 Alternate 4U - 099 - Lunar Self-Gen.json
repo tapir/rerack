@@ -1,0 +1,249 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 4U - 099 - Lunar Self-Gen",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 4U",
+    "number": "99",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "settings": {
+    "master_output": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_pitch_shifter",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "pitch_shifter_vc1_semi": 1,
+        "fine": 0,
+        "pitch_shifter_vc1_level": 127,
+        "pan": 0,
+        "pitch_shifter_vc2_semi": -1,
+        "fine_2": 0,
+        "pitch_shifter_vc2_level": 0,
+        "pan_2": 0,
+        "delay_vs_quality": 0,
+        "pitch_shifter_lforate": 0,
+        "width": 0
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_large_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -9.28
+      },
+      "knobs": {
+        "room_decay_sec": 77,
+        "room_predelay_time": 0,
+        "room_lf_decay_time": -13,
+        "room_hf_damping": 0,
+        "room_hf_bandwidth": 127,
+        "room_diffusn1": 99,
+        "diffusion2": 99,
+        "room_decay_definition": 40,
+        "room_detune_rate": 25,
+        "depth": 20,
+        "room_primary_send": 127,
+        "ref1_time": 7,
+        "ms_level": 0,
+        "send": 0,
+        "ref2_time": 10,
+        "ms_level_2": 0,
+        "send_2": 0,
+        "position_balance": 120,
+        "position_balance_2": -20,
+        "position_balance_3": 15
+      }
+    },
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_sine_noise_gen",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 4.33,
+        "output": -15.17
+      },
+      "knobs": {
+        "sine_noise_gen_sine_freq_hz": 932,
+        "sine_noise_gen_balance": 64,
+        "noise_filter_low_pass_fc": 96,
+        "bass_fc": 68,
+        "hz_eq_gain_db": 48,
+        "treble_fc": 10,
+        "khz_eq_gain_db": 1,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_phaser_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "phaser_lforate": 58,
+        "width": 105,
+        "phaser_center": 0,
+        "phaser_feedback": -113,
+        "phaser_notch_depth": 127,
+        "left_right_lfo": 1,
+        "phaser_sample_hold_rate": 66,
+        "phaser_left_delay_time_ms": 369,
+        "phaser_right_delay_time_ms": 738,
+        "phaser_delay_feedback": -59
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_pitch_shifter",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "pitch_shifter_vc1_semi": 1,
+        "fine": 0,
+        "pitch_shifter_vc1_level": 127,
+        "pan": 0,
+        "pitch_shifter_vc2_semi": -1,
+        "fine_2": 0,
+        "pitch_shifter_vc2_level": 0,
+        "pan_2": 0,
+        "delay_vs_quality": 0,
+        "pitch_shifter_lforate": 0,
+        "width": 0
+      }
+    },
+    {
+      "cell": "A3",
+      "unit": "DP/4",
+      "effect": "dp4_large_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -0.0
+      },
+      "knobs": {
+        "room_decay_sec": 77,
+        "room_predelay_time": 0,
+        "room_lf_decay_time": -13,
+        "room_hf_damping": 0,
+        "room_hf_bandwidth": 127,
+        "room_diffusn1": 99,
+        "diffusion2": 99,
+        "room_decay_definition": 40,
+        "room_detune_rate": 25,
+        "depth": 20,
+        "room_primary_send": 127,
+        "ref1_time": 7,
+        "ms_level": 0,
+        "send": 0,
+        "ref2_time": 10,
+        "ms_level_2": 0,
+        "send_2": 0,
+        "position_balance": 120,
+        "position_balance_2": -20,
+        "position_balance_3": 15
+      }
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -2.25
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "A2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "A2",
+      "to": "A3"
+    },
+    {
+      "from": "A3",
+      "to": "B4"
+    },
+    {
+      "from": "B1",
+      "to": "C2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B1",
+      "to": "B4",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    },
+    {
+      "from": "C2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "AB feedback 1: one extra pass at -0 dB replaces the repeating return.",
+    "Two sources: mono AB uses L, mono CD uses R. Stereo pairs share the host inputs. Both returns feed stereo out.",
+    "grid_no_modulators: unit D's Mod1 Cntrl-6 to PhaserFeedback 98..118 %, Mod2 Cntrl-7 to PhaserDelayFeedback 44..63 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 4U - 051 - Select 2U Presets",
+  "source": {
+    "device": "DP/4",
+    "bank": "4U",
+    "number": "51",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "settings": {
+    "master_output": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_ddl_with_lfo",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 12.06,
+        "output": -1.53
+      },
+      "knobs": {
+        "ddl_lfoleft_delay_time_ms": 260,
+        "ddl_lforight_delay_time_ms": 260,
+        "ddl_lfolforate": 68,
+        "width": 1,
+        "left_right_lfo": 0,
+        "ddl_lfodelay_regen": 80,
+        "ddl_lfocross_regen": 0,
+        "ddl_lforegen_damping": 58,
+        "ddl_lforight_delay_input": 1,
+        "ddl_lforight_output_level": 2,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 4,
+        "khz_eq_gain_db": 8,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 26.66,
+        "output": -1.47
+      },
+      "knobs": {
+        "large_plate_decay_sec": 89,
+        "plate_predelay_time": 19,
+        "large_plate_hf_damping": 62,
+        "large_plate_hf_bandwidth": 77,
+        "plate_diffsn1": 99,
+        "diffusion2": 99,
+        "plate_decay_definition": 59,
+        "early_ref_levels": 27,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -0.0
+      },
+      "knobs": {}
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -0.0
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B1",
+      "to": "C2"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    },
+    {
+      "from": "C2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Two sources: mono AB uses L, mono CD uses R. Stereo pairs share the host inputs. Both returns feed stereo out."
+  ]
+}

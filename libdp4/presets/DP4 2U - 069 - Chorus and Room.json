@@ -1,0 +1,92 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 069 - Chorus and Room",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "69",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_chorus_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 96.66,
+        "output": -1.11
+      },
+      "knobs": {
+        "chorus_lforate": 36,
+        "width": 8,
+        "chorus_center": 100,
+        "left_right_lfo": 0,
+        "chorus_left_delay_time_ms": 375,
+        "chorus_right_delay_time_ms": 250,
+        "chorus_delay_regen": 0,
+        "chorus_left_echo_time_ms": 575,
+        "chorus_right_echo_time_ms": 1000,
+        "chorus_echo_level": 0,
+        "bass_fc": 75,
+        "hz_eq_gain_db": 9,
+        "treble_fc": 10,
+        "khz_eq_gain_db": 8,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_large_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 44.87,
+        "output": -0.45
+      },
+      "knobs": {
+        "room_decay_sec": 49,
+        "room_predelay_time": 24,
+        "room_lf_decay_time": 6,
+        "room_hf_damping": 93,
+        "room_hf_bandwidth": 95,
+        "room_diffusn1": 56,
+        "diffusion2": 56,
+        "room_decay_definition": 25,
+        "room_detune_rate": 27,
+        "depth": 20,
+        "room_primary_send": 127,
+        "ref1_time": 11,
+        "ms_level": 0,
+        "send": 21,
+        "ref2_time": 22,
+        "ms_level_2": 0,
+        "send_2": 27,
+        "position_balance": 73,
+        "position_balance_2": 41,
+        "position_balance_3": 21
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-1 to Chorus Delay Regen 64..90 %, Mod2 Cntrl-1 to ChorusEcho Level 0..52 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to Mix 63..127 %, Mod2 Cntrl-7 to Room Decay sec 31..55 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

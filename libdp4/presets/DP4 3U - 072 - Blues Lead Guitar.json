@@ -1,0 +1,150 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 3U - 072 - Blues Lead Guitar",
+  "source": {
+    "device": "DP/4",
+    "bank": "3U",
+    "number": "72",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_guitar_amp1",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -6.75
+      },
+      "knobs": {
+        "amp_preamp_gain_db": 5,
+        "amp_output_level": 72,
+        "amp_tube_bias": 11,
+        "pre_eq_input_level_trim_db": -12,
+        "pre_eq_high_pass_cutoff_hz": 18,
+        "pre_eq_fc": 2200,
+        "hz_gain": 3,
+        "db_q": 4,
+        "noise_gate_off_belowd_b": -70,
+        "noise_gate_on_aboved_b": -60,
+        "gate_release_time": 23,
+        "speaker_high_pass_cutoff_hz": 18,
+        "out_eq1_fc": 120,
+        "hz_gain_2": 6,
+        "db_q_2": 5,
+        "out_eq2_fc": 3981,
+        "hz_gain_3": 11,
+        "db_q_3": 3,
+        "speaker_low_pass_cutoff_khz": 6
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_tunable_speaker",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "mid1_fc": 199,
+        "hz_gain": 3,
+        "d_b_q": 1,
+        "mid2_fc": 3144,
+        "hz_gain_2": 7,
+        "d_b_q_2": 1,
+        "mid3_fc": 8677,
+        "hz_gain_3": -48,
+        "d_b_q_3": 1,
+        "speaker_input_attenuation": -8,
+        "speaker_output_gain": 6
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_dual_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 11.32,
+        "output": -1.55
+      },
+      "knobs": {
+        "left_input_delay_time_ms": 52,
+        "knob_3": 0,
+        "left_input_delay_regen": 0,
+        "pan": -62,
+        "right_input_delay_time_ms": 178,
+        "knob_8": 44,
+        "right_input_delay_regen": 0,
+        "pan_2": 64,
+        "dual_delay_cross_regen": 0,
+        "dual_delay_regen_damping": 56
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 15.99,
+        "output": -1.69
+      },
+      "knobs": {
+        "room_decay_sec": 52,
+        "room_predelay_time": 16,
+        "room_lf_decay_time": 12,
+        "room_hf_damping": 84,
+        "room_hf_bandwidth": 18,
+        "room_diffusn1": 99,
+        "diffusion2": 91,
+        "room_decay_definition": 29,
+        "room_detune_rate": 25,
+        "depth": 20,
+        "room_primary_send": 127,
+        "ref1_time": 5,
+        "ms_level": 0,
+        "send": 61,
+        "ref2_time": 8,
+        "ms_level_2": 0,
+        "send_2": 84,
+        "position_balance": 0,
+        "position_balance_2": 122,
+        "position_balance_3": 127
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit C's Mod2 Cntrl-7 to Dual Delay Cross Regen 50..109 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

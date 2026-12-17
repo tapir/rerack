@@ -1,0 +1,79 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 6 - 677 - Heavy Metal Cello",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 6",
+    "number": "677",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_stringmodeller",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "pitch": -2400,
+        "decay": 63,
+        "release": 39,
+        "sustain": 0,
+        "gate": 79,
+        "gate_mode": 2,
+        "hold": 0,
+        "offset": 11,
+        "noise_frequency": 4500,
+        "noise_q": 0,
+        "bright": 55,
+        "high_amount": 0,
+        "band_amount": 0,
+        "low_amount": 0,
+        "in_amount": 25,
+        "chorus": 100,
+        "speed": 53,
+        "depth": 16,
+        "k_decay": 5,
+        "k_gate": -3,
+        "k_level": 0,
+        "k_bright": 66,
+        "v_decay": 0,
+        "v_gate": 10,
+        "v_level": 0,
+        "v_bright": 0,
+        "k_release": 12,
+        "note[0]": 57,
+        "note[1]": 69,
+        "note[2]": 57,
+        "note[3]": 52,
+        "note[4]": 69,
+        "note[5]": 57,
+        "start[0]": 80,
+        "start[1]": 83,
+        "start[2]": 99,
+        "start[3]": 83,
+        "start[4]": 82,
+        "start[5]": 72
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "MIDI notes pluck and retune the strings; the plugin has the knobs only",
+    "Open strings use the audio input instead of a one-shot or MIDI pluck."
+  ]
+}

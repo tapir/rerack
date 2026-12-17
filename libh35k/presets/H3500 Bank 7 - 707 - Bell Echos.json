@@ -1,0 +1,46 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 7 - 707 - Bell Echos",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 7",
+    "number": "707",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_layeredshift",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "left_feedback": 0,
+        "right_feedback": 0,
+        "left_pitch": 709,
+        "left_delay": 175,
+        "right_pitch": 0,
+        "right_delay": 306,
+        "low_note": 12,
+        "high_note": 1,
+        "source": 69,
+        "sustain": 1
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

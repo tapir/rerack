@@ -1,0 +1,225 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "G Major 2 - 006 - Pedal Filter and Delay",
+  "source": {
+    "device": "G Major 2",
+    "bank": "Factory Presets (ROM)",
+    "number": "6",
+    "firmware": "G Major 2 v1.02"
+  },
+  "settings": {
+    "bpm_source": "Manual",
+    "manual_bpm": 60.06006006006006,
+    "master_input": 1.1,
+    "master_output": -11.54
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "G Major 2",
+      "effect": "gate",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "mode": 1,
+        "threshold": -7,
+        "damping": 6,
+        "release": 100
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "G Major 2",
+      "effect": "eq",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "freq_1": 73,
+        "gain_1": 0,
+        "width_1": 9,
+        "freq_2": 127,
+        "gain_2": 0,
+        "width_2": 7,
+        "freq_3": 186,
+        "gain_3": 0,
+        "width_3": 12
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "G Major 2",
+      "effect": "comp",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "threshold": -13,
+        "ratio": 7,
+        "attack": 13,
+        "release": 19,
+        "gain": 2
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "G Major 2",
+      "effect": "resfilter",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "style": 0,
+        "hi_cut": 57,
+        "resonance": 0
+      }
+    },
+    {
+      "cell": "B6",
+      "unit": "G Major 2",
+      "effect": "pitch",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 29.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "voice_1": 10,
+        "voice_2": -15,
+        "pan_1": -50,
+        "pan_2": 50,
+        "delay_1": 20,
+        "delay_2": 10,
+        "feedback_1": 36,
+        "feedback_2": 13,
+        "level_1": 0,
+        "level_2": 0
+      }
+    },
+    {
+      "cell": "B7",
+      "unit": "G Major 2",
+      "effect": "trichorus_asym",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 51.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "speed": 31,
+        "depth": 34,
+        "tempo": 0,
+        "width": 78,
+        "phase_reverse": 1
+      }
+    },
+    {
+      "cell": "B8",
+      "unit": "G Major 2",
+      "effect": "dyndelay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 9.21,
+        "output": -0.54
+      },
+      "knobs": {
+        "delay": 370,
+        "tempo": 0,
+        "feedback": 21,
+        "fb_hi_cut": 60,
+        "fb_lo_cut": 8,
+        "offset": 120,
+        "sense": -33,
+        "damp": 100,
+        "release": 17
+      }
+    },
+    {
+      "cell": "A8",
+      "unit": "G Major 2",
+      "effect": "reverb_room",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 25.0,
+        "output": -4.0
+      },
+      "knobs": {
+        "decay": 24,
+        "pre_delay": 40,
+        "shape": 0,
+        "size": 5,
+        "hi_color": 5,
+        "hi_factor": 9,
+        "lo_color": 4,
+        "lo_factor": 6,
+        "room_level": -6,
+        "reverb_level": 0,
+        "diffuse": 14
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B6"
+    },
+    {
+      "from": "B6",
+      "to": "B7"
+    },
+    {
+      "from": "B7",
+      "to": "B8"
+    },
+    {
+      "from": "B7",
+      "to": "A8"
+    },
+    {
+      "from": "B8",
+      "to": "B10"
+    },
+    {
+      "from": "A8",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Semi Parallel routing. Input and output levels are on the master strip.",
+    "Bypassed blocks pass their input through: gate, eq, comp, pitch."
+  ]
+}

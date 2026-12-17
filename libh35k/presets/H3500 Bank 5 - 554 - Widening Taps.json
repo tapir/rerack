@@ -1,0 +1,89 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 5 - 554 - Widening Taps",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 5",
+    "number": "554",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_ultratap",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -1.04
+      },
+      "knobs": {
+        "length": 1,
+        "diffusor": 0,
+        "width": 100,
+        "stereo": 0,
+        "spacing": 0,
+        "weights": 0,
+        "pans": 0,
+        "tap_delay[0]": 181,
+        "tap_delay[1]": 362,
+        "tap_delay[2]": 543,
+        "tap_delay[3]": 724,
+        "tap_delay[4]": 905,
+        "tap_delay[5]": 1086,
+        "tap_delay[6]": 1267,
+        "tap_delay[7]": 1448,
+        "tap_delay[8]": 1629,
+        "tap_delay[9]": 1810,
+        "tap_delay[10]": 1991,
+        "tap_delay[11]": 2172,
+        "tap_level[0]": 400,
+        "tap_level[1]": 400,
+        "tap_level[2]": 400,
+        "tap_level[3]": 400,
+        "tap_level[4]": 400,
+        "tap_level[5]": 400,
+        "tap_level[6]": 400,
+        "tap_level[7]": 400,
+        "tap_level[8]": 400,
+        "tap_level[9]": 400,
+        "tap_level[10]": 400,
+        "tap_level[11]": 400,
+        "pan[0]": 0,
+        "pan[1]": -1,
+        "pan[2]": 2,
+        "pan[3]": -3,
+        "pan[4]": 4,
+        "pan[5]": -5,
+        "pan[6]": 6,
+        "pan[7]": -7,
+        "pan[8]": 8,
+        "pan[9]": -9,
+        "pan[10]": 10,
+        "pan[11]": -11,
+        "allpass[0]": 82,
+        "allpass[1]": 115,
+        "allpass[2]": 42,
+        "allpass[3]": 103,
+        "feedback": 0,
+        "fb_tap": 12
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "length 0 is outside the catalog window 1..100 and is exported clamped",
+    "The stored mix is dry. The strip starts at 50% to hear the effect."
+  ]
+}

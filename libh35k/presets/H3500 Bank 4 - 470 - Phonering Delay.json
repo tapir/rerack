@@ -1,0 +1,88 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 4 - 470 - Phonering Delay",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 4",
+    "number": "470",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_ultratap",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "length": 66,
+        "diffusor": 0,
+        "width": 4,
+        "stereo": 0,
+        "spacing": 0,
+        "weights": 0,
+        "pans": 0,
+        "tap_delay[0]": 1176,
+        "tap_delay[1]": 1176,
+        "tap_delay[2]": 1176,
+        "tap_delay[3]": 1176,
+        "tap_delay[4]": 1176,
+        "tap_delay[5]": 1176,
+        "tap_delay[6]": 1176,
+        "tap_delay[7]": 1176,
+        "tap_delay[8]": 1176,
+        "tap_delay[9]": 1176,
+        "tap_delay[10]": 1176,
+        "tap_delay[11]": 1176,
+        "tap_level[0]": 400,
+        "tap_level[1]": 400,
+        "tap_level[2]": 400,
+        "tap_level[3]": 400,
+        "tap_level[4]": 400,
+        "tap_level[5]": 400,
+        "tap_level[6]": 400,
+        "tap_level[7]": 400,
+        "tap_level[8]": 400,
+        "tap_level[9]": 400,
+        "tap_level[10]": 400,
+        "tap_level[11]": 400,
+        "pan[0]": -8,
+        "pan[1]": -6,
+        "pan[2]": 0,
+        "pan[3]": 11,
+        "pan[4]": 9,
+        "pan[5]": 7,
+        "pan[6]": 2,
+        "pan[7]": -8,
+        "pan[8]": -4,
+        "pan[9]": 2,
+        "pan[10]": -8,
+        "pan[11]": -4,
+        "allpass[0]": 98,
+        "allpass[1]": 42,
+        "allpass[2]": 103,
+        "allpass[3]": 145,
+        "feedback": 0,
+        "fb_tap": 1
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "fb_tap 0 is outside the catalog window 1..12 and is exported clamped"
+  ]
+}

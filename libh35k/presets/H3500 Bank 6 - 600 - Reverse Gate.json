@@ -1,0 +1,85 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 6 - 600 - Reverse Gate",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 6",
+    "number": "600",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_ultratap",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "length": 20,
+        "diffusor": 54,
+        "width": 100,
+        "stereo": 0,
+        "spacing": 0,
+        "weights": 0,
+        "pans": 0,
+        "tap_delay[0]": 1081,
+        "tap_delay[1]": 593,
+        "tap_delay[2]": 889,
+        "tap_delay[3]": 452,
+        "tap_delay[4]": 747,
+        "tap_delay[5]": 485,
+        "tap_delay[6]": 767,
+        "tap_delay[7]": 619,
+        "tap_delay[8]": 621,
+        "tap_delay[9]": 1068,
+        "tap_delay[10]": 647,
+        "tap_delay[11]": 477,
+        "tap_level[0]": 80,
+        "tap_level[1]": 160,
+        "tap_level[2]": 240,
+        "tap_level[3]": 320,
+        "tap_level[4]": 400,
+        "tap_level[5]": 480,
+        "tap_level[6]": 560,
+        "tap_level[7]": 640,
+        "tap_level[8]": 720,
+        "tap_level[9]": 800,
+        "tap_level[10]": 880,
+        "tap_level[11]": 960,
+        "pan[0]": 0,
+        "pan[1]": -1,
+        "pan[2]": 2,
+        "pan[3]": -3,
+        "pan[4]": 4,
+        "pan[5]": -5,
+        "pan[6]": 6,
+        "pan[7]": -7,
+        "pan[8]": 8,
+        "pan[9]": -9,
+        "pan[10]": 10,
+        "pan[11]": -11,
+        "allpass[0]": 98,
+        "allpass[1]": 42,
+        "allpass[2]": 103,
+        "allpass[3]": 145,
+        "feedback": 0,
+        "fb_tap": 12
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

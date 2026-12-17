@@ -1,0 +1,121 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 3U - 081 - Super Bass",
+  "source": {
+    "device": "DP/4",
+    "bank": "3U",
+    "number": "81",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_compressor",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "compressor_gaind_b": 4,
+        "comp_ratio_1": 34,
+        "thresholdd_b": -19,
+        "comp_attack": 13,
+        "release": 0,
+        "noise_gate_off_belowd_b": -57,
+        "noise_gate_on_aboved_b": -50,
+        "gate_release_time": 0,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_parametric_eq",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "bass_fc": 70,
+        "hz_gain_db_lo_shv": 0,
+        "mid1_fc": 800,
+        "hz_gain": -6,
+        "d_b_q": 5,
+        "mid2_fc": 3575,
+        "hz_gain_2": 10,
+        "d_b_q_2": 4,
+        "treble_fc": 6,
+        "khz_gain_db_hi_shv": 5,
+        "eq_input_level_attenuation": 0
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_voice_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 40.85,
+        "output": -0.89
+      },
+      "knobs": {
+        "k_8_v_chorus_lforate": 0,
+        "width": 90,
+        "k_8_v_chorus_stereo_spread": 0,
+        "k_8_v_chorus_regen": 0,
+        "k_8_v_chorus_left_regen_time_ms": 45,
+        "k_8_v_chorus_right_regen_time_ms": 41,
+        "k_8_v_chorus_delay_regen": 27
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_vanderpol_filter",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 46.91,
+        "output": -0.2
+      },
+      "knobs": {
+        "high_pass_fc": 34,
+        "low_pass_fc": 29,
+        "filter_gain_db": 3
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ]
+}

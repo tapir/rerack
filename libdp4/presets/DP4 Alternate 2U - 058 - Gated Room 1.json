@@ -1,0 +1,86 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 2U - 058 - Gated Room 1",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 2U",
+    "number": "58",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "room_decay_sec": 21,
+        "room_predelay_time": 0,
+        "room_lf_decay_time": 3,
+        "room_hf_damping": 47,
+        "room_hf_bandwidth": 98,
+        "room_diffusn1": 89,
+        "diffusion2": 91,
+        "room_decay_definition": 36,
+        "room_detune_rate": 25,
+        "depth": 20,
+        "room_primary_send": 127,
+        "ref1_time": 5,
+        "ms_level": 0,
+        "send": 61,
+        "ref2_time": 8,
+        "ms_level_2": 0,
+        "send_2": 84,
+        "position_balance": 41,
+        "position_balance_2": 95,
+        "position_balance_3": 127
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_eq_compressor",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -3.09
+      },
+      "knobs": {
+        "compressor_gaind_b": 0,
+        "comp_ratio_1": 0,
+        "thresholdd_b": 0,
+        "comp_attack": 0,
+        "release": 0,
+        "noise_gate_off_belowd_b": -63,
+        "noise_gate_on_aboved_b": -31,
+        "gate_release_time": 7,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 6,
+        "khz_eq_gain_db": 2,
+        "eq_input_level_trim_db": -2
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ]
+}

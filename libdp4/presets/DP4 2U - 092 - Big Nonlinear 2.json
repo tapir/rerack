@@ -1,0 +1,99 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 092 - Big Nonlinear 2",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "92",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_nonlin_reverb1",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -3.94
+      },
+      "knobs": {
+        "env_levels_1_5": 23,
+        "env_levels_1_5_2": 40,
+        "env_levels_1_5_3": 58,
+        "env_levels_1_5_4": 87,
+        "env_levels_1_5_5": 113,
+        "env_levels_6_9": 87,
+        "env_levels_6_9_2": 61,
+        "env_levels_6_9_3": 52,
+        "env_levels_6_9_4": 58,
+        "non_lin_hf_damping": 57,
+        "non_lin_hf_bandwidth": 71,
+        "nlin_diffusn1": 68,
+        "diffusion2": 50,
+        "nlin_density1": 37,
+        "density2": 25,
+        "non_lin_primary_send": 111,
+        "ref1_time": 14,
+        "ms_send": 50,
+        "ref2_time": 21,
+        "ms_send_2": 26,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_nonlin_reverb1",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -3.66
+      },
+      "knobs": {
+        "env_levels_1_5": 85,
+        "env_levels_1_5_2": 109,
+        "env_levels_1_5_3": 118,
+        "env_levels_1_5_4": 117,
+        "env_levels_1_5_5": 62,
+        "env_levels_6_9": 31,
+        "env_levels_6_9_2": 41,
+        "env_levels_6_9_3": 70,
+        "env_levels_6_9_4": 74,
+        "non_lin_hf_damping": 80,
+        "non_lin_hf_bandwidth": 110,
+        "nlin_diffusn1": 62,
+        "diffusion2": 57,
+        "nlin_density1": 41,
+        "density2": 30,
+        "non_lin_primary_send": 68,
+        "ref1_time": 21,
+        "ms_send": 82,
+        "ref2_time": 37,
+        "ms_send_2": 27,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    }
+  ]
+}

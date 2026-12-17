@@ -1,0 +1,114 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 2U - 083 - Special Taps",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 2U",
+    "number": "83",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "room_decay_sec": 29,
+        "room_predelay_time": 10,
+        "room_lf_decay_time": 23,
+        "room_hf_damping": 0,
+        "room_hf_bandwidth": 45,
+        "room_diffusn1": 44,
+        "diffusion2": 54,
+        "room_decay_definition": 32,
+        "room_detune_rate": 30,
+        "depth": 18,
+        "room_primary_send": 126,
+        "ref1_time": 6,
+        "ms_level": 20,
+        "send": 26,
+        "ref2_time": 12,
+        "ms_level_2": 12,
+        "send_2": 21,
+        "position_balance": 77,
+        "position_balance_2": -26,
+        "position_balance_3": 26
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_multitap_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 42.85,
+        "output": -0.68
+      },
+      "knobs": {
+        "multi_tap1_time": 125,
+        "ms_level": 127,
+        "multi_tap1_regen": 0,
+        "pan": -64,
+        "multi_tap2_time": 375,
+        "ms_level_2": 103,
+        "multi_tap2_regen": 0,
+        "pan_2": 64,
+        "multi_tap3_time": 625,
+        "ms_level_3": 121,
+        "multi_tap3_regen": 0,
+        "pan_3": -128,
+        "multi_tap4_time": 750,
+        "ms_level_4": 127,
+        "multi_tap4_regen": 20,
+        "pan_4": 127,
+        "multi_tap_regen_damping": 34
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -6.0
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 62..127 %, Mod2 Cntrl-7 to  77..109 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to Mix 58..127 %, Mod2 Cntrl-7 to ms Level 95..127 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

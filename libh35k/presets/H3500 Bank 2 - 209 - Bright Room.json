@@ -1,0 +1,57 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 2 - 209 - Bright Room",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 2",
+    "number": "209",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_reverbfactory",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "predelay": 10,
+        "on_decay": 23,
+        "off_decay": 20,
+        "gate_time": 1,
+        "on_low_freq": 2,
+        "on_low_db": -2,
+        "on_high_freq": 3,
+        "on_high_db": -1,
+        "off_low_freq": 2,
+        "off_low_db": -2,
+        "off_high_freq": 3,
+        "off_high_db": -1,
+        "speed": 50,
+        "threshold": 20,
+        "enable": 0,
+        "delay[0]": 1057,
+        "delay[1]": 1227,
+        "delay[2]": 1373,
+        "delay[3]": 1513,
+        "delay[4]": 1731,
+        "delay[5]": 1907
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

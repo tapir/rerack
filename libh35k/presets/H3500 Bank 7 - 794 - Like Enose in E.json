@@ -1,0 +1,57 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 7 - 794 - Like Enose in E",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 7",
+    "number": "794",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_reverbfactory",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "predelay": 0,
+        "on_decay": 59,
+        "off_decay": 0,
+        "gate_time": 2,
+        "on_low_freq": 1,
+        "on_low_db": -2,
+        "on_high_freq": 2,
+        "on_high_db": -2,
+        "off_low_freq": 1,
+        "off_low_db": -1,
+        "off_high_freq": 3,
+        "off_high_db": -4,
+        "speed": 17,
+        "threshold": 24,
+        "enable": 1,
+        "delay[0]": 93,
+        "delay[1]": 404,
+        "delay[2]": 131,
+        "delay[3]": 232,
+        "delay[4]": 107,
+        "delay[5]": 5000
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

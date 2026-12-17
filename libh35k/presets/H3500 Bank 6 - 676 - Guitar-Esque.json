@@ -1,0 +1,79 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 6 - 676 - Guitar-Esque",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 6",
+    "number": "676",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_stringmodeller",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "pitch": 0,
+        "decay": 50,
+        "release": 39,
+        "sustain": 0,
+        "gate": 56,
+        "gate_mode": 2,
+        "hold": 0,
+        "offset": 11,
+        "noise_frequency": 5100,
+        "noise_q": 50,
+        "bright": 58,
+        "high_amount": 0,
+        "band_amount": 0,
+        "low_amount": 0,
+        "in_amount": 25,
+        "chorus": 100,
+        "speed": 24,
+        "depth": 0,
+        "k_decay": 10,
+        "k_gate": -4,
+        "k_level": 0,
+        "k_bright": 78,
+        "v_decay": 1,
+        "v_gate": 0,
+        "v_level": 0,
+        "v_bright": 45,
+        "k_release": 11,
+        "note[0]": 60,
+        "note[1]": 67,
+        "note[2]": 69,
+        "note[3]": 71,
+        "note[4]": 71,
+        "note[5]": 60,
+        "start[0]": 58,
+        "start[1]": 57,
+        "start[2]": 55,
+        "start[3]": 58,
+        "start[4]": 62,
+        "start[5]": 58
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "MIDI notes pluck and retune the strings; the plugin has the knobs only",
+    "Open strings use the audio input instead of a one-shot or MIDI pluck."
+  ]
+}

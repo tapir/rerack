@@ -1,0 +1,52 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Reverb 4000 Plates - 039 - Snare Plate",
+  "source": {
+    "device": "Reverb 4000",
+    "bank": "Plates",
+    "number": "Plates 39",
+    "firmware": "Reverb 4000 v1.11"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Reverb 4000",
+      "effect": "r4k_reverb4",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "decay": 111,
+        "pre_delay": 43,
+        "diffuse": 11,
+        "lo_color": 24,
+        "hi_color": -13,
+        "hi_factor": -23,
+        "tweak": 21,
+        "mod_type": 1,
+        "mod_rate": 7,
+        "mod_depth": 8,
+        "early_level": 0,
+        "reverb_level": -4,
+        "reverb_type": 9
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Dry Level -100: the System Default record's Kill Dry word is on, so the H8 load gets dry level -100 and the dry mixer words are 0x000000; the record stores dry_level 0 dB"
+  ]
+}

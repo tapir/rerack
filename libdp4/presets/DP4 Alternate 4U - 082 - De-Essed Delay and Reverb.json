@@ -1,0 +1,166 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 4U - 082 - De-Essed Delay and Reverb",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 4U",
+    "number": "82",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "settings": {
+    "master_output": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_deesser",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "de_esser_output_gaind_b": 0,
+        "comp_ratio_1": 20,
+        "thresholdd_b": -18,
+        "comp_attack": 0,
+        "release": 0,
+        "noise_gate_off_belowd_b": -85,
+        "noise_gate_on_aboved_b": -80,
+        "sidechain_eqhigh_pass_fc": 0,
+        "bass_fc": 1000,
+        "hz_gain_db_lo_shv": -48,
+        "mid1_fc": 3216,
+        "hz_gain": -48,
+        "d_b_q": 2,
+        "mid2_fc": 3182,
+        "hz_gain_2": -48,
+        "d_b_q_2": 3,
+        "treble_fc": 15,
+        "khz_gain_db_hi_shv": 24,
+        "sidechain_eq_input_trim": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 81,
+        "plate_predelay_time": 0,
+        "large_plate_hf_damping": 62,
+        "large_plate_hf_bandwidth": 80,
+        "plate_diffsn1": 99,
+        "diffusion2": 99,
+        "plate_decay_definition": 59,
+        "early_ref_levels": 27,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_deesser",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "de_esser_output_gaind_b": 0,
+        "comp_ratio_1": 20,
+        "thresholdd_b": -18,
+        "comp_attack": 0,
+        "release": 0,
+        "noise_gate_off_belowd_b": -85,
+        "noise_gate_on_aboved_b": -80,
+        "sidechain_eqhigh_pass_fc": 0,
+        "bass_fc": 1000,
+        "hz_gain_db_lo_shv": -48,
+        "mid1_fc": 3216,
+        "hz_gain": -48,
+        "d_b_q": 2,
+        "mid2_fc": 3182,
+        "hz_gain_2": -48,
+        "d_b_q_2": 3,
+        "treble_fc": 15,
+        "khz_gain_db_hi_shv": 24,
+        "sidechain_eq_input_trim": 0
+      }
+    },
+    {
+      "cell": "A3",
+      "unit": "DP/4",
+      "effect": "dp4_dual_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "left_input_delay_time_ms": 420,
+        "knob_3": 0,
+        "left_input_delay_regen": 0,
+        "pan": -128,
+        "right_input_delay_time_ms": 840,
+        "knob_8": 0,
+        "right_input_delay_regen": 0,
+        "pan_2": 127,
+        "dual_delay_cross_regen": 50,
+        "dual_delay_regen_damping": 47
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "A2",
+      "pins": [
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "A2",
+      "to": "A3"
+    },
+    {
+      "from": "A3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Two sources: mono AB uses L, mono CD uses R. Stereo pairs share the host inputs. Both returns feed stereo out.",
+    "grid_no_modulators: unit D's Mod1 Cntrl-6 to Mix 31..127 %, Mod2 Cntrl-7 to Dual Delay Cross Regen 50..109 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

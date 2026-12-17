@@ -1,0 +1,80 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 6 - 678 - Keyboard",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 6",
+    "number": "678",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_stringmodeller",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -1.04
+      },
+      "knobs": {
+        "pitch": 0,
+        "decay": 25,
+        "release": 10,
+        "sustain": 0,
+        "gate": 50,
+        "gate_mode": 2,
+        "hold": 0,
+        "offset": 0,
+        "noise_frequency": 5000,
+        "noise_q": 0,
+        "bright": 100,
+        "high_amount": 0,
+        "band_amount": 0,
+        "low_amount": 0,
+        "in_amount": 25,
+        "chorus": 100,
+        "speed": 53,
+        "depth": 13,
+        "k_decay": 0,
+        "k_gate": -8,
+        "k_level": 16,
+        "k_bright": -1,
+        "v_decay": 0,
+        "v_gate": 5,
+        "v_level": 0,
+        "v_bright": 10,
+        "k_release": 0,
+        "note[0]": 56,
+        "note[1]": 56,
+        "note[2]": 55,
+        "note[3]": 55,
+        "note[4]": 56,
+        "note[5]": 53,
+        "start[0]": 52,
+        "start[1]": 46,
+        "start[2]": 44,
+        "start[3]": 44,
+        "start[4]": 53,
+        "start[5]": 48
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "MIDI notes pluck and retune the strings; the plugin has the knobs only",
+    "The stored mix is dry. The strip starts at 50% to hear the effect.",
+    "Open strings use the audio input instead of a one-shot or MIDI pluck."
+  ]
+}

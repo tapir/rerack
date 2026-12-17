@@ -1,0 +1,88 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 5 - 545 - Multi-Tap",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 5",
+    "number": "545",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_ultratap",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -1.04
+      },
+      "knobs": {
+        "length": 1,
+        "diffusor": 0,
+        "width": 100,
+        "stereo": 1,
+        "spacing": 0,
+        "weights": 0,
+        "pans": 0,
+        "tap_delay[0]": 210,
+        "tap_delay[1]": 220,
+        "tap_delay[2]": 235,
+        "tap_delay[3]": 250,
+        "tap_delay[4]": 270,
+        "tap_delay[5]": 300,
+        "tap_delay[6]": 400,
+        "tap_delay[7]": 600,
+        "tap_delay[8]": 1000,
+        "tap_delay[9]": 1200,
+        "tap_delay[10]": 1700,
+        "tap_delay[11]": 3200,
+        "tap_level[0]": 15,
+        "tap_level[1]": 20,
+        "tap_level[2]": 25,
+        "tap_level[3]": 30,
+        "tap_level[4]": 40,
+        "tap_level[5]": 80,
+        "tap_level[6]": 100,
+        "tap_level[7]": 150,
+        "tap_level[8]": 170,
+        "tap_level[9]": 200,
+        "tap_level[10]": 437,
+        "tap_level[11]": 1000,
+        "pan[0]": -10,
+        "pan[1]": 10,
+        "pan[2]": -7,
+        "pan[3]": 7,
+        "pan[4]": -8,
+        "pan[5]": 2,
+        "pan[6]": -8,
+        "pan[7]": 11,
+        "pan[8]": -11,
+        "pan[9]": 3,
+        "pan[10]": -4,
+        "pan[11]": 1,
+        "allpass[0]": 80,
+        "allpass[1]": 110,
+        "allpass[2]": 70,
+        "allpass[3]": 150,
+        "feedback": 0,
+        "fb_tap": 12
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "The stored mix is dry. The strip starts at 50% to hear the effect."
+  ]
+}

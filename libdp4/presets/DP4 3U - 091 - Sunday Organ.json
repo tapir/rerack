@@ -1,0 +1,142 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 3U - 091 - Sunday Organ",
+  "source": {
+    "device": "DP/4",
+    "bank": "3U",
+    "number": "91",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_parametric_eq",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "bass_fc": 100,
+        "hz_gain_db_lo_shv": 0,
+        "mid1_fc": 970,
+        "hz_gain": -8,
+        "d_b_q": 1,
+        "mid2_fc": 2000,
+        "hz_gain_2": 0,
+        "d_b_q_2": 5,
+        "treble_fc": 9,
+        "khz_gain_db_hi_shv": 0,
+        "eq_input_level_attenuation": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_eq_compressor",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "compressor_gaind_b": 6,
+        "comp_ratio_1": 0,
+        "thresholdd_b": 0,
+        "comp_attack": 5,
+        "release": 30,
+        "noise_gate_off_belowd_b": -75,
+        "noise_gate_on_aboved_b": -50,
+        "gate_release_time": 10,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_rotating_speaker",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "rotating_speaker_slow_speed": 3,
+        "rotating_speaker_fast_speed": 41,
+        "rotating_speaker_speed": 0,
+        "rotating_speaker_inertia": 96,
+        "distortion_level_in": 0,
+        "d_b_out": 0,
+        "rotating_speaker_distort_tone": 0,
+        "rotating_speaker_stereo_spread": 127
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_large_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -0.08
+      },
+      "knobs": {
+        "room_decay_sec": 45,
+        "room_predelay_time": 24,
+        "room_lf_decay_time": 3,
+        "room_hf_damping": 57,
+        "room_hf_bandwidth": 95,
+        "room_diffusn1": 76,
+        "diffusion2": 99,
+        "room_decay_definition": 25,
+        "room_detune_rate": 27,
+        "depth": 20,
+        "room_primary_send": 127,
+        "ref1_time": 11,
+        "ms_level": 0,
+        "send": 21,
+        "ref2_time": 15,
+        "ms_level_2": 0,
+        "send_2": 27,
+        "position_balance": 29,
+        "position_balance_2": 45,
+        "position_balance_3": 39
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit C's Mod1 Cntrl-7 to Rotating Speaker Speed 0..127 %, Mod2 Cntrl-7 to None 127..0 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

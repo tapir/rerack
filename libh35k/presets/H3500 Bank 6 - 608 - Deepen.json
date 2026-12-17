@@ -1,0 +1,62 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 6 - 608 - Deepen",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 6",
+    "number": "608",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_patchfactory",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "cutoff_1": 86,
+        "cutoff_2": 2000,
+        "q_factor_1": 0,
+        "q_factor_2": 0,
+        "delay_1": 0,
+        "delay_2": 92,
+        "scale_1": 890,
+        "scale_2": 530,
+        "coarse_fine": -1200,
+        "p_delay": 10,
+        "low_note": 0,
+        "high_note": 0,
+        "source": 55,
+        "filt_1_in": 1,
+        "filt_2_in": 15,
+        "delay_1_in": 14,
+        "delay_2_in": 15,
+        "scale_1_in": 0,
+        "scale_2_in": 3,
+        "sum_1a_in": 5,
+        "sum_1b_in": 6,
+        "sum_2a_in": 15,
+        "sum_2b_in": 15,
+        "shift_in": 11,
+        "left_out": 1,
+        "right_out": 1
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

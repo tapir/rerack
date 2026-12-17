@@ -1,0 +1,76 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 077 - Tempo Delay and Plate",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "77",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_tempo_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 32.42,
+        "output": -1.35
+      },
+      "knobs": {
+        "tempo_delay_time": 8,
+        "internal_clock_tempo_120_bpm": 120,
+        "tempo_delay_fine_tune": 0,
+        "tempo_delay_regen": 64,
+        "pan": 0,
+        "tempo_delay_regen_damping": 71
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 48.97,
+        "output": -0.22
+      },
+      "knobs": {
+        "large_plate_decay_sec": 91,
+        "plate_predelay_time": 20,
+        "large_plate_hf_damping": 26,
+        "large_plate_hf_bandwidth": 81,
+        "plate_diffsn1": 80,
+        "diffusion2": 88,
+        "plate_decay_definition": 50,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Tempo Delay takes its beat length from the host when the host has one and falls back to the stored internal clock otherwise",
+    "grid_no_modulators: unit A's Mod2 Cntrl-7 to TempoDelayTime 6..7 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to Mix 49..127 %, Mod2 Cntrl-7 to Large PlateDecay sec 85..127 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

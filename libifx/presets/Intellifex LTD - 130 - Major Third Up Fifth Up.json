@@ -1,0 +1,73 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Intellifex LTD - 130 - Major Third Up Fifth Up",
+  "source": {
+    "device": "Intellifex LTD",
+    "bank": "Hush;Pitch Shift;Delay",
+    "number": "130",
+    "firmware": "Intellifex LTD v1.0"
+  },
+  "settings": {
+    "master_input": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Intellifex LTD",
+      "effect": "ifx_pitch",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 70.48,
+        "output": 0.97
+      },
+      "knobs": {
+        "regen_left": 0,
+        "regen_right": 0,
+        "hush": 1,
+        "hush_threshold": 8,
+        "hush_release": 5,
+        "pitch1": 140,
+        "fine1": 20,
+        "level1": 58,
+        "pan1": 25,
+        "delay1": 0,
+        "pitch2": 155,
+        "fine2": 20,
+        "level2": 54,
+        "pan2": 75,
+        "delay2": 0,
+        "pitch3": 140,
+        "fine3": 33,
+        "level3": 58,
+        "pan3": 25,
+        "delay3": 0,
+        "pitch4": 155,
+        "fine4": 33,
+        "level4": 54,
+        "pan4": 75,
+        "delay4": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR",
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Both direct and wet paths receive the mean of L and R."
+  ]
+}

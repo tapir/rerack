@@ -1,0 +1,99 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 2U - 061 - Dark Reverb",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 2U",
+    "number": "61",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_tunable_speaker",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "mid1_fc": 119,
+        "hz_gain": 6,
+        "d_b_q": 4,
+        "mid2_fc": 746,
+        "hz_gain_2": -4,
+        "d_b_q_2": 4,
+        "mid3_fc": 4736,
+        "hz_gain_3": -10,
+        "d_b_q_3": 1,
+        "speaker_input_attenuation": 0,
+        "speaker_output_gain": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -5.91
+      },
+      "knobs": {
+        "large_plate_decay_sec": 86,
+        "plate_predelay_time": 21,
+        "large_plate_hf_damping": 63,
+        "large_plate_hf_bandwidth": 93,
+        "plate_diffsn1": 80,
+        "diffusion2": 80,
+        "plate_decay_definition": 39,
+        "early_ref_levels": 81,
+        "early_ref_levels_2": -53,
+        "early_ref_levels_3": 43,
+        "early_ref_levels_4": -28,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -2.53
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to Mix 55..127 %, Mod2 Cntrl-7 to Large PlateDecay sec 86..125 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

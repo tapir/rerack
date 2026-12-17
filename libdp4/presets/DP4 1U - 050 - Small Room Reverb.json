@@ -1,0 +1,60 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 1U - 050 - Small Room Reverb",
+  "source": {
+    "device": "DP/4",
+    "bank": "1U",
+    "number": "50",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -0.08
+      },
+      "knobs": {
+        "room_decay_sec": 32,
+        "room_predelay_time": 0,
+        "room_lf_decay_time": -7,
+        "room_hf_damping": 94,
+        "room_hf_bandwidth": 82,
+        "room_diffusn1": 70,
+        "diffusion2": 76,
+        "room_decay_definition": 34,
+        "room_detune_rate": 16,
+        "depth": 18,
+        "room_primary_send": 127,
+        "ref1_time": 8,
+        "ms_level": 0,
+        "send": 49,
+        "ref2_time": 11,
+        "ms_level_2": 0,
+        "send_2": 30,
+        "position_balance": 7,
+        "position_balance_2": -21,
+        "position_balance_3": 84
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 63..127 %, Mod2 Cntrl-7 to Room Decay sec 32..48 %; at rest the controller sits at its own value and the knobs play as stored",
+    "source_config: a 1U record carries no config type, so the OS plays it with the config in force, which a cold start leaves at 1 Source with its AB/CD byte clear: that feeds the CD pair from the AB pair and mutes output jacks 1/2. The export pins the parallel 1 Source config, where the unit hears input jacks 1/2 and its own window reaches jacks 1/2"
+  ]
+}

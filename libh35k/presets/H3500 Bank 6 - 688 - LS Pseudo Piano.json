@@ -1,0 +1,79 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 6 - 688 - LS Pseudo Piano",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 6",
+    "number": "688",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_stringmodeller",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "pitch": 0,
+        "decay": 100,
+        "release": 50,
+        "sustain": 0,
+        "gate": 56,
+        "gate_mode": 2,
+        "hold": 0,
+        "offset": 0,
+        "noise_frequency": 9000,
+        "noise_q": 63,
+        "bright": 51,
+        "high_amount": 0,
+        "band_amount": 0,
+        "low_amount": 0,
+        "in_amount": 25,
+        "chorus": 4,
+        "speed": 21,
+        "depth": 26,
+        "k_decay": 20,
+        "k_gate": 0,
+        "k_level": 16,
+        "k_bright": -7,
+        "v_decay": 0,
+        "v_gate": 0,
+        "v_level": 0,
+        "v_bright": 100,
+        "k_release": 0,
+        "note[0]": 62,
+        "note[1]": 70,
+        "note[2]": 43,
+        "note[3]": 55,
+        "note[4]": 67,
+        "note[5]": 71,
+        "start[0]": 59,
+        "start[1]": 58,
+        "start[2]": 58,
+        "start[3]": 45,
+        "start[4]": 60,
+        "start[5]": 65
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "MIDI notes pluck and retune the strings; the plugin has the knobs only",
+    "Open strings use the audio input instead of a one-shot or MIDI pluck."
+  ]
+}

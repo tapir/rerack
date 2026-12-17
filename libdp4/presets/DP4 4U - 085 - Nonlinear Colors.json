@@ -1,0 +1,175 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 4U - 085 - Nonlinear Colors",
+  "source": {
+    "device": "DP/4",
+    "bank": "4U",
+    "number": "85",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_nonlin_reverb3",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -0.08
+      },
+      "knobs": {
+        "env_levels_1_5": 77,
+        "env_levels_1_5_2": 85,
+        "env_levels_1_5_3": 72,
+        "env_levels_1_5_4": 81,
+        "env_levels_1_5_5": 78,
+        "env_levels_6_9": 75,
+        "env_levels_6_9_2": 90,
+        "env_levels_6_9_3": 59,
+        "env_levels_6_9_4": 0,
+        "non_lin_hf_damping": 13,
+        "non_lin_hf_bandwidth": 77,
+        "nlin_diffusn1": 87,
+        "diffusion2": 71,
+        "nlin_density1": 77,
+        "density2": 72,
+        "non_lin_primary_send": 127,
+        "ref1_time": 53,
+        "ms_send": 64,
+        "ref2_time": 12,
+        "ms_send_2": 48,
+        "left_right_balance": -9
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_nonlin_reverb3",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 96.66,
+        "output": -1.11
+      },
+      "knobs": {
+        "env_levels_1_5": 77,
+        "env_levels_1_5_2": 85,
+        "env_levels_1_5_3": 72,
+        "env_levels_1_5_4": 81,
+        "env_levels_1_5_5": 78,
+        "env_levels_6_9": 0,
+        "env_levels_6_9_2": 0,
+        "env_levels_6_9_3": 0,
+        "env_levels_6_9_4": 0,
+        "non_lin_hf_damping": 0,
+        "non_lin_hf_bandwidth": 103,
+        "nlin_diffusn1": 87,
+        "diffusion2": 71,
+        "nlin_density1": 65,
+        "density2": 72,
+        "non_lin_primary_send": 127,
+        "ref1_time": 53,
+        "ms_send": 77,
+        "ref2_time": 12,
+        "ms_send_2": 77,
+        "left_right_balance": -9
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_nonlin_reverb3",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 87.55,
+        "output": -1.52
+      },
+      "knobs": {
+        "env_levels_1_5": 77,
+        "env_levels_1_5_2": 66,
+        "env_levels_1_5_3": 0,
+        "env_levels_1_5_4": 0,
+        "env_levels_1_5_5": 0,
+        "env_levels_6_9": 0,
+        "env_levels_6_9_2": 68,
+        "env_levels_6_9_3": 0,
+        "env_levels_6_9_4": 0,
+        "non_lin_hf_damping": 64,
+        "non_lin_hf_bandwidth": 127,
+        "nlin_diffusn1": 87,
+        "diffusion2": 71,
+        "nlin_density1": 99,
+        "density2": 50,
+        "non_lin_primary_send": -128,
+        "ref1_time": 53,
+        "ms_send": 64,
+        "ref2_time": 11,
+        "ms_send_2": 48,
+        "left_right_balance": -9
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_nonlin_reverb3",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 96.66,
+        "output": -1.11
+      },
+      "knobs": {
+        "env_levels_1_5": 78,
+        "env_levels_1_5_2": 81,
+        "env_levels_1_5_3": 39,
+        "env_levels_1_5_4": 39,
+        "env_levels_1_5_5": 31,
+        "env_levels_6_9": 26,
+        "env_levels_6_9_2": 27,
+        "env_levels_6_9_3": 0,
+        "env_levels_6_9_4": 0,
+        "non_lin_hf_damping": 125,
+        "non_lin_hf_bandwidth": 90,
+        "nlin_diffusn1": 89,
+        "diffusion2": 83,
+        "nlin_density1": 55,
+        "density2": 11,
+        "non_lin_primary_send": 103,
+        "ref1_time": 36,
+        "ms_send": 75,
+        "ref2_time": 23,
+        "ms_send_2": -52,
+        "left_right_balance": -12
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "A plays in stereo. To audition another unit, bypass A and enable B, C or D.",
+    "grid_no_modulators: unit D's Mod1 Cntrl-6 to Mix 63..127 %, Mod2 Cntrl-7 to NonLinHF Damping 62..0 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

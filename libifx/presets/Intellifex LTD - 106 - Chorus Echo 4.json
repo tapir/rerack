@@ -1,0 +1,93 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Intellifex LTD - 106 - Chorus Echo 4",
+  "source": {
+    "device": "Intellifex LTD",
+    "bank": "Hush;8 Voice Chorus;Delay",
+    "number": "106",
+    "firmware": "Intellifex LTD v1.0"
+  },
+  "settings": {
+    "master_input": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Intellifex LTD",
+      "effect": "ifx_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 70.48,
+        "output": 0.97
+      },
+      "knobs": {
+        "regen_left": 0,
+        "regen_right": 0,
+        "hush": 1,
+        "hush_threshold": 8,
+        "hush_release": 5,
+        "level1": 58,
+        "pan1": 0,
+        "delay1": 13,
+        "depth1": 41,
+        "rate1": 3,
+        "level2": 58,
+        "pan2": 100,
+        "delay2": 20,
+        "depth2": 41,
+        "rate2": 13,
+        "level3": 42,
+        "pan3": 100,
+        "delay3": 150,
+        "depth3": 0,
+        "rate3": 0,
+        "level4": 42,
+        "pan4": 100,
+        "delay4": 115,
+        "depth4": 0,
+        "rate4": 0,
+        "level5": 42,
+        "pan5": 0,
+        "delay5": 190,
+        "depth5": 0,
+        "rate5": 0,
+        "level6": 38,
+        "pan6": 0,
+        "delay6": 199,
+        "depth6": 0,
+        "rate6": 0,
+        "level7": 0,
+        "pan7": 0,
+        "delay7": 0,
+        "depth7": 0,
+        "rate7": 0,
+        "level8": 0,
+        "pan8": 0,
+        "delay8": 0,
+        "depth8": 0,
+        "rate8": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR",
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Both direct and wet paths receive the mean of L and R."
+  ]
+}

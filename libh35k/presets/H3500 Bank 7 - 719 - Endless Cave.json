@@ -1,0 +1,88 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 7 - 719 - Endless Cave",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 7",
+    "number": "719",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_ultratap",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "length": 100,
+        "diffusor": 70,
+        "width": 100,
+        "stereo": 0,
+        "spacing": 0,
+        "weights": 0,
+        "pans": 0,
+        "tap_delay[0]": 288,
+        "tap_delay[1]": 264,
+        "tap_delay[2]": 240,
+        "tap_delay[3]": 216,
+        "tap_delay[4]": 192,
+        "tap_delay[5]": 168,
+        "tap_delay[6]": 144,
+        "tap_delay[7]": 120,
+        "tap_delay[8]": 96,
+        "tap_delay[9]": 72,
+        "tap_delay[10]": 48,
+        "tap_delay[11]": 24,
+        "tap_level[0]": 484,
+        "tap_level[1]": 461,
+        "tap_level[2]": 521,
+        "tap_level[3]": 483,
+        "tap_level[4]": 489,
+        "tap_level[5]": 519,
+        "tap_level[6]": 487,
+        "tap_level[7]": 511,
+        "tap_level[8]": 550,
+        "tap_level[9]": 491,
+        "tap_level[10]": 472,
+        "tap_level[11]": 458,
+        "pan[0]": 11,
+        "pan[1]": -10,
+        "pan[2]": 9,
+        "pan[3]": -8,
+        "pan[4]": 7,
+        "pan[5]": -6,
+        "pan[6]": 5,
+        "pan[7]": -4,
+        "pan[8]": 3,
+        "pan[9]": -2,
+        "pan[10]": 1,
+        "pan[11]": 0,
+        "allpass[0]": 2995,
+        "allpass[1]": 3224,
+        "allpass[2]": 2961,
+        "allpass[3]": 3386,
+        "feedback": 0,
+        "fb_tap": 1
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "fb_tap 0 is outside the catalog window 1..12 and is exported clamped"
+  ]
+}

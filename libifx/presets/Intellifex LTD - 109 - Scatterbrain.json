@@ -1,0 +1,97 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Intellifex LTD - 109 - Scatterbrain",
+  "source": {
+    "device": "Intellifex LTD",
+    "bank": "Hush;8 Voice Chorus;Delay",
+    "number": "109",
+    "firmware": "Intellifex LTD v1.0"
+  },
+  "settings": {
+    "master_input": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Intellifex LTD",
+      "effect": "ifx_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 70.48,
+        "mix_right": 96.77,
+        "mix_linked": false,
+        "output": 0.97,
+        "output_right": 0.01,
+        "output_linked": false
+      },
+      "knobs": {
+        "regen_left": 0,
+        "regen_right": 0,
+        "hush": 1,
+        "hush_threshold": 8,
+        "hush_release": 5,
+        "level1": 58,
+        "pan1": 0,
+        "delay1": 0,
+        "depth1": 39,
+        "rate1": 1,
+        "level2": 54,
+        "pan2": 100,
+        "delay2": 0,
+        "depth2": 37,
+        "rate2": 26,
+        "level3": 52,
+        "pan3": 0,
+        "delay3": 30,
+        "depth3": 34,
+        "rate3": 10,
+        "level4": 40,
+        "pan4": 100,
+        "delay4": 55,
+        "depth4": 36,
+        "rate4": 10,
+        "level5": 47,
+        "pan5": 0,
+        "delay5": 60,
+        "depth5": 38,
+        "rate5": 14,
+        "level6": 38,
+        "pan6": 100,
+        "delay6": 87,
+        "depth6": 33,
+        "rate6": 19,
+        "level7": 36,
+        "pan7": 100,
+        "delay7": 190,
+        "depth7": 50,
+        "rate7": 39,
+        "level8": 34,
+        "pan8": 100,
+        "delay8": 198,
+        "depth8": 33,
+        "rate8": 13
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR",
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Both direct and wet paths receive the mean of L and R."
+  ]
+}

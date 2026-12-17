@@ -1,0 +1,149 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 3U - 076 - Ballad Lead Guitar",
+  "source": {
+    "device": "DP/4",
+    "bank": "3U",
+    "number": "76",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_compressor",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "compressor_gaind_b": 8,
+        "comp_ratio_1": 23,
+        "thresholdd_b": -12,
+        "comp_attack": 5,
+        "release": 30,
+        "noise_gate_off_belowd_b": -75,
+        "noise_gate_on_aboved_b": -65,
+        "gate_release_time": 15,
+        "bass_fc": 1000,
+        "hz_eq_gain_db": 3,
+        "treble_fc": 3,
+        "khz_eq_gain_db": 10,
+        "eq_input_level_trim_db": -6
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_guitar_amp1",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -3.94
+      },
+      "knobs": {
+        "amp_preamp_gain_db": -17,
+        "amp_output_level": 103,
+        "amp_tube_bias": 0,
+        "pre_eq_input_level_trim_db": -22,
+        "pre_eq_high_pass_cutoff_hz": 17,
+        "pre_eq_fc": 1001,
+        "hz_gain": 15,
+        "db_q": 3,
+        "noise_gate_off_belowd_b": -72,
+        "noise_gate_on_aboved_b": -60,
+        "gate_release_time": 23,
+        "speaker_high_pass_cutoff_hz": 17,
+        "out_eq1_fc": 120,
+        "hz_gain_2": 1,
+        "db_q_2": 7,
+        "out_eq2_fc": 3402,
+        "hz_gain_3": 5,
+        "db_q_3": 3,
+        "speaker_low_pass_cutoff_khz": 5
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_dual_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 6.58,
+        "output": -1.36
+      },
+      "knobs": {
+        "left_input_delay_time_ms": 359,
+        "knob_3": 0,
+        "left_input_delay_regen": 0,
+        "pan": -128,
+        "right_input_delay_time_ms": 300,
+        "knob_8": 0,
+        "right_input_delay_regen": 21,
+        "pan_2": 127,
+        "dual_delay_cross_regen": 0,
+        "dual_delay_regen_damping": 0
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_hall_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 36.04,
+        "output": -3.31
+      },
+      "knobs": {
+        "hall_decay_sec": 35,
+        "hall_predelay_time": 14,
+        "hall_lf_decay_time": 48,
+        "hall_hf_damping": 40,
+        "hall_hf_bandwidth": 127,
+        "hall_diffusn1": 0,
+        "diffusion2": 32,
+        "hall_decay_definition": 30,
+        "hall_detune_rate": 25,
+        "depth": 20,
+        "hall_primary_send": 52,
+        "ref1_time": 0,
+        "ms_level": 67,
+        "send": 50,
+        "ref2_time": 19,
+        "ms_level_2": 43,
+        "send_2": 40,
+        "position_balance": 71,
+        "position_balance_2": 29,
+        "position_balance_3": 38
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ]
+}

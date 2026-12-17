@@ -1,0 +1,58 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 1U - 067 - Guitar Amp 2",
+  "source": {
+    "device": "DP/4",
+    "bank": "1U",
+    "number": "67",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_guitar_amp2",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "amp_preamp_gain_db": 12,
+        "amp_output_level": 55,
+        "amp_tube_bias": 13,
+        "pre_eq_input_level_trim_db": 0,
+        "pre_eq_high_pass_cutoff_hz": 7,
+        "pre_eq_fc": 400,
+        "hz_gain": 6,
+        "db_q": 4,
+        "noise_gate_off_belowd_b": -72,
+        "noise_gate_on_aboved_b": -60,
+        "gate_release_time": 0,
+        "speaker_high_pass_cutoff_hz": 6,
+        "out_eq1_fc": 120,
+        "hz_gain_2": 0,
+        "db_q_2": 5,
+        "out_eq2_fc": 2500,
+        "hz_gain_3": 5,
+        "db_q_3": 3,
+        "speaker_low_pass_cutoff_khz": 4
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "source_config: a 1U record carries no config type, so the OS plays it with the config in force, which a cold start leaves at 1 Source with its AB/CD byte clear: that feeds the CD pair from the AB pair and mutes output jacks 1/2. The export pins the parallel 1 Source config, where the unit hears input jacks 1/2 and its own window reaches jacks 1/2"
+  ]
+}

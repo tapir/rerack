@@ -1,0 +1,46 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 7 - 727 - Insomnia",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 7",
+    "number": "727",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_dualshift",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "left_feedback": 32,
+        "right_feedback": 32,
+        "left_pitch": 100,
+        "left_delay": 250,
+        "right_pitch": -100,
+        "right_delay": 500,
+        "low_note": 12,
+        "high_note": 1,
+        "source": 54,
+        "sustain": 1
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

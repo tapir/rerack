@@ -1,0 +1,52 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 1U - 053 - Small Plate Reverb",
+  "source": {
+    "device": "DP/4",
+    "bank": "1U",
+    "number": "53",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_small_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 34.2,
+        "output": -1.21
+      },
+      "knobs": {
+        "small_plate_decay_sec": 64,
+        "plate_predelay_time": 0,
+        "small_plate_hf_damping": 43,
+        "small_plate_hf_bandwidth": 77,
+        "plate_diffsn1": 80,
+        "diffusion2": 80,
+        "plate_decay_definition": 44,
+        "early_ref_levels": 23,
+        "early_ref_levels_2": -23,
+        "early_ref_levels_3": 20,
+        "early_ref_levels_4": -20,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 64..127 %, Mod2 Cntrl-7 to Small PlateDecay sec 64..105 %; at rest the controller sits at its own value and the knobs play as stored",
+    "source_config: a 1U record carries no config type, so the OS plays it with the config in force, which a cold start leaves at 1 Source with its AB/CD byte clear: that feeds the CD pair from the AB pair and mutes output jacks 1/2. The export pins the parallel 1 Source config, where the unit hears input jacks 1/2 and its own window reaches jacks 1/2"
+  ]
+}

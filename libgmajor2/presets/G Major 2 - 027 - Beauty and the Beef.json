@@ -1,0 +1,217 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "G Major 2 - 027 - Beauty and the Beef",
+  "source": {
+    "device": "G Major 2",
+    "bank": "Factory Presets (ROM)",
+    "number": "27",
+    "firmware": "G Major 2 v1.02"
+  },
+  "settings": {
+    "bpm_source": "Manual",
+    "manual_bpm": 60.06006006006006,
+    "master_input": 1.1,
+    "master_output": -7.1
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "G Major 2",
+      "effect": "gate",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "mode": 0,
+        "threshold": -33,
+        "damping": 50,
+        "release": 100
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "G Major 2",
+      "effect": "eq",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "freq_1": 25,
+        "gain_1": 0,
+        "width_1": 7,
+        "freq_2": 126,
+        "gain_2": 0,
+        "width_2": 7,
+        "freq_3": 184,
+        "gain_3": 0,
+        "width_3": 7
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "G Major 2",
+      "effect": "comp",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "threshold": -24,
+        "ratio": 9,
+        "attack": 9,
+        "release": 13,
+        "gain": 0
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "G Major 2",
+      "effect": "touchwah",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "sense": 0,
+        "response": 0,
+        "range": 0
+      }
+    },
+    {
+      "cell": "B6",
+      "unit": "G Major 2",
+      "effect": "detune",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 25.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "voice_l": 9,
+        "voice_r": -9,
+        "delay_l": 20,
+        "delay_r": 22
+      }
+    },
+    {
+      "cell": "B7",
+      "unit": "G Major 2",
+      "effect": "tzflanger_pos",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -1.0
+      },
+      "knobs": {
+        "speed": 95,
+        "depth": 12,
+        "tempo": 0,
+        "feedback": 0,
+        "fb_cut": 52
+      }
+    },
+    {
+      "cell": "B8",
+      "unit": "G Major 2",
+      "effect": "dyndelay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 12.59,
+        "output": -0.7
+      },
+      "knobs": {
+        "delay": 220,
+        "tempo": 0,
+        "feedback": 31,
+        "fb_hi_cut": 46,
+        "fb_lo_cut": 8,
+        "offset": 10,
+        "sense": 0,
+        "damp": 12,
+        "release": 17
+      }
+    },
+    {
+      "cell": "B9",
+      "unit": "G Major 2",
+      "effect": "reverb_room",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 26.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "decay": 20,
+        "pre_delay": 11,
+        "shape": 0,
+        "size": 5,
+        "hi_color": 1,
+        "hi_factor": 7,
+        "lo_color": 5,
+        "lo_factor": 9,
+        "room_level": 0,
+        "reverb_level": 0,
+        "diffuse": 12
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B6"
+    },
+    {
+      "from": "B6",
+      "to": "B7"
+    },
+    {
+      "from": "B7",
+      "to": "B8"
+    },
+    {
+      "from": "B8",
+      "to": "B9"
+    },
+    {
+      "from": "B9",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Serial routing. Input and output levels are on the master strip.",
+    "Bypassed blocks pass their input through: gate, eq, comp, filter, pitch, reverb.",
+    "B3 eq.freq_1 stores 0, the catalog allows 25..241, so the knob holds 25",
+    "B8 dyndelay.sense stores 5, the catalog allows -50..0, so the knob holds 0"
+  ]
+}

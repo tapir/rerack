@@ -1,0 +1,91 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 4 - 481 - Sweep 8",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 4",
+    "number": "481",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_banddelay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "delay": 0,
+        "frequency": 0,
+        "q_factor": 0,
+        "global_pan": 100,
+        "band[0].frequency": 0,
+        "band[0].q": 999,
+        "band[0].delay": 0,
+        "band[0].output": 100,
+        "band[0].pan": 0,
+        "band[0].note": 60,
+        "band[1].frequency": 3600,
+        "band[1].q": 999,
+        "band[1].delay": 1850,
+        "band[1].output": -100,
+        "band[1].pan": 22,
+        "band[1].note": 60,
+        "band[2].frequency": 1200,
+        "band[2].q": 999,
+        "band[2].delay": 3700,
+        "band[2].output": 100,
+        "band[2].pan": 0,
+        "band[2].note": 60,
+        "band[3].frequency": 2400,
+        "band[3].q": 999,
+        "band[3].delay": 5550,
+        "band[3].output": -100,
+        "band[3].pan": 22,
+        "band[3].note": 60,
+        "band[4].frequency": 2400,
+        "band[4].q": 999,
+        "band[4].delay": 7400,
+        "band[4].output": 100,
+        "band[4].pan": 0,
+        "band[4].note": 60,
+        "band[5].frequency": 1200,
+        "band[5].q": 999,
+        "band[5].delay": 9250,
+        "band[5].output": -100,
+        "band[5].pan": 22,
+        "band[5].note": 60,
+        "band[6].frequency": 3600,
+        "band[6].q": 999,
+        "band[6].delay": 11100,
+        "band[6].output": 100,
+        "band[6].pan": 0,
+        "band[6].note": 60,
+        "band[7].frequency": 0,
+        "band[7].q": 999,
+        "band[7].delay": 12950,
+        "band[7].output": -100,
+        "band[7].pan": 22,
+        "band[7].note": 60,
+        "note_mode": 0,
+        "feedback_delay": 0,
+        "feedback": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

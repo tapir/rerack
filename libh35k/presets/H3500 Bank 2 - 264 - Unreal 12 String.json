@@ -1,0 +1,66 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 2 - 264 - Unreal 12 String",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 2",
+    "number": "264",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_patchfactory",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 66.22,
+        "mix_right": 100.0,
+        "mix_linked": false,
+        "output": -3.16,
+        "output_right": 0.0,
+        "output_linked": false
+      },
+      "knobs": {
+        "cutoff_1": 366,
+        "cutoff_2": 419,
+        "q_factor_1": 0,
+        "q_factor_2": 130,
+        "delay_1": 0,
+        "delay_2": 6722,
+        "scale_1": 1000,
+        "scale_2": 757,
+        "coarse_fine": 1200,
+        "p_delay": 12,
+        "low_note": 0,
+        "high_note": 0,
+        "source": 10,
+        "filt_1_in": 14,
+        "filt_2_in": 0,
+        "delay_1_in": 15,
+        "delay_2_in": 10,
+        "scale_1_in": 7,
+        "scale_2_in": 4,
+        "sum_1a_in": 15,
+        "sum_1b_in": 15,
+        "sum_2a_in": 15,
+        "sum_2b_in": 15,
+        "shift_in": 0,
+        "left_out": 5,
+        "right_out": 6
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

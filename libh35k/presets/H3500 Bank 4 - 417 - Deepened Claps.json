@@ -1,0 +1,88 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 4 - 417 - Deepened Claps",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 4",
+    "number": "417",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_ultratap",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "length": 48,
+        "diffusor": 0,
+        "width": 100,
+        "stereo": 0,
+        "spacing": 0,
+        "weights": 0,
+        "pans": 0,
+        "tap_delay[0]": 127,
+        "tap_delay[1]": 194,
+        "tap_delay[2]": 206,
+        "tap_delay[3]": 286,
+        "tap_delay[4]": 381,
+        "tap_delay[5]": 403,
+        "tap_delay[6]": 426,
+        "tap_delay[7]": 574,
+        "tap_delay[8]": 668,
+        "tap_delay[9]": 720,
+        "tap_delay[10]": 900,
+        "tap_delay[11]": 1083,
+        "tap_level[0]": 1000,
+        "tap_level[1]": 1000,
+        "tap_level[2]": 1000,
+        "tap_level[3]": 1000,
+        "tap_level[4]": 1000,
+        "tap_level[5]": 1000,
+        "tap_level[6]": 1000,
+        "tap_level[7]": 1000,
+        "tap_level[8]": 464,
+        "tap_level[9]": -800,
+        "tap_level[10]": 880,
+        "tap_level[11]": -960,
+        "pan[0]": -11,
+        "pan[1]": -9,
+        "pan[2]": -7,
+        "pan[3]": -5,
+        "pan[4]": -3,
+        "pan[5]": -1,
+        "pan[6]": 1,
+        "pan[7]": 3,
+        "pan[8]": 5,
+        "pan[9]": 7,
+        "pan[10]": 9,
+        "pan[11]": 11,
+        "allpass[0]": 1287,
+        "allpass[1]": 1413,
+        "allpass[2]": 1667,
+        "allpass[3]": 1891,
+        "feedback": 0,
+        "fb_tap": 12
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "the record carries a 6809 routine after its parameters, which the plugin cannot express"
+  ]
+}

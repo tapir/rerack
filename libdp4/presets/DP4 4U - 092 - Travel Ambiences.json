@@ -1,0 +1,174 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 4U - 092 - Travel Ambiences",
+  "source": {
+    "device": "DP/4",
+    "bank": "4U",
+    "number": "92",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_hall_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 71.78,
+        "output": -1.37
+      },
+      "knobs": {
+        "hall_decay_sec": 95,
+        "hall_predelay_time": 8,
+        "hall_lf_decay_time": -39,
+        "hall_hf_damping": 62,
+        "hall_hf_bandwidth": 67,
+        "hall_diffusn1": 84,
+        "diffusion2": 73,
+        "hall_decay_definition": 37,
+        "hall_detune_rate": 36,
+        "depth": 55,
+        "hall_primary_send": 127,
+        "ref1_time": 28,
+        "ms_level": 0,
+        "send": 22,
+        "ref2_time": 73,
+        "ms_level_2": 0,
+        "send_2": 10,
+        "position_balance": -13,
+        "position_balance_2": -26,
+        "position_balance_3": 98
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_hall_reverb",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 71.78,
+        "output": -1.37
+      },
+      "knobs": {
+        "hall_decay_sec": 112,
+        "hall_predelay_time": 2,
+        "hall_lf_decay_time": -15,
+        "hall_hf_damping": 98,
+        "hall_hf_bandwidth": 52,
+        "hall_diffusn1": 84,
+        "diffusion2": 73,
+        "hall_decay_definition": 37,
+        "hall_detune_rate": 27,
+        "depth": 75,
+        "hall_primary_send": 117,
+        "ref1_time": 28,
+        "ms_level": 0,
+        "send": 0,
+        "ref2_time": 19,
+        "ms_level_2": 0,
+        "send_2": 0,
+        "position_balance": -128,
+        "position_balance_2": -41,
+        "position_balance_3": 119
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_hall_reverb",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 71.78,
+        "output": -1.37
+      },
+      "knobs": {
+        "hall_decay_sec": 122,
+        "hall_predelay_time": 102,
+        "hall_lf_decay_time": -55,
+        "hall_hf_damping": 61,
+        "hall_hf_bandwidth": 77,
+        "hall_diffusn1": 84,
+        "diffusion2": 73,
+        "hall_decay_definition": 37,
+        "hall_detune_rate": 27,
+        "depth": 75,
+        "hall_primary_send": 117,
+        "ref1_time": 28,
+        "ms_level": 13,
+        "send": 22,
+        "ref2_time": 81,
+        "ms_level_2": 1,
+        "send_2": 10,
+        "position_balance": -108,
+        "position_balance_2": 75,
+        "position_balance_3": 73
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_hall_reverb",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 71.78,
+        "output": -1.37
+      },
+      "knobs": {
+        "hall_decay_sec": 123,
+        "hall_predelay_time": 0,
+        "hall_lf_decay_time": -17,
+        "hall_hf_damping": 48,
+        "hall_hf_bandwidth": 72,
+        "hall_diffusn1": 84,
+        "diffusion2": 73,
+        "hall_decay_definition": 37,
+        "hall_detune_rate": 27,
+        "depth": 75,
+        "hall_primary_send": 127,
+        "ref1_time": 28,
+        "ms_level": 0,
+        "send": 22,
+        "ref2_time": 81,
+        "ms_level_2": 0,
+        "send_2": 10,
+        "position_balance": -108,
+        "position_balance_2": -51,
+        "position_balance_3": -3
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "A plays in stereo. To audition another unit, bypass A and enable B, C or D.",
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 44..127 %, Mod2 Cntrl-7 to HallDecay sec 47..93 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to Mix 44..127 %, Mod2 Cntrl-7 to HallDecay sec 47..93 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit C's Mod1 Cntrl-6 to Mix 44..127 %, Mod2 Cntrl-7 to HallDecay sec 47..93 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit D's Mod1 Cntrl-6 to Mix 44..127 %, Mod2 Cntrl-7 to HallDecay sec 47..93 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

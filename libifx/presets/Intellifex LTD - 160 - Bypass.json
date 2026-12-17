@@ -1,0 +1,85 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Intellifex LTD - 160 - Bypass",
+  "source": {
+    "device": "Intellifex LTD",
+    "bank": "Hush;Chorus;Delay;Reverb",
+    "number": "160",
+    "firmware": "Intellifex LTD v1.0"
+  },
+  "settings": {
+    "master_input": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Intellifex LTD",
+      "effect": "ifx_chorus_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -6.02
+      },
+      "knobs": {
+        "chorus_level": 0,
+        "delay_level": 0,
+        "reverb_level": 0,
+        "regen_left": 0,
+        "regen_right": 0,
+        "hush": 0,
+        "hush_threshold": 0,
+        "hush_release": 0,
+        "level1": 0,
+        "pan1": 0,
+        "delay1": 0,
+        "depth1": 0,
+        "rate1": 0,
+        "level2": 0,
+        "pan2": 0,
+        "delay2": 0,
+        "depth2": 0,
+        "rate2": 0,
+        "level3": 0,
+        "pan3": 0,
+        "delay3": 0,
+        "depth3": 0,
+        "rate3": 0,
+        "level4": 0,
+        "pan4": 0,
+        "delay4": 0,
+        "depth4": 0,
+        "rate4": 0,
+        "ducker": 0,
+        "ducker_sensitivity": 0,
+        "ducker_attenuation": 0,
+        "ducker_release": 0,
+        "rev_input": 0,
+        "dir_in_pan": 0,
+        "mix_dir_dly": 0,
+        "reverb_decay": 0,
+        "hf_damp": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR",
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Both direct and wet paths receive the mean of L and R."
+  ]
+}

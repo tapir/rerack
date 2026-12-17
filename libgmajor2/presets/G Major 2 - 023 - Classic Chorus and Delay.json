@@ -1,0 +1,228 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "G Major 2 - 023 - Classic Chorus and Delay",
+  "source": {
+    "device": "G Major 2",
+    "bank": "Factory Presets (ROM)",
+    "number": "23",
+    "firmware": "G Major 2 v1.02"
+  },
+  "settings": {
+    "bpm_source": "Manual",
+    "manual_bpm": 60.06006006006006,
+    "master_input": 1.1,
+    "master_output": -14.04
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "G Major 2",
+      "effect": "gate",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "mode": 0,
+        "threshold": -33,
+        "damping": 50,
+        "release": 100
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "G Major 2",
+      "effect": "eq",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "freq_1": 25,
+        "gain_1": 0,
+        "width_1": 7,
+        "freq_2": 126,
+        "gain_2": 0,
+        "width_2": 7,
+        "freq_3": 184,
+        "gain_3": 0,
+        "width_3": 7
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "G Major 2",
+      "effect": "comp",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "threshold": -20,
+        "ratio": 8,
+        "attack": 3,
+        "release": 14,
+        "gain": 0
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "G Major 2",
+      "effect": "panner",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "speed": 94,
+        "width": 100,
+        "tempo": 3
+      }
+    },
+    {
+      "cell": "B6",
+      "unit": "G Major 2",
+      "effect": "detune",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 25.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "voice_l": 9,
+        "voice_r": -9,
+        "delay_l": 20,
+        "delay_r": 22
+      }
+    },
+    {
+      "cell": "A6",
+      "unit": "G Major 2",
+      "effect": "cchorus",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "speed": 149,
+        "depth": 2,
+        "tempo": 0,
+        "hi_cut": 60
+      }
+    },
+    {
+      "cell": "C6",
+      "unit": "G Major 2",
+      "effect": "dyndelay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 19.73,
+        "output": -0.96
+      },
+      "knobs": {
+        "delay": 1498,
+        "tempo": 5,
+        "feedback": 18,
+        "fb_hi_cut": 47,
+        "fb_lo_cut": 11,
+        "offset": 15,
+        "sense": -34,
+        "damp": 12,
+        "release": 17
+      }
+    },
+    {
+      "cell": "D6",
+      "unit": "G Major 2",
+      "effect": "reverb_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 21.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "decay": 15,
+        "pre_delay": 5,
+        "shape": 1,
+        "size": 3,
+        "hi_color": 1,
+        "hi_factor": 5,
+        "lo_color": 5,
+        "lo_factor": 6,
+        "room_level": 0,
+        "reverb_level": -6,
+        "diffuse": 10
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B6"
+    },
+    {
+      "from": "B5",
+      "to": "A6"
+    },
+    {
+      "from": "B5",
+      "to": "C6"
+    },
+    {
+      "from": "B5",
+      "to": "D6"
+    },
+    {
+      "from": "B6",
+      "to": "B10"
+    },
+    {
+      "from": "A6",
+      "to": "B10"
+    },
+    {
+      "from": "C6",
+      "to": "B10"
+    },
+    {
+      "from": "D6",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Parallel routing. Input and output levels are on the master strip.",
+    "Bypassed blocks pass their input through: gate, eq, comp, filter, pitch.",
+    "B3 eq.freq_1 stores 0, the catalog allows 25..241, so the knob holds 25",
+    "C6 dyndelay.out_level stores 1, the catalog allows -100..0, so the knob holds 0"
+  ]
+}

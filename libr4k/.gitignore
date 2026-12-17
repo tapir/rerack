@@ -1,0 +1,6 @@
+/.codegraph/
+/build/
+/reverse_engineering/downloads/
+/reverse_engineering/firmware/
+__pycache__/
+/.ruff_cache/

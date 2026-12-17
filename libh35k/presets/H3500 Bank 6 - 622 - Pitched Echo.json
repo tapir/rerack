@@ -1,0 +1,68 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 6 - 622 - Pitched Echo",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 6",
+    "number": "622",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_multishift",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "left_pitch": 0,
+        "left_pitch_delay": 0,
+        "left_delay": 0,
+        "right_pitch": 0,
+        "right_pitch_delay": 0,
+        "right_delay": 0,
+        "feedback": 0,
+        "image": 100,
+        "left_pitch_level": 100,
+        "right_pitch_level": 100,
+        "left_delay_level": 100,
+        "right_delay_level": -100,
+        "left_pitch_pan": 0,
+        "right_pitch_pan": 20,
+        "left_delay_pan": 10,
+        "right_delay_pan": 10,
+        "left_feedback_1": 100,
+        "left_feedback_2": 0,
+        "left_feedback_1_source": 3,
+        "left_feedback_2_source": 2,
+        "right_feedback_1": 100,
+        "right_feedback_2": 0,
+        "right_feedback_1_source": 1,
+        "right_feedback_2_source": 2,
+        "left_direction": 0,
+        "left_xfade": 1,
+        "left_deglitch": 1,
+        "left_splice": 30,
+        "right_direction": 0,
+        "right_xfade": 1,
+        "right_deglitch": 1,
+        "right_splice": 30
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 4U - 080 - Inverse Nonlinear",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 4U",
+    "number": "80",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "settings": {
+    "master_output": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_nonlin_reverb2",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 40.85,
+        "output": -0.89
+      },
+      "knobs": {
+        "env_levels_1_5": 127,
+        "env_levels_1_5_2": 96,
+        "env_levels_1_5_3": 78,
+        "env_levels_1_5_4": 47,
+        "env_levels_1_5_5": 17,
+        "env_levels_6_9": 84,
+        "env_levels_6_9_2": 97,
+        "env_levels_6_9_3": 127,
+        "env_levels_6_9_4": 20,
+        "non_lin_hf_damping": 84,
+        "non_lin_hf_bandwidth": 73,
+        "nlin_diffusn1": 89,
+        "diffusion2": 92,
+        "nlin_density1": 78,
+        "density2": 26,
+        "non_lin_primary_send": 92,
+        "ref1_time": 12,
+        "ms_send": 64,
+        "ref2_time": 85,
+        "ms_send_2": 48,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 32.42,
+        "output": -1.35
+      },
+      "knobs": {
+        "large_plate_decay_sec": 40,
+        "plate_predelay_time": 14,
+        "large_plate_hf_damping": 62,
+        "large_plate_hf_bandwidth": 30,
+        "plate_diffsn1": 86,
+        "diffusion2": 86,
+        "plate_decay_definition": 68,
+        "early_ref_levels": 23,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_nonlin_reverb1",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -10.41
+      },
+      "knobs": {
+        "env_levels_1_5": 23,
+        "env_levels_1_5_2": 40,
+        "env_levels_1_5_3": 58,
+        "env_levels_1_5_4": 87,
+        "env_levels_1_5_5": 113,
+        "env_levels_6_9": 87,
+        "env_levels_6_9_2": 61,
+        "env_levels_6_9_3": 52,
+        "env_levels_6_9_4": 58,
+        "non_lin_hf_damping": 57,
+        "non_lin_hf_bandwidth": 71,
+        "nlin_diffusn1": 68,
+        "diffusion2": 50,
+        "nlin_density1": 37,
+        "density2": 25,
+        "non_lin_primary_send": 111,
+        "ref1_time": 14,
+        "ms_send": 50,
+        "ref2_time": 21,
+        "ms_send_2": 26,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_nonlin_reverb1",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 28.22,
+        "output": -1.37
+      },
+      "knobs": {
+        "env_levels_1_5": 85,
+        "env_levels_1_5_2": 109,
+        "env_levels_1_5_3": 118,
+        "env_levels_1_5_4": 117,
+        "env_levels_1_5_5": 62,
+        "env_levels_6_9": 31,
+        "env_levels_6_9_2": 41,
+        "env_levels_6_9_3": 70,
+        "env_levels_6_9_4": 74,
+        "non_lin_hf_damping": 80,
+        "non_lin_hf_bandwidth": 110,
+        "nlin_diffusn1": 62,
+        "diffusion2": 57,
+        "nlin_density1": 41,
+        "density2": 30,
+        "non_lin_primary_send": 68,
+        "ref1_time": 21,
+        "ms_send": 82,
+        "ref2_time": 37,
+        "ms_send_2": 27,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B1",
+      "to": "C2"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    },
+    {
+      "from": "C2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Two sources: mono AB uses L, mono CD uses R. Stereo pairs share the host inputs. Both returns feed stereo out.",
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 57..127 %, Mod2 Cntrl-7 to NonLinHF Bandwidth 73..127 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

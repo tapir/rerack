@@ -1,0 +1,94 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 6 - 674 - Wah-Reverb",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 6",
+    "number": "674",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_banddelay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -1.04
+      },
+      "knobs": {
+        "delay": 0,
+        "frequency": 2800,
+        "q_factor": 7700,
+        "global_pan": 100,
+        "band[0].frequency": 0,
+        "band[0].q": 999,
+        "band[0].delay": 560,
+        "band[0].output": 100,
+        "band[0].pan": 0,
+        "band[0].note": 30,
+        "band[1].frequency": 0,
+        "band[1].q": 999,
+        "band[1].delay": 1900,
+        "band[1].output": -100,
+        "band[1].pan": 11,
+        "band[1].note": 37,
+        "band[2].frequency": 0,
+        "band[2].q": 999,
+        "band[2].delay": 2860,
+        "band[2].output": 100,
+        "band[2].pan": 3,
+        "band[2].note": 42,
+        "band[3].frequency": 0,
+        "band[3].q": 999,
+        "band[3].delay": 8800,
+        "band[3].output": -100,
+        "band[3].pan": 14,
+        "band[3].note": 49,
+        "band[4].frequency": 0,
+        "band[4].q": 999,
+        "band[4].delay": 3620,
+        "band[4].output": 100,
+        "band[4].pan": 22,
+        "band[4].note": 54,
+        "band[5].frequency": 0,
+        "band[5].q": 999,
+        "band[5].delay": 6560,
+        "band[5].output": -100,
+        "band[5].pan": 7,
+        "band[5].note": 61,
+        "band[6].frequency": 0,
+        "band[6].q": 999,
+        "band[6].delay": 5800,
+        "band[6].output": 100,
+        "band[6].pan": 22,
+        "band[6].note": 66,
+        "band[7].frequency": 0,
+        "band[7].q": 999,
+        "band[7].delay": 3460,
+        "band[7].output": -100,
+        "band[7].pan": 7,
+        "band[7].note": 73,
+        "note_mode": 0,
+        "feedback_delay": 0,
+        "feedback": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "The stored mix is dry. The strip starts at 50% to hear the effect."
+  ]
+}

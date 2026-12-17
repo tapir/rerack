@@ -1,0 +1,62 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 4 - 491 - Two Warm Delays",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 4",
+    "number": "491",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_patchfactory",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "cutoff_1": 5000,
+        "cutoff_2": 1000,
+        "q_factor_1": 500,
+        "q_factor_2": 100,
+        "delay_1": 20044,
+        "delay_2": 32000,
+        "scale_1": 1000,
+        "scale_2": 440,
+        "coarse_fine": -100,
+        "p_delay": 0,
+        "low_note": 12,
+        "high_note": 2,
+        "source": 90,
+        "filt_1_in": 0,
+        "filt_2_in": 0,
+        "delay_1_in": 7,
+        "delay_2_in": 8,
+        "scale_1_in": 3,
+        "scale_2_in": 4,
+        "sum_1a_in": 4,
+        "sum_1b_in": 6,
+        "sum_2a_in": 0,
+        "sum_2b_in": 1,
+        "shift_in": 2,
+        "left_out": 5,
+        "right_out": 6
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

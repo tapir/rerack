@@ -1,0 +1,93 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Intellifex LTD - 107 - Octopus",
+  "source": {
+    "device": "Intellifex LTD",
+    "bank": "Hush;8 Voice Chorus;Delay",
+    "number": "107",
+    "firmware": "Intellifex LTD v1.0"
+  },
+  "settings": {
+    "master_input": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Intellifex LTD",
+      "effect": "ifx_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 70.48,
+        "output": 0.97
+      },
+      "knobs": {
+        "regen_left": 0,
+        "regen_right": 0,
+        "hush": 1,
+        "hush_threshold": 8,
+        "hush_release": 5,
+        "level1": 58,
+        "pan1": 0,
+        "delay1": 0,
+        "depth1": 33,
+        "rate1": 1,
+        "level2": 58,
+        "pan2": 100,
+        "delay2": 3,
+        "depth2": 31,
+        "rate2": 10,
+        "level3": 54,
+        "pan3": 10,
+        "delay3": 6,
+        "depth3": 33,
+        "rate3": 4,
+        "level4": 54,
+        "pan4": 90,
+        "delay4": 9,
+        "depth4": 33,
+        "rate4": 12,
+        "level5": 50,
+        "pan5": 20,
+        "delay5": 12,
+        "depth5": 33,
+        "rate5": 5,
+        "level6": 50,
+        "pan6": 80,
+        "delay6": 15,
+        "depth6": 38,
+        "rate6": 20,
+        "level7": 46,
+        "pan7": 30,
+        "delay7": 18,
+        "depth7": 34,
+        "rate7": 7,
+        "level8": 46,
+        "pan8": 50,
+        "delay8": 21,
+        "depth8": 35,
+        "rate8": 30
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR",
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Both direct and wet paths receive the mean of L and R."
+  ]
+}

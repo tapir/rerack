@@ -1,0 +1,97 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 2U - 056 - Twisting Hall",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 2U",
+    "number": "56",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_hall_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "hall_decay_sec": 81,
+        "hall_predelay_time": 10,
+        "hall_lf_decay_time": 0,
+        "hall_hf_damping": 0,
+        "hall_hf_bandwidth": 64,
+        "hall_diffusn1": 50,
+        "diffusion2": 64,
+        "hall_decay_definition": 40,
+        "hall_detune_rate": 25,
+        "depth": 20,
+        "hall_primary_send": 64,
+        "ref1_time": 90,
+        "ms_level": 50,
+        "send": 50,
+        "ref2_time": 100,
+        "ms_level_2": 40,
+        "send_2": 40,
+        "position_balance": 127,
+        "position_balance_2": -4,
+        "position_balance_3": 4
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_flanger",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "flanger_lforate": 29,
+        "width": 13,
+        "flanger_center": 9,
+        "flanger_regen": 78
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -7.25
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    }
+  ]
+}

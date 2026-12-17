@@ -1,0 +1,144 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 3U - 082 - Brass FX Chain",
+  "source": {
+    "device": "DP/4",
+    "bank": "3U",
+    "number": "82",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_parametric_eq",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "bass_fc": 70,
+        "hz_gain_db_lo_shv": 0,
+        "mid1_fc": 800,
+        "hz_gain": 0,
+        "d_b_q": 5,
+        "mid2_fc": 5000,
+        "hz_gain_2": 0,
+        "d_b_q_2": 6,
+        "treble_fc": 13,
+        "khz_gain_db_hi_shv": 6,
+        "eq_input_level_attenuation": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_eq_compressor",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "compressor_gaind_b": 1,
+        "comp_ratio_1": 21,
+        "thresholdd_b": -10,
+        "comp_attack": 18,
+        "release": 0,
+        "noise_gate_off_belowd_b": -75,
+        "noise_gate_on_aboved_b": -50,
+        "gate_release_time": 0,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_nonlin_reverb1",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 2.58,
+        "output": -1.12
+      },
+      "knobs": {
+        "env_levels_1_5": 67,
+        "env_levels_1_5_2": 82,
+        "env_levels_1_5_3": 99,
+        "env_levels_1_5_4": 114,
+        "env_levels_1_5_5": 127,
+        "env_levels_6_9": 96,
+        "env_levels_6_9_2": 64,
+        "env_levels_6_9_3": 32,
+        "env_levels_6_9_4": 0,
+        "non_lin_hf_damping": 29,
+        "non_lin_hf_bandwidth": 94,
+        "nlin_diffusn1": 82,
+        "diffusion2": 83,
+        "nlin_density1": 77,
+        "density2": 18,
+        "non_lin_primary_send": 73,
+        "ref1_time": 39,
+        "ms_send": 73,
+        "ref2_time": 89,
+        "ms_send_2": 82,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_small_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 76.27,
+        "output": -1.63
+      },
+      "knobs": {
+        "small_plate_decay_sec": 30,
+        "plate_predelay_time": 0,
+        "small_plate_hf_damping": 0,
+        "small_plate_hf_bandwidth": 127,
+        "plate_diffsn1": 63,
+        "diffusion2": 82,
+        "plate_decay_definition": 49,
+        "early_ref_levels": 82,
+        "early_ref_levels_2": -68,
+        "early_ref_levels_3": -64,
+        "early_ref_levels_4": 32,
+        "left_right_balance": -7
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ]
+}

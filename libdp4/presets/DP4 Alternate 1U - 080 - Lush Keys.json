@@ -1,0 +1,54 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 1U - 080 - Lush Keys",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 1U",
+    "number": "80",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_chorus_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "chorus_lforate": 48,
+        "width": 4,
+        "chorus_center": 41,
+        "left_right_lfo": 1,
+        "chorus_left_delay_time_ms": 375,
+        "chorus_right_delay_time_ms": 250,
+        "chorus_delay_regen": 62,
+        "chorus_left_echo_time_ms": 1000,
+        "chorus_right_echo_time_ms": 750,
+        "chorus_echo_level": 0,
+        "bass_fc": 120,
+        "hz_eq_gain_db": 3,
+        "treble_fc": 10,
+        "khz_eq_gain_db": 1,
+        "eq_input_level_trim_db": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "source_config: a 1U record carries no config type, so the OS plays it with the config in force, which a cold start leaves at 1 Source with its AB/CD byte clear: that feeds the CD pair from the AB pair and mutes output jacks 1/2. The export pins the parallel 1 Source config, where the unit hears input jacks 1/2 and its own window reaches jacks 1/2"
+  ]
+}

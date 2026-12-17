@@ -1,0 +1,68 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 3 - 396 - Huge Synth Space",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 3",
+    "number": "396",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_denseroom",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "predelay": 0,
+        "rev_time": 50,
+        "high_cut": 41,
+        "size": 829,
+        "position": 23,
+        "pan": 10,
+        "early_mix": 58,
+        "diffusion": 100,
+        "delay[0]": 831,
+        "delay[1]": 1121,
+        "delay[2]": 2327,
+        "delay[3]": 2941,
+        "delay[4]": 3373,
+        "delay[5]": 3919,
+        "ap_delay[0]": 441,
+        "ap_delay[1]": 571,
+        "ap_delay[2]": 771,
+        "ap_gain[0]": 558,
+        "ap_gain[1]": 769,
+        "ap_gain[2]": 738,
+        "pan_line[0]": 10,
+        "pan_line[1]": 10,
+        "pan_line[2]": 0,
+        "pan_line[3]": 20,
+        "pan_line[4]": 0,
+        "pan_line[5]": 20,
+        "level[0]": 25,
+        "level[1]": 25,
+        "level[2]": 50,
+        "level[3]": 50,
+        "level[4]": 100,
+        "level[5]": 100
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 1U - 063 - Tempo Delay",
+  "source": {
+    "device": "DP/4",
+    "bank": "1U",
+    "number": "63",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_tempo_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 20.44,
+        "output": -1.51
+      },
+      "knobs": {
+        "tempo_delay_time": 6,
+        "internal_clock_tempo_120_bpm": 120,
+        "tempo_delay_fine_tune": 0,
+        "tempo_delay_regen": 44,
+        "pan": 0,
+        "tempo_delay_regen_damping": 17
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Tempo Delay takes its beat length from the host when the host has one and falls back to the stored internal clock otherwise",
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to TempoDelayTime 0..127 %, Mod2 Cntrl-7 to Tempo Control= 0..64 %; at rest the controller sits at its own value and the knobs play as stored",
+    "source_config: a 1U record carries no config type, so the OS plays it with the config in force, which a cold start leaves at 1 Source with its AB/CD byte clear: that feeds the CD pair from the AB pair and mutes output jacks 1/2. The export pins the parallel 1 Source config, where the unit hears input jacks 1/2 and its own window reaches jacks 1/2"
+  ]
+}

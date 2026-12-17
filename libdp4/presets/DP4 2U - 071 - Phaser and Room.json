@@ -1,0 +1,87 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 071 - Phaser and Room",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "71",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_phaser_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 59.15,
+        "output": -0.89
+      },
+      "knobs": {
+        "phaser_lforate": 36,
+        "width": 80,
+        "phaser_center": 23,
+        "phaser_feedback": 86,
+        "phaser_notch_depth": 80,
+        "left_right_lfo": 0,
+        "phaser_sample_hold_rate": 0,
+        "phaser_left_delay_time_ms": 369,
+        "phaser_right_delay_time_ms": 738,
+        "phaser_delay_feedback": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_large_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 26.66,
+        "output": -1.47
+      },
+      "knobs": {
+        "room_decay_sec": 49,
+        "room_predelay_time": 24,
+        "room_lf_decay_time": 6,
+        "room_hf_damping": 36,
+        "room_hf_bandwidth": 95,
+        "room_diffusn1": 56,
+        "diffusion2": 56,
+        "room_decay_definition": 25,
+        "room_detune_rate": 27,
+        "depth": 20,
+        "room_primary_send": 127,
+        "ref1_time": 11,
+        "ms_level": 0,
+        "send": 21,
+        "ref2_time": 22,
+        "ms_level_2": 0,
+        "send_2": 27,
+        "position_balance": 73,
+        "position_balance_2": 41,
+        "position_balance_3": 21
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-1 to PhaserDelayFeedback 64..90 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to Mix 63..127 %, Mod2 Cntrl-7 to Room Decay sec 31..55 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

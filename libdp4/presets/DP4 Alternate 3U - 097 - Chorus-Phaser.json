@@ -1,0 +1,134 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 3U - 097 - Chorus-Phaser",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 3U",
+    "number": "97",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_voice_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -0.08
+      },
+      "knobs": {
+        "k_8_v_chorus_lforate": 9,
+        "width": 78,
+        "k_8_v_chorus_stereo_spread": 127,
+        "k_8_v_chorus_regen": 85,
+        "k_8_v_chorus_left_regen_time_ms": 300,
+        "k_8_v_chorus_right_regen_time_ms": 300,
+        "k_8_v_chorus_delay_regen": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_phaser_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -6.19
+      },
+      "knobs": {
+        "phaser_lforate": 21,
+        "width": 35,
+        "phaser_center": 67,
+        "phaser_feedback": 111,
+        "phaser_notch_depth": 123,
+        "left_right_lfo": 0,
+        "phaser_sample_hold_rate": 0,
+        "phaser_left_delay_time_ms": 738,
+        "phaser_right_delay_time_ms": 369,
+        "phaser_delay_feedback": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_pitch_shifter",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 99.49,
+        "output": -0.56
+      },
+      "knobs": {
+        "pitch_shifter_vc1_semi": 0,
+        "fine": 9,
+        "pitch_shifter_vc1_level": 127,
+        "pan": -127,
+        "pitch_shifter_vc2_semi": 0,
+        "fine_2": -9,
+        "pitch_shifter_vc2_level": 127,
+        "pan_2": 127,
+        "delay_vs_quality": 0,
+        "pitch_shifter_lforate": 0,
+        "width": 0
+      }
+    },
+    {
+      "cell": "A3",
+      "unit": "DP/4",
+      "effect": "dp4_phaser_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -6.19
+      },
+      "knobs": {
+        "phaser_lforate": 39,
+        "width": 25,
+        "phaser_center": 95,
+        "phaser_feedback": 109,
+        "phaser_notch_depth": 127,
+        "left_right_lfo": 0,
+        "phaser_sample_hold_rate": 0,
+        "phaser_left_delay_time_ms": 375,
+        "phaser_right_delay_time_ms": 500,
+        "phaser_delay_feedback": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "A2",
+      "to": "A3"
+    },
+    {
+      "from": "A3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to 8V Chorus LFORate 13..68 %, Mod2 Cntrl-7 to 8V Chorus Delay Regen 17..0 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to PhaserFeedback 98..118 %, Mod2 Cntrl-7 to PhaserDelayFeedback 44..63 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit D's Mod1 Cntrl-6 to Width 25..0 %, Mod2 Cntrl-7 to PhaserDelayFeedback 68..64 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

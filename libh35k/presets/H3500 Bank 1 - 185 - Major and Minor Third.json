@@ -1,0 +1,68 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 1 - 185 - Major and Minor Third",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 1",
+    "number": "185",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_multishift",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "left_pitch": 300,
+        "left_pitch_delay": 13,
+        "left_delay": 34,
+        "right_pitch": -400,
+        "right_pitch_delay": 10,
+        "right_delay": 33,
+        "feedback": 63,
+        "image": 100,
+        "left_pitch_level": 50,
+        "right_pitch_level": 50,
+        "left_delay_level": 50,
+        "right_delay_level": 50,
+        "left_pitch_pan": 0,
+        "right_pitch_pan": 20,
+        "left_delay_pan": 7,
+        "right_delay_pan": 14,
+        "left_feedback_1": -41,
+        "left_feedback_2": 70,
+        "left_feedback_1_source": 1,
+        "left_feedback_2_source": 0,
+        "right_feedback_1": -70,
+        "right_feedback_2": 70,
+        "right_feedback_1_source": 0,
+        "right_feedback_2_source": 2,
+        "left_direction": 0,
+        "left_xfade": 0,
+        "left_deglitch": 1,
+        "left_splice": 10,
+        "right_direction": 0,
+        "right_xfade": 0,
+        "right_deglitch": 1,
+        "right_splice": 16
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

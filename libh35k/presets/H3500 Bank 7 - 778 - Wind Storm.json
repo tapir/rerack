@@ -1,0 +1,65 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 7 - 778 - Wind Storm",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 7",
+    "number": "778",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_patchfactory",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -1.04
+      },
+      "knobs": {
+        "cutoff_1": 368,
+        "cutoff_2": 382,
+        "q_factor_1": 962,
+        "q_factor_2": 970,
+        "delay_1": 13000,
+        "delay_2": 15000,
+        "scale_1": 370,
+        "scale_2": 370,
+        "coarse_fine": 0,
+        "p_delay": 25,
+        "low_note": 12,
+        "high_note": 2,
+        "source": 90,
+        "filt_1_in": 5,
+        "filt_2_in": 6,
+        "delay_1_in": 7,
+        "delay_2_in": 8,
+        "scale_1_in": 13,
+        "scale_2_in": 13,
+        "sum_1a_in": 3,
+        "sum_1b_in": 4,
+        "sum_2a_in": 11,
+        "sum_2b_in": 12,
+        "shift_in": 1,
+        "left_out": 14,
+        "right_out": 8
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "The stored mix is dry. The strip starts at 50% to hear the effect."
+  ]
+}

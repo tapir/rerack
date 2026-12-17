@@ -1,0 +1,147 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 4U - 059 - Horns Vocals",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 4U",
+    "number": "59",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "settings": {
+    "master_output": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_small_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "small_plate_decay_sec": 40,
+        "plate_predelay_time": 0,
+        "small_plate_hf_damping": 0,
+        "small_plate_hf_bandwidth": 127,
+        "plate_diffsn1": 33,
+        "diffusion2": 44,
+        "plate_decay_definition": 66,
+        "early_ref_levels": 96,
+        "early_ref_levels_2": -68,
+        "early_ref_levels_3": -64,
+        "early_ref_levels_4": 32,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 81,
+        "plate_predelay_time": 0,
+        "large_plate_hf_damping": 62,
+        "large_plate_hf_bandwidth": 80,
+        "plate_diffsn1": 99,
+        "diffusion2": 99,
+        "plate_decay_definition": 59,
+        "early_ref_levels": 27,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_voice_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 55.13,
+        "output": -0.45
+      },
+      "knobs": {
+        "k_8_v_chorus_lforate": 20,
+        "width": 57,
+        "k_8_v_chorus_stereo_spread": 127,
+        "k_8_v_chorus_regen": 0,
+        "k_8_v_chorus_left_regen_time_ms": 45,
+        "k_8_v_chorus_right_regen_time_ms": 41,
+        "k_8_v_chorus_delay_regen": 45
+      }
+    },
+    {
+      "cell": "A3",
+      "unit": "DP/4",
+      "effect": "dp4_eq_panner_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 82.98,
+        "output": -1.65
+      },
+      "knobs": {
+        "panner_rate": 60,
+        "width": 71,
+        "left_right_lfo": 0,
+        "panner_sample_hold_rate": 0,
+        "panner_left_delay_time_ms": 700,
+        "panner_right_delay_time_ms": 350,
+        "panner_delay_regen": 40,
+        "panner_left_echo_time_ms": 1500,
+        "panner_right_echo_time_ms": 1400,
+        "panner_echo_level": 0,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "A2",
+      "to": "A3"
+    },
+    {
+      "from": "A3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Two sources: mono AB uses L, mono CD uses R. Stereo pairs share the host inputs. Both returns feed stereo out."
+  ]
+}

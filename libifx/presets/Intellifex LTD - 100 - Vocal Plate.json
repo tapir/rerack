@@ -1,0 +1,62 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Intellifex LTD - 100 - Vocal Plate",
+  "source": {
+    "device": "Intellifex LTD",
+    "bank": "Hush;Reverb",
+    "number": "100",
+    "firmware": "Intellifex LTD v1.0"
+  },
+  "settings": {
+    "master_input": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Intellifex LTD",
+      "effect": "ifx_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 75.93,
+        "output": 2.64
+      },
+      "knobs": {
+        "hush": 1,
+        "hush_threshold": 8,
+        "hush_release": 5,
+        "reverb_decay": 81,
+        "hf_damp": 33,
+        "low_freq": 50,
+        "reverb_type": 0,
+        "dir_in_pan": 50,
+        "predelay_left": 50,
+        "predelay_right": 45,
+        "gate": 0,
+        "gate_decay": 0,
+        "gate_threshold": 0,
+        "gate_hold": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR",
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Both direct and wet paths receive the mean of L and R."
+  ]
+}

@@ -1,0 +1,227 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "G Major 2 - 081 - Spinning Horns",
+  "source": {
+    "device": "G Major 2",
+    "bank": "Factory Presets (ROM)",
+    "number": "81",
+    "firmware": "G Major 2 v1.02"
+  },
+  "settings": {
+    "bpm_source": "Manual",
+    "manual_bpm": 110.09174311926606,
+    "master_input": 1.1,
+    "master_output": -7.1
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "G Major 2",
+      "effect": "gate",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "mode": 1,
+        "threshold": -7,
+        "damping": 6,
+        "release": 100
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "G Major 2",
+      "effect": "eq",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "freq_1": 73,
+        "gain_1": 2,
+        "width_1": 9,
+        "freq_2": 127,
+        "gain_2": 1,
+        "width_2": 7,
+        "freq_3": 186,
+        "gain_3": 3,
+        "width_3": 12
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "G Major 2",
+      "effect": "comp",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "threshold": -17,
+        "ratio": 7,
+        "attack": 6,
+        "release": 14,
+        "gain": 3
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "G Major 2",
+      "effect": "panner",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "speed": 175,
+        "width": 100,
+        "tempo": 0
+      }
+    },
+    {
+      "cell": "B6",
+      "unit": "G Major 2",
+      "effect": "ipitch",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 10.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "voice_1": -7,
+        "voice_2": -7,
+        "pan_1": 50,
+        "pan_2": -50,
+        "delay_1": 20,
+        "delay_2": 41,
+        "key": 4,
+        "scale": 0,
+        "level_1": 0,
+        "level_2": 0
+      }
+    },
+    {
+      "cell": "B7",
+      "unit": "G Major 2",
+      "effect": "vintunivibe",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "speed_1": 184,
+        "speed_2": 125,
+        "depth": 100,
+        "tempo_1": 0,
+        "tempo_2": 0,
+        "attack": 43,
+        "release": 31,
+        "select": 1,
+        "phase_reverse": 1,
+        "mix": 50
+      }
+    },
+    {
+      "cell": "B8",
+      "unit": "G Major 2",
+      "effect": "dualdelay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "delay_1": 545,
+        "delay_2": 272,
+        "tempo_1": 6,
+        "tempo_2": 9,
+        "feedback_1": 44,
+        "feedback_2": 35,
+        "fb_hi_cut": 56,
+        "fb_lo_cut": 8,
+        "pan_1": -50,
+        "pan_2": 50
+      }
+    },
+    {
+      "cell": "B9",
+      "unit": "G Major 2",
+      "effect": "reverb_spring",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 20.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "decay": 9,
+        "pre_delay": 3,
+        "shape": 0,
+        "size": 3,
+        "hi_color": 5,
+        "hi_factor": 14,
+        "lo_color": 3,
+        "lo_factor": 0,
+        "room_level": 0,
+        "reverb_level": -3,
+        "diffuse": 10
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B6"
+    },
+    {
+      "from": "B6",
+      "to": "B7"
+    },
+    {
+      "from": "B7",
+      "to": "B8"
+    },
+    {
+      "from": "B8",
+      "to": "B9"
+    },
+    {
+      "from": "B9",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Serial routing. Input and output levels are on the master strip.",
+    "Bypassed blocks pass their input through: gate, eq, comp, pitch."
+  ]
+}

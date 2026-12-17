@@ -1,0 +1,159 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 3U - 072 - Ultra Wide Guitar",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 3U",
+    "number": "72",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_guitar_amp3",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "amp_preamp_gain_db": 47,
+        "amp_output_level": 57,
+        "pre_eq_input_level_trim_db": 0,
+        "pre_eq_fc": 600,
+        "hz_gain": 9,
+        "d_b_q": 10,
+        "expnd_ratio_1": 3,
+        "thresholdd_b": -10,
+        "noise_gate_off_belowd_b": -77,
+        "noise_gate_on_aboved_b": -65,
+        "gate_release_time": 16,
+        "speaker_high_pass_cutoff_hz": 17,
+        "out_eq1_fc": 104,
+        "hz_gain_2": 4,
+        "d_b_q_2": 11,
+        "out_eq2_fc": 2290,
+        "hz_gain_3": 0,
+        "d_b_q_3": 5,
+        "speaker_low_pass_cutoff_khz": 9
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_tunable_speaker",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "mid1_fc": 700,
+        "hz_gain": 0,
+        "d_b_q": 7,
+        "mid2_fc": 100,
+        "hz_gain_2": 0,
+        "d_b_q_2": 8,
+        "mid3_fc": 5471,
+        "hz_gain_3": 6,
+        "d_b_q_3": 1,
+        "speaker_input_attenuation": -4,
+        "speaker_output_gain": 7
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_multitap_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -5.91
+      },
+      "knobs": {
+        "multi_tap1_time": 0,
+        "ms_level": 121,
+        "multi_tap1_regen": 0,
+        "pan": -128,
+        "multi_tap2_time": 23,
+        "ms_level_2": 127,
+        "multi_tap2_regen": 0,
+        "pan_2": 127,
+        "multi_tap3_time": 1678,
+        "ms_level_3": 0,
+        "multi_tap3_regen": 0,
+        "pan_3": 127,
+        "multi_tap4_time": 375,
+        "ms_level_4": 0,
+        "multi_tap4_regen": 0,
+        "pan_4": -128,
+        "multi_tap_regen_damping": 0
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_hall_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 20.44,
+        "output": -1.51
+      },
+      "knobs": {
+        "hall_decay_sec": 35,
+        "hall_predelay_time": 25,
+        "hall_lf_decay_time": 9,
+        "hall_hf_damping": 54,
+        "hall_hf_bandwidth": 49,
+        "hall_diffusn1": 71,
+        "diffusion2": 48,
+        "hall_decay_definition": 24,
+        "hall_detune_rate": 20,
+        "depth": 29,
+        "hall_primary_send": 92,
+        "ref1_time": 53,
+        "ms_level": 0,
+        "send": 201,
+        "ref2_time": 23,
+        "ms_level_2": 0,
+        "send_2": 91,
+        "position_balance": 85,
+        "position_balance_2": -58,
+        "position_balance_3": 27
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod2 Cntrl-7 to AmpPreampGain dB 127..100 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit B's Mod2 Cntrl-7 to Speaker InputAttenuation 96..100 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit D's Mod1 Cntrl-6 to Mix 36..58 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

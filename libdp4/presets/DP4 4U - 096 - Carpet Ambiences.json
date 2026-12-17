@@ -1,0 +1,158 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 4U - 096 - Carpet Ambiences",
+  "source": {
+    "device": "DP/4",
+    "bank": "4U",
+    "number": "96",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_large_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 71.78,
+        "output": -1.37
+      },
+      "knobs": {
+        "room_decay_sec": 37,
+        "room_predelay_time": 42,
+        "room_lf_decay_time": 64,
+        "room_hf_damping": 122,
+        "room_hf_bandwidth": 13,
+        "room_diffusn1": 79,
+        "diffusion2": 99,
+        "room_decay_definition": 29,
+        "room_detune_rate": 27,
+        "depth": 20,
+        "room_primary_send": 127,
+        "ref1_time": 11,
+        "ms_level": 0,
+        "send": 21,
+        "ref2_time": 15,
+        "ms_level_2": 0,
+        "send_2": 27,
+        "position_balance": 29,
+        "position_balance_2": 45,
+        "position_balance_3": 39
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 71.78,
+        "output": -1.37
+      },
+      "knobs": {
+        "room_decay_sec": 60,
+        "room_predelay_time": 0,
+        "room_lf_decay_time": -128,
+        "room_hf_damping": 0,
+        "room_hf_bandwidth": 17,
+        "room_diffusn1": 99,
+        "diffusion2": 99,
+        "room_decay_definition": 41,
+        "room_detune_rate": 16,
+        "depth": 18,
+        "room_primary_send": 127,
+        "ref1_time": 37,
+        "ms_level": 81,
+        "send": 78,
+        "ref2_time": 111,
+        "ms_level_2": 57,
+        "send_2": 30,
+        "position_balance": -29,
+        "position_balance_2": -25,
+        "position_balance_3": 103
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 71.78,
+        "output": -1.37
+      },
+      "knobs": {
+        "large_plate_decay_sec": 87,
+        "plate_predelay_time": 9,
+        "large_plate_hf_damping": 125,
+        "large_plate_hf_bandwidth": 13,
+        "plate_diffsn1": 80,
+        "diffusion2": 88,
+        "plate_decay_definition": 50,
+        "early_ref_levels": 59,
+        "early_ref_levels_2": 26,
+        "early_ref_levels_3": 27,
+        "early_ref_levels_4": 9,
+        "left_right_balance": -9
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_small_plate",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 71.78,
+        "output": -1.37
+      },
+      "knobs": {
+        "small_plate_decay_sec": 86,
+        "plate_predelay_time": 0,
+        "small_plate_hf_damping": 118,
+        "small_plate_hf_bandwidth": 25,
+        "plate_diffsn1": 74,
+        "diffusion2": 69,
+        "plate_decay_definition": 62,
+        "early_ref_levels": 9,
+        "early_ref_levels_2": -9,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": -9
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "A plays in stereo. To audition another unit, bypass A and enable B, C or D.",
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 63..127 %, Mod2 Cntrl-7 to Room Decay sec 31..55 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to Mix 63..127 %, Mod2 Cntrl-7 to Room Decay sec 32..48 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit C's Mod1 Cntrl-6 to Mix 49..127 %, Mod2 Cntrl-7 to Large PlateDecay sec 85..105 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit D's Mod1 Cntrl-6 to Mix 64..127 %, Mod2 Cntrl-7 to Small PlateDecay sec 64..105 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

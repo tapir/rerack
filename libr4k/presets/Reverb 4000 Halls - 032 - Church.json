@@ -1,0 +1,71 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Reverb 4000 Halls - 032 - Church",
+  "source": {
+    "device": "Reverb 4000",
+    "bank": "Halls",
+    "number": "Halls 32",
+    "firmware": "Reverb 4000 v1.11"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Reverb 4000",
+      "effect": "r4k_vss3",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "decay": 123,
+        "rev_delay": 26,
+        "lo_cut": 52,
+        "lo_damp": -2,
+        "hi_cut": 188,
+        "hi_soften": 34,
+        "lo_decay": 132,
+        "lo_mid_decay": 133,
+        "hi_mid_decay": 154,
+        "hi_decay": 66,
+        "lo_xover": 81,
+        "mid_xover": 141,
+        "hi_xover": 165,
+        "diffuse": 45,
+        "space_mod_type": 3,
+        "space_mod_depth": 24,
+        "space_mod_rate": 5,
+        "space_mod_width": 14,
+        "mod_type": 2,
+        "mod_rate": 9,
+        "mod_width": 51,
+        "hi_color": 0,
+        "early_level": -4,
+        "reverb_level": 0,
+        "early_balance": 0,
+        "balance": 0,
+        "early_type": 32,
+        "pre_delay": 73,
+        "reverb_type": 0,
+        "early_size": 2,
+        "early_position": 1,
+        "width": 3
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Dry Level -100: the System Default record's Kill Dry word is on, so the H8 load gets dry level -100 and the dry mixer words are 0x000000; the record stores dry_level 0 dB"
+  ]
+}

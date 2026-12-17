@@ -1,0 +1,123 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 3U - 090 - Slammin' Bass",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 3U",
+    "number": "90",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_compressor",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -4.22
+      },
+      "knobs": {
+        "compressor_gaind_b": 8,
+        "comp_ratio_1": 34,
+        "thresholdd_b": -24,
+        "comp_attack": 10,
+        "release": 0,
+        "noise_gate_off_belowd_b": -75,
+        "noise_gate_on_aboved_b": -50,
+        "gate_release_time": 0,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_eq_compressor",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -4.22
+      },
+      "knobs": {
+        "compressor_gaind_b": 8,
+        "comp_ratio_1": 34,
+        "thresholdd_b": -24,
+        "comp_attack": 10,
+        "release": 0,
+        "noise_gate_off_belowd_b": -75,
+        "noise_gate_on_aboved_b": -50,
+        "gate_release_time": 0,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_voice_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 55.13,
+        "output": -0.45
+      },
+      "knobs": {
+        "k_8_v_chorus_lforate": 14,
+        "width": 58,
+        "k_8_v_chorus_stereo_spread": 127,
+        "k_8_v_chorus_regen": 0,
+        "k_8_v_chorus_left_regen_time_ms": 45,
+        "k_8_v_chorus_right_regen_time_ms": 41,
+        "k_8_v_chorus_delay_regen": 45
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_vanderpol_filter",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 7.48,
+        "output": -1.35
+      },
+      "knobs": {
+        "high_pass_fc": 0,
+        "low_pass_fc": 29,
+        "filter_gain_db": 10
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 4U - 098 - CD Mix JS",
+  "source": {
+    "device": "DP/4",
+    "bank": "4U",
+    "number": "98",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 81,
+        "plate_predelay_time": 0,
+        "large_plate_hf_damping": 62,
+        "large_plate_hf_bandwidth": 80,
+        "plate_diffsn1": 99,
+        "diffusion2": 99,
+        "plate_decay_definition": 59,
+        "early_ref_levels": 27,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "room_decay_sec": 32,
+        "room_predelay_time": 0,
+        "room_lf_decay_time": 18,
+        "room_hf_damping": 45,
+        "room_hf_bandwidth": 81,
+        "room_diffusn1": 99,
+        "diffusion2": 99,
+        "room_decay_definition": 46,
+        "room_detune_rate": 20,
+        "depth": 4,
+        "room_primary_send": -99,
+        "ref1_time": 12,
+        "ms_level": 0,
+        "send": 45,
+        "ref2_time": 23,
+        "ms_level_2": 0,
+        "send_2": 19,
+        "position_balance": 94,
+        "position_balance_2": -19,
+        "position_balance_3": 32
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "room_decay_sec": 32,
+        "room_predelay_time": 0,
+        "room_lf_decay_time": 18,
+        "room_hf_damping": 45,
+        "room_hf_bandwidth": 81,
+        "room_diffusn1": 99,
+        "diffusion2": 99,
+        "room_decay_definition": 46,
+        "room_detune_rate": 20,
+        "depth": 4,
+        "room_primary_send": -99,
+        "ref1_time": 12,
+        "ms_level": 0,
+        "send": 45,
+        "ref2_time": 23,
+        "ms_level_2": 0,
+        "send_2": 19,
+        "position_balance": 94,
+        "position_balance_2": -19,
+        "position_balance_3": 32
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_small_plate",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "small_plate_decay_sec": 51,
+        "plate_predelay_time": 0,
+        "small_plate_hf_damping": 43,
+        "small_plate_hf_bandwidth": 77,
+        "plate_diffsn1": 80,
+        "diffusion2": 80,
+        "plate_decay_definition": 44,
+        "early_ref_levels": 23,
+        "early_ref_levels_2": -23,
+        "early_ref_levels_3": 20,
+        "early_ref_levels_4": -20,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "A plays in stereo. To audition another unit, bypass A and enable B, C or D.",
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to Mix 63..127 %, Mod2 Cntrl-7 to Room Decay sec 32..0 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit C's Mod1 Cntrl-6 to Mix 63..127 %, Mod2 Cntrl-7 to Room Decay sec 32..0 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit D's Mod1 Cntrl-6 to Mix 64..127 %, Mod2 Cntrl-7 to Small PlateDecay sec 64..127 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

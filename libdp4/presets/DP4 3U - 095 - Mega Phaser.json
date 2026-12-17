@@ -1,0 +1,159 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 3U - 095 - Mega Phaser",
+  "source": {
+    "device": "DP/4",
+    "bank": "3U",
+    "number": "95",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_rotating_speaker",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "rotating_speaker_slow_speed": 5,
+        "rotating_speaker_fast_speed": 41,
+        "rotating_speaker_speed": 0,
+        "rotating_speaker_inertia": 73,
+        "distortion_level_in": 25,
+        "d_b_out": 0,
+        "rotating_speaker_distort_tone": 51,
+        "rotating_speaker_stereo_spread": 127
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_phaser_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -4.78
+      },
+      "knobs": {
+        "phaser_lforate": 30,
+        "width": 93,
+        "phaser_center": 13,
+        "phaser_feedback": 107,
+        "phaser_notch_depth": 103,
+        "left_right_lfo": 1,
+        "phaser_sample_hold_rate": 0,
+        "phaser_left_delay_time_ms": 750,
+        "phaser_right_delay_time_ms": 500,
+        "phaser_delay_feedback": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_phaser_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -9.0
+      },
+      "knobs": {
+        "phaser_lforate": 16,
+        "width": 25,
+        "phaser_center": 91,
+        "phaser_feedback": 107,
+        "phaser_notch_depth": 103,
+        "left_right_lfo": 1,
+        "phaser_sample_hold_rate": 0,
+        "phaser_left_delay_time_ms": 750,
+        "phaser_right_delay_time_ms": 500,
+        "phaser_delay_feedback": 0
+      }
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_phaser_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -3.09
+      },
+      "knobs": {
+        "phaser_lforate": 36,
+        "width": 18,
+        "phaser_center": 96,
+        "phaser_feedback": -81,
+        "phaser_notch_depth": -76,
+        "left_right_lfo": 0,
+        "phaser_sample_hold_rate": 0,
+        "phaser_left_delay_time_ms": 750,
+        "phaser_right_delay_time_ms": 500,
+        "phaser_delay_feedback": 0
+      }
+    },
+    {
+      "cell": "D2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -0.25
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "D2"
+    },
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "D2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B1",
+      "to": "C2"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    },
+    {
+      "from": "C2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-7 to Rotating Speaker Slow Speed 0..127 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to PhaserFeedback 98..118 %, Mod2 Cntrl-7 to PhaserDelayFeedback 44..63 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit C's Mod1 Cntrl-6 to PhaserFeedback 98..118 %, Mod2 Cntrl-7 to PhaserDelayFeedback 44..63 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit D's Mod1 Cntrl-6 to PhaserFeedback 98..118 %, Mod2 Cntrl-7 to PhaserDelayFeedback 44..63 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

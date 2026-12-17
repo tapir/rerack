@@ -1,0 +1,98 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 2U - 077 - Panning Delays",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 2U",
+    "number": "77",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_tempo_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "tempo_delay_time": 6,
+        "internal_clock_tempo_120_bpm": 93,
+        "tempo_delay_fine_tune": 53,
+        "tempo_delay_regen": 40,
+        "pan": 0,
+        "tempo_delay_regen_damping": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_eq_panner_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -3.09
+      },
+      "knobs": {
+        "panner_rate": 42,
+        "width": 71,
+        "left_right_lfo": 0,
+        "panner_sample_hold_rate": 0,
+        "panner_left_delay_time_ms": 200,
+        "panner_right_delay_time_ms": 300,
+        "panner_delay_regen": 0,
+        "panner_left_echo_time_ms": 300,
+        "panner_right_echo_time_ms": 448,
+        "panner_echo_level": 0,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -0.0
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Tempo Delay takes its beat length from the host when the host has one and falls back to the stored internal clock otherwise",
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to PannerRate 52..90 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

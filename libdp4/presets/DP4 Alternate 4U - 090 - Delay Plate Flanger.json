@@ -1,0 +1,195 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 4U - 090 - Delay Plate Flanger",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 4U",
+    "number": "90",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "settings": {
+    "master_output": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_multitap_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "multi_tap1_time": 42,
+        "ms_level": 127,
+        "multi_tap1_regen": 4,
+        "pan": -128,
+        "multi_tap2_time": 23,
+        "ms_level_2": 127,
+        "multi_tap2_regen": 13,
+        "pan_2": 127,
+        "multi_tap3_time": 74,
+        "ms_level_3": 127,
+        "multi_tap3_regen": 14,
+        "pan_3": -128,
+        "multi_tap4_time": 76,
+        "ms_level_4": 127,
+        "multi_tap4_regen": 2,
+        "pan_4": 127,
+        "multi_tap_regen_damping": 112
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 81,
+        "plate_predelay_time": 0,
+        "large_plate_hf_damping": 62,
+        "large_plate_hf_bandwidth": 80,
+        "plate_diffsn1": 99,
+        "diffusion2": 99,
+        "plate_decay_definition": 59,
+        "early_ref_levels": 27,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_multitap_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "multi_tap1_time": 42,
+        "ms_level": 127,
+        "multi_tap1_regen": 4,
+        "pan": -128,
+        "multi_tap2_time": 23,
+        "ms_level_2": 127,
+        "multi_tap2_regen": 13,
+        "pan_2": 127,
+        "multi_tap3_time": 74,
+        "ms_level_3": 127,
+        "multi_tap3_regen": 14,
+        "pan_3": -128,
+        "multi_tap4_time": 76,
+        "ms_level_4": 127,
+        "multi_tap4_regen": 2,
+        "pan_4": 127,
+        "multi_tap_regen_damping": 127
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_eq_flanger_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "flanger_lforate": 44,
+        "width": 2,
+        "flanger_center": 0,
+        "flanger_feedback": 125,
+        "flanger_notch_depth": -128,
+        "left_right_lfo": 0,
+        "flanger_sample_hold_rate": 0,
+        "flanger_left_delay_time_ms": 1323,
+        "flanger_right_delay_time_ms": 1210,
+        "flanger_delay_feedback": 68,
+        "flanger_left_echo_time_ms": 1115,
+        "flanger_right_echo_time_ms": 1205,
+        "flanger_echo_level": 0,
+        "bass_fc": 754,
+        "hz_eq_gain_db": -33,
+        "treble_fc": 3,
+        "khz_eq_gain_db": 4,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -6.02
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "A2",
+      "pins": [
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "C2",
+      "pins": [
+        "LL",
+        "LR",
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "C2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "3 sources: A and B use L and R. The second pair reuses the host inputs instead of jacks 3 and 4."
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Reverb 4000 Halls - 024 - Dreamy Dark Guitar",
+  "source": {
+    "device": "Reverb 4000",
+    "bank": "Halls",
+    "number": "Halls 24",
+    "firmware": "Reverb 4000 v1.11"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Reverb 4000",
+      "effect": "r4k_vss4",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "decay": 3500,
+        "df_size": 15,
+        "early_start": 0,
+        "pre_delay": 10,
+        "early_level": 0,
+        "df_level": -18,
+        "location": 7,
+        "position_a": 40,
+        "position_b": 8,
+        "early_stop": 100,
+        "diffuse": 0,
+        "mod_type": 9,
+        "mod_depth": 150,
+        "mod_rate": 30,
+        "early_lo_color": 0,
+        "early_hi_color": 0,
+        "early_reduction": 20,
+        "reverb_type": 0,
+        "lo_cut": 66,
+        "lo_damp": -5,
+        "hi_cut": 143,
+        "hi_soften": -25,
+        "lo_decay": 99,
+        "lo_mid_decay": 125,
+        "hi_mid_decay": 117,
+        "hi_decay": 96,
+        "lo_xover": 63,
+        "mid_xover": 136,
+        "hi_xover": 188
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Dry Level -100: the System Default record's Kill Dry word is on, so the H8 load gets dry level -100 and the dry mixer words are 0x000000; the record stores dry_level 0 dB"
+  ]
+}

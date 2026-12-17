@@ -1,0 +1,142 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 4U - 086 - My College Dorm",
+  "source": {
+    "device": "DP/4",
+    "bank": "4U",
+    "number": "86",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_small_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -0.08
+      },
+      "knobs": {
+        "small_plate_decay_sec": 97,
+        "plate_predelay_time": 10,
+        "small_plate_hf_damping": 126,
+        "small_plate_hf_bandwidth": 119,
+        "plate_diffsn1": 80,
+        "diffusion2": 80,
+        "plate_decay_definition": 44,
+        "early_ref_levels": 23,
+        "early_ref_levels_2": -23,
+        "early_ref_levels_3": 20,
+        "early_ref_levels_4": -20,
+        "left_right_balance": -12
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_small_plate",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 34.2,
+        "output": -1.21
+      },
+      "knobs": {
+        "small_plate_decay_sec": 85,
+        "plate_predelay_time": 101,
+        "small_plate_hf_damping": 77,
+        "small_plate_hf_bandwidth": 52,
+        "plate_diffsn1": 80,
+        "diffusion2": 80,
+        "plate_decay_definition": 44,
+        "early_ref_levels": 23,
+        "early_ref_levels_2": -23,
+        "early_ref_levels_3": 20,
+        "early_ref_levels_4": -20,
+        "left_right_balance": -5
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_small_plate",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 71.78,
+        "output": -1.37
+      },
+      "knobs": {
+        "small_plate_decay_sec": 77,
+        "plate_predelay_time": 37,
+        "small_plate_hf_damping": 0,
+        "small_plate_hf_bandwidth": 57,
+        "plate_diffsn1": 80,
+        "diffusion2": 80,
+        "plate_decay_definition": 44,
+        "early_ref_levels": 23,
+        "early_ref_levels_2": -23,
+        "early_ref_levels_3": 20,
+        "early_ref_levels_4": -20,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_small_plate",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 71.78,
+        "output": -1.37
+      },
+      "knobs": {
+        "small_plate_decay_sec": 83,
+        "plate_predelay_time": 19,
+        "small_plate_hf_damping": 14,
+        "small_plate_hf_bandwidth": 90,
+        "plate_diffsn1": 80,
+        "diffusion2": 80,
+        "plate_decay_definition": 44,
+        "early_ref_levels": 23,
+        "early_ref_levels_2": -23,
+        "early_ref_levels_3": 20,
+        "early_ref_levels_4": -20,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "A plays in stereo. To audition another unit, bypass A and enable B, C or D.",
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 64..127 %, Mod2 Cntrl-7 to Small PlateDecay sec 64..105 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to Mix 64..127 %, Mod2 Cntrl-7 to Small PlateDecay sec 64..105 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit C's Mod1 Cntrl-6 to Mix 64..127 %, Mod2 Cntrl-7 to Small PlateDecay sec 64..105 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit D's Mod1 Cntrl-6 to Mix 64..127 %, Mod2 Cntrl-7 to Small PlateDecay sec 64..105 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

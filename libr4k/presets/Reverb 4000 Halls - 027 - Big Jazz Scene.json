@@ -1,0 +1,68 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Reverb 4000 Halls - 027 - Big Jazz Scene",
+  "source": {
+    "device": "Reverb 4000",
+    "bank": "Halls",
+    "number": "Halls 27",
+    "firmware": "Reverb 4000 v1.11"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Reverb 4000",
+      "effect": "r4k_vss4",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "decay": 1700,
+        "df_size": 10,
+        "early_start": 52,
+        "pre_delay": 14,
+        "early_level": 0,
+        "df_level": -4,
+        "location": 0,
+        "position_a": 40,
+        "position_b": 8,
+        "early_stop": 100,
+        "diffuse": 18,
+        "mod_type": 1,
+        "mod_depth": 108,
+        "mod_rate": 12,
+        "early_lo_color": -23,
+        "early_hi_color": 28,
+        "early_reduction": 9,
+        "reverb_type": 0,
+        "lo_cut": 44,
+        "lo_damp": -16,
+        "hi_cut": 189,
+        "hi_soften": -29,
+        "lo_decay": 77,
+        "lo_mid_decay": 109,
+        "hi_mid_decay": 91,
+        "hi_decay": 81,
+        "lo_xover": 71,
+        "mid_xover": 120,
+        "hi_xover": 199
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Dry Level -100: the System Default record's Kill Dry word is on, so the H8 load gets dry level -100 and the dry mixer words are 0x000000; the record stores dry_level 0 dB"
+  ]
+}

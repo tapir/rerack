@@ -1,0 +1,73 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Intellifex LTD - 097 - Falling Down",
+  "source": {
+    "device": "Intellifex LTD",
+    "bank": "Hush;Pitch Shift;Delay",
+    "number": "97",
+    "firmware": "Intellifex LTD v1.0"
+  },
+  "settings": {
+    "master_input": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Intellifex LTD",
+      "effect": "ifx_pitch",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 70.48,
+        "output": 0.97
+      },
+      "knobs": {
+        "regen_left": 0,
+        "regen_right": 58,
+        "hush": 1,
+        "hush_threshold": 8,
+        "hush_release": 5,
+        "pitch1": 113,
+        "fine1": 36,
+        "level1": 58,
+        "pan1": 0,
+        "delay1": 75,
+        "pitch2": 115,
+        "fine2": 20,
+        "level2": 58,
+        "pan2": 100,
+        "delay2": 75,
+        "pitch3": 160,
+        "fine3": 20,
+        "level3": 58,
+        "pan3": 0,
+        "delay3": 75,
+        "pitch4": 145,
+        "fine4": 20,
+        "level4": 58,
+        "pan4": 0,
+        "delay4": 75
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR",
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Both direct and wet paths receive the mean of L and R."
+  ]
+}

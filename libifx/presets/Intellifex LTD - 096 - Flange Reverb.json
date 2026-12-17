@@ -1,0 +1,74 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Intellifex LTD - 096 - Flange Reverb",
+  "source": {
+    "device": "Intellifex LTD",
+    "bank": "Hush;Chorus;Delay;Reverb",
+    "number": "96",
+    "firmware": "Intellifex LTD v1.0"
+  },
+  "settings": {},
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Intellifex LTD",
+      "effect": "ifx_chorus_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -2.0
+      },
+      "knobs": {
+        "chorus_level": 58,
+        "delay_level": 58,
+        "reverb_level": 45,
+        "regen_left": 0,
+        "regen_right": 36,
+        "hush": 1,
+        "hush_threshold": 8,
+        "hush_release": 5,
+        "level1": 58,
+        "pan1": 0,
+        "delay1": 1,
+        "depth1": 10,
+        "rate1": 13,
+        "level2": 58,
+        "pan2": 100,
+        "delay2": 1,
+        "depth2": 22,
+        "rate2": 11,
+        "level3": 58,
+        "pan3": 0,
+        "delay3": 1,
+        "depth3": 22,
+        "rate3": 13,
+        "level4": 58,
+        "pan4": 100,
+        "delay4": 1,
+        "depth4": 14,
+        "rate4": 11,
+        "ducker": 0,
+        "ducker_sensitivity": 0,
+        "ducker_attenuation": 58,
+        "ducker_release": 0,
+        "rev_input": 1,
+        "dir_in_pan": 30,
+        "mix_dir_dly": 0,
+        "reverb_decay": 75,
+        "hf_damp": 24
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

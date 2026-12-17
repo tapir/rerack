@@ -1,0 +1,152 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 3U - 084 - Winds FX Chain",
+  "source": {
+    "device": "DP/4",
+    "bank": "3U",
+    "number": "84",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_parametric_eq",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "bass_fc": 170,
+        "hz_gain_db_lo_shv": 0,
+        "mid1_fc": 2600,
+        "hz_gain": -9,
+        "d_b_q": 4,
+        "mid2_fc": 6147,
+        "hz_gain_2": 5,
+        "d_b_q_2": 4,
+        "treble_fc": 15,
+        "khz_gain_db_hi_shv": 0,
+        "eq_input_level_attenuation": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_large_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 42.85,
+        "output": -0.68
+      },
+      "knobs": {
+        "room_decay_sec": 28,
+        "room_predelay_time": 6,
+        "room_lf_decay_time": 6,
+        "room_hf_damping": 59,
+        "room_hf_bandwidth": 68,
+        "room_diffusn1": 29,
+        "diffusion2": 69,
+        "room_decay_definition": 35,
+        "room_detune_rate": 26,
+        "depth": 17,
+        "room_primary_send": 104,
+        "ref1_time": 25,
+        "ms_level": 9,
+        "send": 49,
+        "ref2_time": 58,
+        "ms_level_2": 11,
+        "send_2": 8,
+        "position_balance": 121,
+        "position_balance_2": -20,
+        "position_balance_3": 16
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_hall_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 37.93,
+        "output": -0.89
+      },
+      "knobs": {
+        "hall_decay_sec": 53,
+        "hall_predelay_time": 0,
+        "hall_lf_decay_time": 13,
+        "hall_hf_damping": 40,
+        "hall_hf_bandwidth": 112,
+        "hall_diffusn1": 81,
+        "diffusion2": 64,
+        "hall_decay_definition": 55,
+        "hall_detune_rate": 45,
+        "depth": 62,
+        "hall_primary_send": 127,
+        "ref1_time": 25,
+        "ms_level": 2,
+        "send": 70,
+        "ref2_time": 120,
+        "ms_level_2": 0,
+        "send_2": 49,
+        "position_balance": -126,
+        "position_balance_2": 112,
+        "position_balance_3": -58
+      }
+    },
+    {
+      "cell": "A3",
+      "unit": "DP/4",
+      "effect": "dp4_voice_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 4.32,
+        "output": -1.11
+      },
+      "knobs": {
+        "k_8_v_chorus_lforate": 0,
+        "width": 73,
+        "k_8_v_chorus_stereo_spread": 127,
+        "k_8_v_chorus_regen": 43,
+        "k_8_v_chorus_left_regen_time_ms": 500,
+        "k_8_v_chorus_right_regen_time_ms": 750,
+        "k_8_v_chorus_delay_regen": 53
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "A2",
+      "to": "A3"
+    },
+    {
+      "from": "A3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit D's Mod1 Cntrl-6 to Mix 64..80 %, Mod2 Cntrl-7 to 8V Chorus Regen 43..99 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

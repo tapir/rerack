@@ -1,0 +1,131 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 3U - 079 - Super Funk Guitar",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 3U",
+    "number": "79",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_vcf_distortion",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "distortion_level_in": 26,
+        "out": 127,
+        "pre_distortion_vcf_fc": 1,
+        "q": 23,
+        "envelope_follower_to_pre_vcf": 39,
+        "post_distortion_vcf_fc": 99,
+        "q_2": 1,
+        "envelope_follower_to_post_vcf": 0,
+        "envelope_follower_attack": 18,
+        "envelope_follower_release": 0,
+        "distortion_bypass": 1,
+        "pre_eq_high_pass_cutoff_hz": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_dual_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 4.32,
+        "output": -1.11
+      },
+      "knobs": {
+        "left_input_delay_time_ms": 200,
+        "knob_3": 0,
+        "left_input_delay_regen": 0,
+        "pan": -128,
+        "right_input_delay_time_ms": 300,
+        "knob_8": 0,
+        "right_input_delay_regen": 0,
+        "pan_2": 127,
+        "dual_delay_cross_regen": 32,
+        "dual_delay_regen_damping": 107
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_tunable_speaker",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "mid1_fc": 119,
+        "hz_gain": 10,
+        "d_b_q": 6,
+        "mid2_fc": 958,
+        "hz_gain_2": -2,
+        "d_b_q_2": 7,
+        "mid3_fc": 2579,
+        "hz_gain_3": 11,
+        "d_b_q_3": 4,
+        "speaker_input_attenuation": -3,
+        "speaker_output_gain": 0
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_pitch_shifter",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 40.85,
+        "output": -0.89
+      },
+      "knobs": {
+        "pitch_shifter_vc1_semi": 0,
+        "fine": 7,
+        "pitch_shifter_vc1_level": 127,
+        "pan": -127,
+        "pitch_shifter_vc2_semi": 0,
+        "fine_2": -7,
+        "pitch_shifter_vc2_level": 127,
+        "pan_2": 127,
+        "delay_vs_quality": 0,
+        "pitch_shifter_lforate": 0,
+        "width": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ]
+}

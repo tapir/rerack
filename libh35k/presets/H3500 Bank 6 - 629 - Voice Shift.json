@@ -1,0 +1,43 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 6 - 629 - Voice Shift",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 6",
+    "number": "629",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_stereoshift",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "feedback": 0,
+        "pitch": 200,
+        "delay": 25,
+        "low_note": 12,
+        "high_note": 2,
+        "source": 90,
+        "deglitch_mode": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

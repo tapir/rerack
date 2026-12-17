@@ -1,0 +1,189 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 4U - 073 - 4 Vocal Compressors",
+  "source": {
+    "device": "DP/4",
+    "bank": "4U",
+    "number": "73",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "settings": {
+    "master_output": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_compressor",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "compressor_gaind_b": 2,
+        "comp_ratio_1": 20,
+        "thresholdd_b": -21,
+        "comp_attack": 8,
+        "release": 13,
+        "noise_gate_off_belowd_b": -75,
+        "noise_gate_on_aboved_b": -50,
+        "gate_release_time": 10,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 16,
+        "khz_eq_gain_db": 5,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_compressor",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "compressor_gaind_b": 2,
+        "comp_ratio_1": 20,
+        "thresholdd_b": -21,
+        "comp_attack": 8,
+        "release": 13,
+        "noise_gate_off_belowd_b": -75,
+        "noise_gate_on_aboved_b": -50,
+        "gate_release_time": 10,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 16,
+        "khz_eq_gain_db": 5,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_compressor",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "compressor_gaind_b": 2,
+        "comp_ratio_1": 20,
+        "thresholdd_b": -21,
+        "comp_attack": 8,
+        "release": 13,
+        "noise_gate_off_belowd_b": -75,
+        "noise_gate_on_aboved_b": -50,
+        "gate_release_time": 10,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 16,
+        "khz_eq_gain_db": 5,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "D2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_compressor",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "compressor_gaind_b": 2,
+        "comp_ratio_1": 20,
+        "thresholdd_b": -21,
+        "comp_attack": 8,
+        "release": 13,
+        "noise_gate_off_belowd_b": -75,
+        "noise_gate_on_aboved_b": -50,
+        "gate_release_time": 10,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 16,
+        "khz_eq_gain_db": 5,
+        "eq_input_level_trim_db": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10",
+      "pins": [
+        "LL",
+        "RL"
+      ]
+    },
+    {
+      "from": "B1",
+      "to": "A2",
+      "pins": [
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "A2",
+      "to": "B10",
+      "pins": [
+        "LR",
+        "RR"
+      ]
+    },
+    {
+      "from": "B1",
+      "to": "C2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "C2",
+      "to": "B10",
+      "pins": [
+        "LL",
+        "RL"
+      ]
+    },
+    {
+      "from": "B1",
+      "to": "D2",
+      "pins": [
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "D2",
+      "to": "B10",
+      "pins": [
+        "LR",
+        "RR"
+      ]
+    }
+  ],
+  "notes": [
+    "4 sources: A and B use L and R. The second pair reuses the host inputs instead of jacks 3 and 4."
+  ]
+}

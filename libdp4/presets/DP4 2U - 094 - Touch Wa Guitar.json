@@ -1,0 +1,75 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 094 - Touch Wa Guitar",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "94",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_vcf_distortion",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "distortion_level_in": 95,
+        "out": 50,
+        "pre_distortion_vcf_fc": 1,
+        "q": 22,
+        "envelope_follower_to_pre_vcf": 49,
+        "post_distortion_vcf_fc": 7,
+        "q_2": 4,
+        "envelope_follower_to_post_vcf": 104,
+        "envelope_follower_attack": 18,
+        "envelope_follower_release": 0,
+        "distortion_bypass": 0,
+        "pre_eq_high_pass_cutoff_hz": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_dual_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 4.32,
+        "output": -1.11
+      },
+      "knobs": {
+        "left_input_delay_time_ms": 200,
+        "knob_3": 0,
+        "left_input_delay_regen": 0,
+        "pan": -128,
+        "right_input_delay_time_ms": 300,
+        "knob_8": 0,
+        "right_input_delay_regen": 0,
+        "pan_2": 127,
+        "dual_delay_cross_regen": 32,
+        "dual_delay_regen_damping": 107
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ]
+}

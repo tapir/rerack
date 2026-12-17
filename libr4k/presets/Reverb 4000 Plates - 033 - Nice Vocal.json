@@ -1,0 +1,50 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Reverb 4000 Plates - 033 - Nice Vocal",
+  "source": {
+    "device": "Reverb 4000",
+    "bank": "Plates",
+    "number": "Plates 33",
+    "firmware": "Reverb 4000 v1.11"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Reverb 4000",
+      "effect": "r4k_dvr2",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "pre_delay": 20,
+        "decay": 25,
+        "lo_decay": 10,
+        "hi_decay": 50,
+        "q_scale": 12,
+        "hi_cut": 22,
+        "input_trans": 0,
+        "trim_lo": 1,
+        "mod_depth": 100,
+        "lo_res": 1,
+        "mode": 1
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Dry Level -100: the System Default record's Kill Dry word is on, so the H8 load gets dry level -100 and the dry mixer words are 0x000000; the record stores dry_level 0 dB"
+  ]
+}

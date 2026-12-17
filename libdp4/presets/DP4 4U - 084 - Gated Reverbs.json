@@ -1,0 +1,162 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 4U - 084 - Gated Reverbs",
+  "source": {
+    "device": "DP/4",
+    "bank": "4U",
+    "number": "84",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_gated_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 37.93,
+        "output": -0.89
+      },
+      "knobs": {
+        "gate_attack": 0,
+        "hold_time": 3,
+        "gate_decay": 83,
+        "s_releas_time": 10,
+        "gated_trigger_thresholdd_b": -25,
+        "gated_retrigger_thresholdd_b": -7,
+        "gated_hf_damping": 0,
+        "gated_diffus1": 88,
+        "diffusion2": 89,
+        "gated_decay_definition": 75,
+        "gated_slapback": 22,
+        "ms_level": 0,
+        "early_refs": 11,
+        "early_refs_2": -20,
+        "early_refs_3": 30,
+        "early_refs_4": -26,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_gated_reverb",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 37.93,
+        "output": -0.89
+      },
+      "knobs": {
+        "gate_attack": 0,
+        "hold_time": 3,
+        "gate_decay": 0,
+        "s_releas_time": 25,
+        "gated_trigger_thresholdd_b": -25,
+        "gated_retrigger_thresholdd_b": -7,
+        "gated_hf_damping": 0,
+        "gated_diffus1": 88,
+        "diffusion2": 89,
+        "gated_decay_definition": 75,
+        "gated_slapback": 22,
+        "ms_level": 0,
+        "early_refs": 11,
+        "early_refs_2": -20,
+        "early_refs_3": 30,
+        "early_refs_4": -26,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_gated_reverb",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 37.93,
+        "output": -0.89
+      },
+      "knobs": {
+        "gate_attack": 2,
+        "hold_time": 7,
+        "gate_decay": 70,
+        "s_releas_time": 3,
+        "gated_trigger_thresholdd_b": -21,
+        "gated_retrigger_thresholdd_b": -12,
+        "gated_hf_damping": 0,
+        "gated_diffus1": 88,
+        "diffusion2": 89,
+        "gated_decay_definition": 75,
+        "gated_slapback": 22,
+        "ms_level": 0,
+        "early_refs": 11,
+        "early_refs_2": -20,
+        "early_refs_3": 30,
+        "early_refs_4": -26,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_gated_reverb",
+      "bypass": true,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "gate_attack": 0,
+        "hold_time": 6,
+        "gate_decay": 41,
+        "s_releas_time": 4,
+        "gated_trigger_thresholdd_b": -25,
+        "gated_retrigger_thresholdd_b": -7,
+        "gated_hf_damping": 0,
+        "gated_diffus1": 88,
+        "diffusion2": 89,
+        "gated_decay_definition": 87,
+        "gated_slapback": 22,
+        "ms_level": 0,
+        "early_refs": 11,
+        "early_refs_2": -20,
+        "early_refs_3": 30,
+        "early_refs_4": -26,
+        "left_right_balance": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "A plays in stereo. To audition another unit, bypass A and enable B, C or D.",
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Mix 55..127 %, Mod2 Cntrl-7 to ms Level 0..35 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit B's Mod1 Cntrl-6 to Mix 55..127 %, Mod2 Cntrl-7 to ms Level 0..35 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit C's Mod1 Cntrl-6 to Mix 55..127 %, Mod2 Cntrl-7 to ms Level 0..35 %; at rest the controller sits at its own value and the knobs play as stored",
+    "grid_no_modulators: unit D's Mod1 Cntrl-6 to Mix 55..127 %, Mod2 Cntrl-7 to ms Level 0..35 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Reverb 4000 Plates - 008 - Mellow Plate",
+  "source": {
+    "device": "Reverb 4000",
+    "bank": "Plates",
+    "number": "Plates 8",
+    "firmware": "Reverb 4000 v1.11"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Reverb 4000",
+      "effect": "r4k_vss3",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "decay": 115,
+        "rev_delay": 0,
+        "lo_cut": 80,
+        "lo_damp": -5,
+        "hi_cut": 189,
+        "hi_soften": -7,
+        "lo_decay": 65,
+        "lo_mid_decay": 237,
+        "hi_mid_decay": 114,
+        "hi_decay": 30,
+        "lo_xover": 24,
+        "mid_xover": 80,
+        "hi_xover": 192,
+        "diffuse": -19,
+        "space_mod_type": 0,
+        "space_mod_depth": 28,
+        "space_mod_rate": 0,
+        "space_mod_width": 73,
+        "mod_type": 2,
+        "mod_rate": -10,
+        "mod_width": 170,
+        "hi_color": -12,
+        "early_level": 0,
+        "reverb_level": -4,
+        "early_balance": 0,
+        "balance": 0,
+        "early_type": 38,
+        "pre_delay": 45,
+        "reverb_type": 0,
+        "early_size": 2,
+        "early_position": 1,
+        "width": 3
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Dry Level -100: the System Default record's Kill Dry word is on, so the H8 load gets dry level -100 and the dry mixer words are 0x000000; the record stores dry_level 0 dB"
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 3 - 377 - Close Miked",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 3",
+    "number": "377",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_reverbfactory",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "predelay": 5,
+        "on_decay": 11,
+        "off_decay": 34,
+        "gate_time": 7,
+        "on_low_freq": 1,
+        "on_low_db": -2,
+        "on_high_freq": 1,
+        "on_high_db": -2,
+        "off_low_freq": 0,
+        "off_low_db": 0,
+        "off_high_freq": 1,
+        "off_high_db": -1,
+        "speed": 0,
+        "threshold": 27,
+        "enable": 1,
+        "delay[0]": 211,
+        "delay[1]": 331,
+        "delay[2]": 457,
+        "delay[3]": 593,
+        "delay[4]": 735,
+        "delay[5]": 891
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 1U - 063 - Room 224",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 1U",
+    "number": "63",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_large_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 32.42,
+        "output": -1.35
+      },
+      "knobs": {
+        "room_decay_sec": 46,
+        "room_predelay_time": 0,
+        "room_lf_decay_time": -12,
+        "room_hf_damping": 45,
+        "room_hf_bandwidth": 127,
+        "room_diffusn1": 99,
+        "diffusion2": 99,
+        "room_decay_definition": 32,
+        "room_detune_rate": 25,
+        "depth": 20,
+        "room_primary_send": 91,
+        "ref1_time": 7,
+        "ms_level": 0,
+        "send": 0,
+        "ref2_time": 10,
+        "ms_level_2": 0,
+        "send_2": 0,
+        "position_balance": -25,
+        "position_balance_2": 81,
+        "position_balance_3": 117
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "source_config: a 1U record carries no config type, so the OS plays it with the config in force, which a cold start leaves at 1 Source with its AB/CD byte clear: that feeds the CD pair from the AB pair and mutes output jacks 1/2. The export pins the parallel 1 Source config, where the unit hears input jacks 1/2 and its own window reaches jacks 1/2"
+  ]
+}

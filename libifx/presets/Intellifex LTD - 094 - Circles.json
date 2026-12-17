@@ -1,0 +1,97 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "Intellifex LTD - 094 - Circles",
+  "source": {
+    "device": "Intellifex LTD",
+    "bank": "Hush;8 Voice Chorus;Delay",
+    "number": "94",
+    "firmware": "Intellifex LTD v1.0"
+  },
+  "settings": {
+    "master_input": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "Intellifex LTD",
+      "effect": "ifx_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 85.2,
+        "mix_right": 64.15,
+        "mix_linked": false,
+        "output": -1.26,
+        "output_right": -0.04,
+        "output_linked": false
+      },
+      "knobs": {
+        "regen_left": 18,
+        "regen_right": 24,
+        "hush": 1,
+        "hush_threshold": 8,
+        "hush_release": 5,
+        "level1": 58,
+        "pan1": 100,
+        "delay1": 9,
+        "depth1": 38,
+        "rate1": 16,
+        "level2": 56,
+        "pan2": 8,
+        "delay2": 15,
+        "depth2": 36,
+        "rate2": 13,
+        "level3": 55,
+        "pan3": 70,
+        "delay3": 20,
+        "depth3": 36,
+        "rate3": 80,
+        "level4": 52,
+        "pan4": 10,
+        "delay4": 8,
+        "depth4": 37,
+        "rate4": 44,
+        "level5": 51,
+        "pan5": 40,
+        "delay5": 104,
+        "depth5": 36,
+        "rate5": 20,
+        "level6": 58,
+        "pan6": 0,
+        "delay6": 36,
+        "depth6": 36,
+        "rate6": 49,
+        "level7": 53,
+        "pan7": 6,
+        "delay7": 20,
+        "depth7": 37,
+        "rate7": 17,
+        "level8": 22,
+        "pan8": 45,
+        "delay8": 209,
+        "depth8": 0,
+        "rate8": 3
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR",
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "Both direct and wet paths receive the mean of L and R."
+  ]
+}

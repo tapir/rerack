@@ -1,0 +1,60 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 1U - 074 - Dimensions",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 1U",
+    "number": "74",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_nonlin_reverb1",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -3.94
+      },
+      "knobs": {
+        "env_levels_1_5": 127,
+        "env_levels_1_5_2": 35,
+        "env_levels_1_5_3": 0,
+        "env_levels_1_5_4": 0,
+        "env_levels_1_5_5": 0,
+        "env_levels_6_9": 0,
+        "env_levels_6_9_2": 0,
+        "env_levels_6_9_3": 0,
+        "env_levels_6_9_4": 0,
+        "non_lin_hf_damping": 127,
+        "non_lin_hf_bandwidth": 127,
+        "nlin_diffusn1": 99,
+        "diffusion2": 99,
+        "nlin_density1": 85,
+        "density2": 99,
+        "non_lin_primary_send": 127,
+        "ref1_time": 0,
+        "ms_send": 0,
+        "ref2_time": 14,
+        "ms_send_2": 0,
+        "left_right_balance": -1
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "source_config: a 1U record carries no config type, so the OS plays it with the config in force, which a cold start leaves at 1 Source with its AB/CD byte clear: that feeds the CD pair from the AB pair and mutes output jacks 1/2. The export pins the parallel 1 Source config, where the unit hears input jacks 1/2 and its own window reaches jacks 1/2"
+  ]
+}

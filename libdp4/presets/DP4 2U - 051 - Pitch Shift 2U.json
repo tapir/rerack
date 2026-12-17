@@ -1,0 +1,49 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 051 - Pitch Shift 2U",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "51",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_pitch_shift_2u",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 50.0,
+        "output": -0.08
+      },
+      "knobs": {
+        "pitch_shifter_vc1_semi": 0,
+        "fine": -9,
+        "pitch_shifter_vc1_level": 127,
+        "pan": -127,
+        "pitch_shifter_vc2_semi": 0,
+        "fine_2": 9,
+        "pitch_shifter_vc2_level": 127,
+        "pan_2": 127,
+        "pitch_shifter_lforate": 13,
+        "width": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-7 to Width 0..9 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 2U - 063 - Classic 80s Reverb",
+  "source": {
+    "device": "DP/4",
+    "bank": "2U",
+    "number": "63",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 87,
+        "plate_predelay_time": 2,
+        "large_plate_hf_damping": 48,
+        "large_plate_hf_bandwidth": 58,
+        "plate_diffsn1": 70,
+        "diffusion2": 70,
+        "plate_decay_definition": 76,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 13
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_voice_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 90.03,
+        "output": -1.3
+      },
+      "knobs": {
+        "k_8_v_chorus_lforate": 16,
+        "width": 48,
+        "k_8_v_chorus_stereo_spread": 127,
+        "k_8_v_chorus_regen": 0,
+        "k_8_v_chorus_left_regen_time_ms": 45,
+        "k_8_v_chorus_right_regen_time_ms": 41,
+        "k_8_v_chorus_delay_regen": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ]
+}

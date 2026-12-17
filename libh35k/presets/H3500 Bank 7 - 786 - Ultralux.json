@@ -1,0 +1,62 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 7 - 786 - Ultralux",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 7",
+    "number": "786",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_patchfactory",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "cutoff_1": 145,
+        "cutoff_2": 2617,
+        "q_factor_1": 0,
+        "q_factor_2": 500,
+        "delay_1": 20870,
+        "delay_2": 31390,
+        "scale_1": 430,
+        "scale_2": -60,
+        "coarse_fine": -12,
+        "p_delay": 6,
+        "low_note": 12,
+        "high_note": 2,
+        "source": 90,
+        "filt_1_in": 1,
+        "filt_2_in": 2,
+        "delay_1_in": 14,
+        "delay_2_in": 14,
+        "scale_1_in": 11,
+        "scale_2_in": 12,
+        "sum_1a_in": 0,
+        "sum_1b_in": 5,
+        "sum_2a_in": 1,
+        "sum_2b_in": 6,
+        "shift_in": 2,
+        "left_out": 2,
+        "right_out": 2
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

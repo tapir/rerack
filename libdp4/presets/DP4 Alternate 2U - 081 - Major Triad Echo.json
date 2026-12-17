@@ -1,0 +1,101 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 2U - 081 - Major Triad Echo",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 2U",
+    "number": "81",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_pitch_shifter",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 91.5,
+        "output": -1.33
+      },
+      "knobs": {
+        "pitch_shifter_vc1_semi": 7,
+        "fine": 0,
+        "pitch_shifter_vc1_level": 127,
+        "pan": 0,
+        "pitch_shifter_vc2_semi": 4,
+        "fine_2": 0,
+        "pitch_shifter_vc2_level": 127,
+        "pan_2": 0,
+        "delay_vs_quality": 0,
+        "pitch_shifter_lforate": 0,
+        "width": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_multitap_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -7.59
+      },
+      "knobs": {
+        "multi_tap1_time": 100,
+        "ms_level": 127,
+        "multi_tap1_regen": 0,
+        "pan": 0,
+        "multi_tap2_time": 0,
+        "ms_level_2": 0,
+        "multi_tap2_regen": 0,
+        "pan_2": 0,
+        "multi_tap3_time": 0,
+        "ms_level_3": 0,
+        "multi_tap3_regen": 0,
+        "pan_3": 0,
+        "multi_tap4_time": 0,
+        "ms_level_4": 0,
+        "multi_tap4_regen": 0,
+        "pan_4": 0,
+        "multi_tap_regen_damping": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -2.53
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "A2"
+    },
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    }
+  ]
+}

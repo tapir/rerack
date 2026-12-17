@@ -1,0 +1,193 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 4U - 083 - Kick Snare and Reverse Delay",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 4U",
+    "number": "83",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "settings": {
+    "master_output": -6.02
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_small_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "small_plate_decay_sec": 53,
+        "plate_predelay_time": 0,
+        "small_plate_hf_damping": 58,
+        "small_plate_hf_bandwidth": 89,
+        "plate_diffsn1": 33,
+        "diffusion2": 44,
+        "plate_decay_definition": 40,
+        "early_ref_levels": 0,
+        "early_ref_levels_2": 0,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "A2",
+      "unit": "DP/4",
+      "effect": "dp4_gated_reverb",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "gate_attack": 0,
+        "hold_time": 7,
+        "gate_decay": 120,
+        "s_releas_time": 15,
+        "gated_trigger_thresholdd_b": -28,
+        "gated_retrigger_thresholdd_b": -27,
+        "gated_hf_damping": 0,
+        "gated_diffus1": 73,
+        "diffusion2": 99,
+        "gated_decay_definition": 70,
+        "gated_slapback": 500,
+        "ms_level": 0,
+        "early_refs": 0,
+        "early_refs_2": 0,
+        "early_refs_3": 0,
+        "early_refs_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_large_plate",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "large_plate_decay_sec": 63,
+        "plate_predelay_time": 0,
+        "large_plate_hf_damping": 0,
+        "large_plate_hf_bandwidth": 121,
+        "plate_diffsn1": 99,
+        "diffusion2": 99,
+        "plate_decay_definition": 45,
+        "early_ref_levels": 54,
+        "early_ref_levels_2": 32,
+        "early_ref_levels_3": 0,
+        "early_ref_levels_4": 0,
+        "left_right_balance": 0
+      }
+    },
+    {
+      "cell": "A3",
+      "unit": "DP/4",
+      "effect": "dp4_multitap_delay",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -2.81
+      },
+      "knobs": {
+        "multi_tap1_time": 42,
+        "ms_level": 127,
+        "multi_tap1_regen": 4,
+        "pan": -128,
+        "multi_tap2_time": 23,
+        "ms_level_2": 127,
+        "multi_tap2_regen": 13,
+        "pan_2": 127,
+        "multi_tap3_time": 74,
+        "ms_level_3": 127,
+        "multi_tap3_regen": 14,
+        "pan_3": -128,
+        "multi_tap4_time": 76,
+        "ms_level_4": 127,
+        "multi_tap4_regen": 2,
+        "pan_4": 127,
+        "multi_tap_regen_damping": 112
+      }
+    },
+    {
+      "cell": "C2",
+      "unit": "DP/4",
+      "effect": "dp4_no_effect",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 0.0,
+        "output": -6.02
+      },
+      "knobs": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2",
+      "pins": [
+        "LL",
+        "LR"
+      ]
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "A2",
+      "pins": [
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "A2",
+      "to": "B10"
+    },
+    {
+      "from": "B1",
+      "to": "C2",
+      "pins": [
+        "LL",
+        "LR",
+        "RL",
+        "RR"
+      ]
+    },
+    {
+      "from": "C2",
+      "to": "B3"
+    },
+    {
+      "from": "C2",
+      "to": "A3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    },
+    {
+      "from": "A3",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "3 sources: A and B use L and R. The second pair reuses the host inputs instead of jacks 3 and 4."
+  ]
+}

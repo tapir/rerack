@@ -1,0 +1,78 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 Alternate 2U - 090 - Serial Florus",
+  "source": {
+    "device": "DP/4",
+    "bank": "Alternate 2U",
+    "number": "90",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_flanger_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 42.85,
+        "output": -0.68
+      },
+      "knobs": {
+        "flanger_lforate": 18,
+        "width": 41,
+        "flanger_center": 3,
+        "flanger_feedback": 95,
+        "flanger_notch_depth": 0,
+        "left_right_lfo": 0,
+        "flanger_sample_hold_rate": 0,
+        "flanger_left_delay_time_ms": 500,
+        "flanger_right_delay_time_ms": 750,
+        "flanger_delay_feedback": 14,
+        "flanger_left_echo_time_ms": 1250,
+        "flanger_right_echo_time_ms": 1500,
+        "flanger_echo_level": 57,
+        "bass_fc": 129,
+        "hz_eq_gain_db": -6,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_voice_chorus8",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "k_8_v_chorus_lforate": 17,
+        "width": 42,
+        "k_8_v_chorus_stereo_spread": 127,
+        "k_8_v_chorus_regen": 0,
+        "k_8_v_chorus_left_regen_time_ms": 7,
+        "k_8_v_chorus_right_regen_time_ms": 3,
+        "k_8_v_chorus_delay_regen": 45
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B10"
+    }
+  ]
+}

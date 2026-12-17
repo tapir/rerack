@@ -1,0 +1,138 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "DP4 3U - 073 - Practice Amp",
+  "source": {
+    "device": "DP/4",
+    "bank": "3U",
+    "number": "73",
+    "firmware": "DP/4 OS 1.15"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "DP/4",
+      "effect": "dp4_eq_tremolo_ddl",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "tremolo_rate": 90,
+        "depth": 16,
+        "left_right_lfo": 1,
+        "tremolo_sample_hold_rate": 0,
+        "tremolo_left_delay_time_ms": 250,
+        "tremolo_right_delay_time_ms": 300,
+        "tremolo_delay_regen": 0,
+        "tremolo_left_echo_time_ms": 106,
+        "tremolo_right_echo_time_ms": 92,
+        "tremolo_echo_level": 0,
+        "bass_fc": 200,
+        "hz_eq_gain_db": 0,
+        "treble_fc": 5,
+        "khz_eq_gain_db": 0,
+        "eq_input_level_trim_db": 0
+      }
+    },
+    {
+      "cell": "B3",
+      "unit": "DP/4",
+      "effect": "dp4_vcf_distortion",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": -7.88
+      },
+      "knobs": {
+        "distortion_level_in": 103,
+        "out": 116,
+        "pre_distortion_vcf_fc": 99,
+        "q": 1,
+        "envelope_follower_to_pre_vcf": 0,
+        "post_distortion_vcf_fc": 85,
+        "q_2": 3,
+        "envelope_follower_to_post_vcf": 0,
+        "envelope_follower_attack": 0,
+        "envelope_follower_release": 0,
+        "distortion_bypass": 0,
+        "pre_eq_high_pass_cutoff_hz": 100
+      }
+    },
+    {
+      "cell": "B4",
+      "unit": "DP/4",
+      "effect": "dp4_speaker_cabinet",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "speaker_output_gain": 2
+      }
+    },
+    {
+      "cell": "B5",
+      "unit": "DP/4",
+      "effect": "dp4_small_room_rev",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 2.27,
+        "output": -1.12
+      },
+      "knobs": {
+        "room_decay_sec": 32,
+        "room_predelay_time": 5,
+        "room_lf_decay_time": 8,
+        "room_hf_damping": 94,
+        "room_hf_bandwidth": 82,
+        "room_diffusn1": 70,
+        "diffusion2": 76,
+        "room_decay_definition": 34,
+        "room_detune_rate": 16,
+        "depth": 18,
+        "room_primary_send": 127,
+        "ref1_time": 8,
+        "ms_level": 9,
+        "send": 49,
+        "ref2_time": 11,
+        "ms_level_2": 9,
+        "send_2": 30,
+        "position_balance": 58,
+        "position_balance_2": -50,
+        "position_balance_3": 27
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B3"
+    },
+    {
+      "from": "B3",
+      "to": "B4"
+    },
+    {
+      "from": "B4",
+      "to": "B5"
+    },
+    {
+      "from": "B5",
+      "to": "B10"
+    }
+  ],
+  "notes": [
+    "grid_no_modulators: unit A's Mod1 Cntrl-6 to Tremolo Rate 49..63 %; at rest the controller sits at its own value and the knobs play as stored"
+  ]
+}

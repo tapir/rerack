@@ -1,0 +1,57 @@
+{
+  "format": "rerack-preset",
+  "version": 3,
+  "name": "H3500 Bank 2 - 265 - Useful Reverb",
+  "source": {
+    "device": "H3500",
+    "bank": "Bank 2",
+    "number": "265",
+    "firmware": "H3500 OS 2.17"
+  },
+  "blocks": [
+    {
+      "cell": "B2",
+      "unit": "H3500",
+      "effect": "h35k_reverbfactory",
+      "bypass": false,
+      "strip": {
+        "input": 0.0,
+        "mix": 100.0,
+        "output": 0.0
+      },
+      "knobs": {
+        "predelay": 0,
+        "on_decay": 27,
+        "off_decay": 53,
+        "gate_time": 65,
+        "on_low_freq": 1,
+        "on_low_db": -2,
+        "on_high_freq": 1,
+        "on_high_db": -2,
+        "off_low_freq": 0,
+        "off_low_db": 0,
+        "off_high_freq": 1,
+        "off_high_db": -1,
+        "speed": 0,
+        "threshold": 27,
+        "enable": 1,
+        "delay[0]": 925,
+        "delay[1]": 1310,
+        "delay[2]": 2010,
+        "delay[3]": 2991,
+        "delay[4]": 3119,
+        "delay[5]": 3686
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": "B1",
+      "to": "B2"
+    },
+    {
+      "from": "B2",
+      "to": "B10"
+    }
+  ]
+}

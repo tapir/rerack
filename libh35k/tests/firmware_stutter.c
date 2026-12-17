@@ -1,7 +1,3 @@
-/* Stutter's recorder uses atomic parameter delivery and a deterministic PRNG
- * seed. It bypasses the swapped softkey stubs at $04BD..$04FF and runs DSP3
- * searches ($0012/$7012) separately on clean delay audio at each splice prefix.
- */
 #include "h35k_cosim.h"
 #include "h35k_factory.h"
 #include "h35k_firmware.h"
@@ -17,11 +13,7 @@
 
 typedef struct {
   h35k_firmware_base base;
-  h35k_cosim *dsp3;
-  int dsp3_done;
-  int dsp3_failed;
   int audio_ready;
-  int was_compute[2];
   int16_t feedback;
   int32_t trigger[4];
 } stutter_firmware;
@@ -60,94 +52,10 @@ static h35k_cosim *stutter_boot_one(int to_dsp_rest) {
   return cosim;
 }
 
-static void stutter_dsp3_hook(void *user, int dsp, uint16_t pc, int64_t tick) {
-  (void)tick;
-  if (dsp == 3 && pc == 0x0872u) {
-    stutter_firmware *self = user;
-    self->dsp3_done = 1;
-    h35k_cosim_set_dsp_freeze(self->dsp3, 7u);
-  }
-}
-
-static void stutter_run_dsp3_deglitch(stutter_firmware *self, int side) {
-  if (self->dsp3 == NULL) {
-    return;
-  }
-
-  h35k_cosim_copy_delay(self->dsp3, self->base.cosim);
-  const uint16_t write_ptr = h35k_cosim_dsp_data(self->base.cosim, 2, 0x11);
-  const uint16_t offset =
-      (uint16_t)h35k_firmware_read_s16(self->base.cosim, side == 0 ? 0x719Au : 0x719Cu);
-
-  for (unsigned i = 0u; i < 5u; i++) {
-    h35k_cosim_set_dsp_data(
-        self->dsp3, 3, (int)(0x28u + i),
-        (uint16_t)h35k_firmware_read_s16(self->base.cosim, (uint16_t)(0x7184u + 2u * i)));
-  }
-  h35k_cosim_set_dsp_data(self->dsp3, 3, 0x0A, (uint16_t)(write_ptr + offset));
-  h35k_cosim_set_dsp_data(self->dsp3, 3, 0x21,
-                          (uint16_t)h35k_firmware_read_s16(self->base.cosim, 0x7190u));
-  h35k_cosim_set_dsp_data(self->dsp3, 3, 0x22,
-                          (uint16_t)h35k_firmware_read_s16(self->base.cosim, 0x7192u));
-  h35k_cosim_set_dsp_data(self->dsp3, 3, 0x23,
-                          (uint16_t)h35k_firmware_read_s16(self->base.cosim, 0x7194u));
-  h35k_cosim_set_dsp_data(self->dsp3, 3, 0x24,
-                          (uint16_t)h35k_firmware_read_s16(self->base.cosim, 0x7196u));
-  h35k_cosim_set_dsp_data(self->dsp3, 3, 0x26,
-                          (uint16_t)h35k_firmware_read_s16(self->base.cosim, 0x71A2u));
-  h35k_cosim_set_dsp_data(self->dsp3, 3, 0x2D,
-                          (uint16_t)h35k_firmware_read_s16(self->base.cosim, 0x7084u));
-  const int mailbox = side == 0 ? 0 : 2;
-
-  self->dsp3_done = 0;
-  h35k_cosim_set_dsp_pc(self->dsp3, 3, 0x0841u);
-  h35k_cosim_set_dsp_freeze(self->dsp3, 3u);
-  for (int f = 0; f < 10000 && !self->dsp3_done; f++) {
-    if (h35k_firmware_run_silence(self->dsp3, 1) != 0) {
-      break;
-    }
-  }
-  if (!self->dsp3_done) {
-    fprintf(stderr, "stutter: isolated DSP3 did not finish (side %d, PC $%04X)\n", side,
-            h35k_cosim_dsp_pc(self->dsp3, 3));
-    self->dsp3_failed = 1;
-    return;
-  }
-  h35k_cosim_set_mailbox(self->base.cosim, mailbox, h35k_cosim_dsp_data(self->dsp3, 3, 0x1E));
-}
-
-static void stutter_cosim_dsp_hook(void *user, int dsp, uint16_t pc, int64_t tick) {
-  (void)tick;
-  stutter_firmware *self = user;
-  if (dsp == 1) {
-    if (pc == 0x08CDu) {
-      self->was_compute[1] = 1;
-    } else if (pc == 0x083Du || pc == 0x093Eu) {
-      self->was_compute[1] = 0;
-    } else if (pc == 0x0834u && self->was_compute[1]) {
-      self->was_compute[1] = 0;
-      stutter_run_dsp3_deglitch(self, 1);
-    }
-  } else if (dsp == 2) {
-    if (pc == 0x08C8u) {
-      self->was_compute[0] = 1;
-    } else if (pc == 0x083Cu || pc == 0x0949u) {
-      self->was_compute[0] = 0;
-    } else if (pc == 0x0833u && self->was_compute[0]) {
-      self->was_compute[0] = 0;
-      stutter_run_dsp3_deglitch(self, 0);
-    }
-  }
-}
-
 static int stutter_boot(stutter_firmware *self) {
   h35k_cosim_destroy(self->base.cosim);
-  h35k_cosim_destroy(self->dsp3);
   self->base.cosim = stutter_boot_one(0);
-  self->dsp3 = NULL;
   self->audio_ready = 0;
-  self->dsp3_failed = 0;
-  memset(self->was_compute, 0, sizeof self->was_compute);
   self->base.mdac_scanned = 0;
   memset(self->trigger, 0, sizeof self->trigger);
   if (self->base.cosim == NULL) {
@@ -161,21 +69,12 @@ static int stutter_ensure_audio_mode(stutter_firmware *self) {
     return 0;
   }
   h35k_cosim_destroy(self->base.cosim);
-  h35k_cosim_destroy(self->dsp3);
   self->base.cosim = stutter_boot_one(1);
-  self->dsp3 = stutter_boot_one(1);
   self->base.mdac_scanned = 0;
   memset(self->trigger, 0, sizeof self->trigger);
-  if (self->base.cosim == NULL || self->dsp3 == NULL) {
+  if (self->base.cosim == NULL) {
     return -1;
   }
-  h35k_cosim_set_dsp_freeze(self->dsp3, 7u);
-  for (int addr = 0x3B; addr <= 0x3E; ++addr) {
-    h35k_cosim_set_dsp_data(self->dsp3, 3, addr, 0u);
-  }
-  h35k_cosim_set_dsp_hook(self->dsp3, stutter_dsp3_hook, self);
-
-  h35k_cosim_set_dsp_freeze(self->base.cosim, 4u);
   h35k_cosim_reset_da_phase(self->base.cosim);
   /* Clear boot-PROM leftover words in D_OUT0/D_OUT1 and align both channels'
    * initial splice length cleanly to $71B2. */
@@ -193,7 +92,6 @@ static int stutter_ensure_audio_mode(stutter_firmware *self) {
     return -1;
   }
   h35k_cosim_set_lfsr(self->base.cosim, 0x01u, 0x00u, 0x00u);
-  h35k_cosim_set_dsp_hook(self->base.cosim, stutter_cosim_dsp_hook, self);
   h35k_cosim_clear_conversions(self->base.cosim);
   self->audio_ready = 1;
   return h35k_firmware_refresh_mdac_feedback(&self->base, &self->feedback, NULL);
@@ -287,7 +185,6 @@ static unsigned stutter_factory(void *instance, int *programs, unsigned capacity
 static int stutter_load_program(void *instance, int program, int32_t *values) {
   stutter_firmware *self = instance;
   memset(self->trigger, 0, sizeof self->trigger);
-  h35k_cosim_set_dsp_hook(self->base.cosim, NULL, NULL);
   if (h35k_cosim_program_change(self->base.cosim, program) != 0 ||
       h35k_firmware_run_silence(self->base.cosim, 1) != 0) {
     return -1;
@@ -304,8 +201,7 @@ static int stutter_conversions(void *instance, int16_t left, int16_t right,
   }
   const int64_t start = (int64_t)h35k_cosim_sample_index(self->base.cosim) * 832;
   int16_t out[2];
-  if (h35k_cosim_run(self->base.cosim, &left, &right, &out[0], &out[1], 1) != 0 ||
-      self->dsp3_failed != 0) {
+  if (h35k_cosim_run(self->base.cosim, &left, &right, &out[0], &out[1], 1) != 0) {
     return -1;
   }
   const size_t total = h35k_cosim_conversion_count(self->base.cosim);
@@ -340,7 +236,6 @@ static int stutter_mix(void *instance, int16_t wet[2], int16_t dry[2]) {
 static void stutter_close(void *instance) {
   stutter_firmware *self = instance;
   if (self != NULL) {
-    h35k_cosim_destroy(self->dsp3);
     h35k_cosim_destroy(self->base.cosim);
     free(self);
   }

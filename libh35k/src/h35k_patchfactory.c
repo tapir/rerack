@@ -115,9 +115,15 @@ static __attribute__((flatten)) void patchfactory_frame(h35k_patchfactory_state 
   bus[BUS_PITCH] = state->pitch_out;
   bus[BUS_NOISE] = state->noise_a;
 
+  const uint16_t offsets[2] = {config->deglitch_offset, 0u};
+  int16_t published;
+  h35k_deglitch_read(&state->tracker_clock, state->delay);
+  const int channel =
+      h35k_deglitch_step(&state->tracker_clock, &state->tracker_history, &config->deglitch,
+                         state->delay, (uint16_t)(state->shift_write - 1u), offsets,
+                         H35K_DEGLITCH_MONO, &state->tracker_splice, &published);
   state->delay[state->shift_write] = shift_in;
 
-  int enter_splice = 0;
   if (state->splice_mode == 0u) {
     const int16_t out1 = h35k_crossfade_ov(state->crossfade, tap1, tap3, &state->ov);
     const int16_t out2 = h35k_crossfade_ov(state->crossfade, tap2, tap4, &state->ov);
@@ -131,7 +137,6 @@ static __attribute__((flatten)) void patchfactory_frame(h35k_patchfactory_state 
     if (state->ov != 0u) {
       state->ov = 0u;
       state->splice_mode = 1u;
-      enter_splice = 1;
     }
   } else {
     state->pitch_out = interp_pair(tap1, tap2, state->window_idx);
@@ -182,12 +187,9 @@ static __attribute__((flatten)) void patchfactory_frame(h35k_patchfactory_state 
     state->shift_read2 = (uint16_t)(state->shift_read1 + (uint16_t)state->splice);
   }
   state->window_idx = (uint8_t)(state->phase >> 8);
-
-  if (enter_splice) {
-    const uint16_t analysis_base = (uint16_t)(state->shift_write + config->deglitch_offset);
-    (void)h35k_deglitch_analyze(&config->deglitch, state->delay, analysis_base,
-                                &state->tracker_history, &state->tracker_splice);
-    state->active_splice = state->tracker_splice;
+  /* DSP2 reads the splice before DSP3's tick-92 mailbox write. */
+  if (channel == 0) {
+    state->active_splice = published;
   }
 
   out[0] = h35k_mix_sample(wet_l, in[0], config->mix_wet[0], config->mix_dry[0]);
@@ -200,6 +202,7 @@ void h35k_patchfactory_state_init(h35k_patchfactory_state *state,
   state->delay_ptr = 0x8000u;
   /* DSP3 $0814..$0816 seeds $1E independently of the host's initial mailbox. */
   state->tracker_splice = 320 * 16;
+  state->tracker_clock.wait = H35K_DEGLITCH_BOOT - 8194u;
   state->active_splice = config->initial_splice;
   state->noise_a = NOISE_A_REST;
   state->noise_b = NOISE_B_REST;

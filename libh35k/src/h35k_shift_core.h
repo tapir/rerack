@@ -63,12 +63,11 @@ typedef struct {
   uint16_t right_write_ptr;
   int16_t prev_left_fb_in;
   int16_t last_init_splice[H35K_CHANNELS];
-  int16_t stereo_period;
-  int16_t stereo_fraction;
   int16_t pitch_period;
   uint8_t last_low_note;
   uint8_t last_high_note;
   int16_t tracker_splice;
+  h35k_deglitch_clock tracker_clock;
   h35k_da_output output;
 } h35k_shift_core_state;
 

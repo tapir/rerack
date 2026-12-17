@@ -1,10 +1,3 @@
-/* Patch Factory as the firmware runs it: the main board runs real 6809 + DSP1
- * + DSP2 with atomic parameter delivery and DSP3 frozen (eliminating hardware
- * delay-bus contention and 5 MHz cycle jitter). When DSP2 enters its splice
- * pass, a second board runs real TMS32010 DSP3 ($0012/$6F12 from $083E to
- * $086F) on the clean chronological delay stretch and hands real DSP3's chosen
- * splice length to DSP2 via mailbox 1.
- */
 #include "h35k_cosim.h"
 #include "h35k_factory.h"
 #include "h35k_firmware.h"
@@ -20,9 +13,6 @@
 
 typedef struct {
   h35k_firmware_base base;
-  h35k_cosim *dsp3;
-  int dsp3_done;
-  int dsp3_inited;
 } patchfactory_firmware;
 
 /* Each knob's host RAM word, in effect order. */
@@ -62,10 +52,7 @@ static int patchfactory_defaults(void *instance, int32_t *values) {
 
 static int patchfactory_boot(patchfactory_firmware *self) {
   h35k_cosim_destroy(self->base.cosim);
-  h35k_cosim_destroy(self->dsp3);
   self->base.cosim = patchfactory_boot_one();
-  self->dsp3 = NULL;
-  self->dsp3_inited = 0;
   self->base.mdac_scanned = 0u;
   if (self->base.cosim == NULL) {
     return -1;
@@ -78,7 +65,7 @@ static int patchfactory_boot(patchfactory_firmware *self) {
     return -1;
   }
   h35k_cosim_set_dsp_data(self->base.cosim, 1, 0x32, 0x8000u);
-  h35k_cosim_set_dsp_freeze(self->base.cosim, 4u);
+  h35k_cosim_set_dsp_freeze(self->base.cosim, 0u);
   return h35k_firmware_refresh_mdac(&self->base);
 }
 
@@ -160,93 +147,13 @@ static int patchfactory_load_program(void *instance, int program, int32_t *value
   return patchfactory_restart(self);
 }
 
-static void patchfactory_dsp3_hook(void *user, int dsp, uint16_t pc, int64_t tick) {
-  (void)tick;
-  if (dsp == 3 && pc == 0x086Fu) {
-    patchfactory_firmware *self = user;
-    self->dsp3_done = 1;
-    h35k_cosim_set_dsp_freeze(self->dsp3, 7u);
-  }
-}
-
-static int patchfactory_ensure_dsp3(patchfactory_firmware *self) {
-  if (self->dsp3_inited != 0) {
-    return 0;
-  }
-  self->dsp3 = patchfactory_boot_one();
-  if (self->dsp3 == NULL) {
-    return -1;
-  }
-  h35k_cosim_set_dsp_freeze(self->dsp3, 7u);
-  for (int addr = 0x3B; addr <= 0x3E; ++addr) {
-    h35k_cosim_set_dsp_data(self->dsp3, 3, addr, 0u);
-  }
-  h35k_cosim_set_dsp_hook(self->dsp3, patchfactory_dsp3_hook, self);
-  self->dsp3_inited = 1;
-  return 0;
-}
-
-static int patchfactory_run_dsp3_deglitch(patchfactory_firmware *self) {
-  if (patchfactory_ensure_dsp3(self) != 0) {
-    return -1;
-  }
-
-  h35k_cosim_copy_delay(self->dsp3, self->base.cosim);
-  const uint16_t shift_write = h35k_cosim_dsp_data(self->base.cosim, 2, 0x10);
-  const uint16_t offset = (uint16_t)h35k_firmware_read_word(self->base.cosim, 0x712Au);
-
-  for (unsigned i = 0u; i < 5u; i++) {
-    h35k_cosim_set_dsp_data(
-        self->dsp3, 3, (int)(0x28u + i),
-        (uint16_t)h35k_firmware_read_word(self->base.cosim, (uint16_t)(0x7116u + 2u * i)));
-  }
-  h35k_cosim_set_dsp_data(self->dsp3, 3, 0x20, offset);
-  h35k_cosim_set_dsp_data(self->dsp3, 3, 0x21,
-                          (uint16_t)h35k_firmware_read_word(self->base.cosim, 0x7122u));
-  h35k_cosim_set_dsp_data(self->dsp3, 3, 0x22,
-                          (uint16_t)h35k_firmware_read_word(self->base.cosim, 0x7124u));
-  h35k_cosim_set_dsp_data(self->dsp3, 3, 0x23,
-                          (uint16_t)h35k_firmware_read_word(self->base.cosim, 0x7126u));
-  h35k_cosim_set_dsp_data(self->dsp3, 3, 0x24,
-                          (uint16_t)h35k_firmware_read_word(self->base.cosim, 0x7128u));
-  h35k_cosim_set_dsp_data(self->dsp3, 3, 0x26,
-                          (uint16_t)h35k_firmware_read_word(self->base.cosim, 0x712Eu));
-  h35k_cosim_set_dsp_data(self->dsp3, 3, 0x2D,
-                          (uint16_t)h35k_firmware_read_word(self->base.cosim, 0x70E4u));
-  h35k_cosim_set_mailbox(self->dsp3, 1, shift_write);
-
-  self->dsp3_done = 0;
-  h35k_cosim_set_dsp_pc(self->dsp3, 3, 0x083Cu);
-  h35k_cosim_set_dsp_freeze(self->dsp3, 3u);
-  for (int f = 0; f < 10000 && !self->dsp3_done; f++) {
-    if (h35k_firmware_run_silence(self->dsp3, 1) != 0) {
-      return -1;
-    }
-  }
-  if (!self->dsp3_done) {
-    fprintf(stderr, "patchfactory: isolated DSP3 did not finish ($%04X)\n",
-            h35k_cosim_dsp_pc(self->dsp3, 3));
-    return -1;
-  }
-
-  h35k_cosim_set_mailbox(self->base.cosim, 0, h35k_cosim_dsp_data(self->dsp3, 3, 0x1E));
-  return 0;
-}
-
 static int patchfactory_frame(void *instance, int16_t left, int16_t right, int16_t *out_left,
                               int16_t *out_right) {
   patchfactory_firmware *self = instance;
-  const int was_splice = h35k_cosim_dsp_pc(self->base.cosim, 2) >= 0x08A4u;
   int16_t wet_left = 0;
   int16_t wet_right = 0;
   if (h35k_cosim_run(self->base.cosim, &left, &right, &wet_left, &wet_right, 1) != 0) {
     return -1;
-  }
-  const int now_splice = h35k_cosim_dsp_pc(self->base.cosim, 2) >= 0x08A4u;
-  if (!was_splice && now_splice) {
-    if (patchfactory_run_dsp3_deglitch(self) != 0) {
-      return -1;
-    }
   }
   *out_left = h35k_firmware_mix(&self->base, 0u, wet_left, left);
   *out_right = h35k_firmware_mix(&self->base, 1u, wet_right, right);
@@ -256,7 +163,6 @@ static int patchfactory_frame(void *instance, int16_t left, int16_t right, int16
 static void patchfactory_close(void *instance) {
   patchfactory_firmware *self = instance;
   if (self != NULL) {
-    h35k_cosim_destroy(self->dsp3);
     h35k_cosim_destroy(self->base.cosim);
     free(self);
   }

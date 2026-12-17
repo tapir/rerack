@@ -1,8 +1,3 @@
-/* Shared co-simulation firmware adapter for the H3500 shift family (100..104).
- * Atomic host writes leave parameter delivery independent of the shifters.
- * Where applicable, DSP3 ($0012 + overlay) searches a clean delay stretch on
- * a second board at crossfade completion; the main board takes its mailbox word.
- */
 #include "h35k_cosim.h"
 #include "h35k_diatonicshift.h"
 #include "h35k_dualshift.h"
@@ -26,8 +21,6 @@ typedef struct {
   uint8_t mode;
   uint16_t rest_pc1;
   uint16_t rest_pc2;
-  uint16_t dsp3_start_pc;
-  uint16_t dsp3_end_pc;
   const unsigned char *nrpn;
   const uint16_t *address;
   const int *factory;
@@ -38,10 +31,6 @@ typedef struct {
 typedef struct {
   h35k_firmware_base base;
   const shift_spec *spec;
-  h35k_cosim *dsp3;
-  uint16_t dsp3_stop_pc;
-  int dsp3_failed;
-  int diatonic_retrack;
   int audio_ready;
   int16_t feedback[2];
 } shift_firmware;
@@ -68,109 +57,10 @@ static h35k_cosim *shift_boot_one(const shift_spec *spec, int to_dsp_rest) {
   return cosim;
 }
 
-static void shift_dsp3_hook(void *user, int dsp, uint16_t pc, int64_t tick) {
-  (void)tick;
-  if (dsp != 3) {
-    return;
-  }
-  shift_firmware *self = user;
-  if (self->spec->mode == H35K_SHIFT_CORE_MODE_DIATONIC && pc == 0x0B46u) {
-    h35k_cosim_set_mailbox(self->base.cosim, 0, h35k_cosim_dsp_data(self->dsp3, 3, 0x1E));
-  } else if (self->spec->mode == H35K_SHIFT_CORE_MODE_DIATONIC && pc == 0x0B4Eu) {
-    h35k_cosim_set_mailbox(self->base.cosim, 2, h35k_cosim_dsp_data(self->dsp3, 3, 0x1E));
-  } else if (pc == self->spec->dsp3_end_pc ||
-             (self->spec->mode == H35K_SHIFT_CORE_MODE_STEREO && pc == 0x082Cu)) {
-    self->dsp3_stop_pc = pc;
-    h35k_cosim_set_dsp_freeze(self->dsp3, 7u);
-  }
-}
-
-static void shift_run_dsp3_deglitch(shift_firmware *self, int side) {
-  if (self->dsp3 == NULL) {
-    return;
-  }
-
-  h35k_cosim_copy_delay(self->dsp3, self->base.cosim);
-  const uint16_t write_ptr = h35k_cosim_dsp_data(self->base.cosim, 1, 0x0F);
-  const uint16_t off_l = (uint16_t)h35k_firmware_read_s16(self->base.cosim, 0x713Au);
-  const uint16_t off_r = (uint16_t)h35k_firmware_read_s16(self->base.cosim, 0x711Eu);
-  const int16_t shortest = (int16_t)h35k_firmware_read_s16(self->base.cosim, 0x7130u);
-
-  for (unsigned i = 0u; i < 5u; i++) {
-    h35k_cosim_set_dsp_data(
-        self->dsp3, 3, (int)(0x28u + i),
-        (uint16_t)h35k_firmware_read_s16(self->base.cosim, (uint16_t)(0x7120u + 2u * i)));
-  }
-  h35k_cosim_set_dsp_data(self->dsp3, 3, 0x20, off_l);
-  h35k_cosim_set_dsp_data(self->dsp3, 3, 0x21,
-                          (uint16_t)h35k_firmware_read_s16(self->base.cosim, 0x712Eu));
-  h35k_cosim_set_dsp_data(self->dsp3, 3, 0x22, (uint16_t)shortest);
-  h35k_cosim_set_dsp_data(self->dsp3, 3, 0x23,
-                          (uint16_t)h35k_firmware_read_s16(self->base.cosim, 0x7136u));
-  h35k_cosim_set_dsp_data(self->dsp3, 3, 0x24,
-                          (uint16_t)h35k_firmware_read_s16(self->base.cosim, 0x7138u));
-  h35k_cosim_set_dsp_data(self->dsp3, 3, 0x26,
-                          (uint16_t)h35k_firmware_read_s16(self->base.cosim, 0x713Cu));
-  h35k_cosim_set_dsp_data(self->dsp3, 3, 0x2D,
-                          (uint16_t)h35k_firmware_read_s16(self->base.cosim, 0x70C4u));
-  h35k_cosim_set_mailbox(self->dsp3, 1, write_ptr);
-  if (self->spec->mode == H35K_SHIFT_CORE_MODE_STEREO) {
-    h35k_cosim_set_dsp_data(self->dsp3, 3, 0x25, off_r);
-    h35k_cosim_set_dsp_data(self->dsp3, 3, 0x27,
-                            h35k_firmware_read_s16(self->base.cosim, 0x70C8u) != 0 ? 1u : 0u);
-  } else if (self->spec->mode == H35K_SHIFT_CORE_MODE_DIATONIC) {
-    h35k_cosim_set_dsp_data(self->dsp3, 3, 0x0A, (uint16_t)(write_ptr + off_l));
-    h35k_cosim_set_dsp_data(self->dsp3, 3, 0x25, (uint16_t)shortest);
-    h35k_cosim_set_dsp_data(self->dsp3, 3, 0x27, 3u);
-  } else {
-    h35k_cosim_set_dsp_data(self->dsp3, 3, 0x0A,
-                            (uint16_t)(write_ptr + (side == 0 ? off_l : off_r)));
-  }
-  const int mailbox = side == 0 ? 0 : 2;
-
-  self->dsp3_stop_pc = 0;
-  h35k_cosim_set_dsp_pc(self->dsp3, 3, self->spec->dsp3_start_pc);
-  h35k_cosim_set_dsp_freeze(self->dsp3, 3u);
-  for (int f = 0; f < 10000 && !self->dsp3_stop_pc; f++) {
-    if (h35k_firmware_run_silence(self->dsp3, 1) != 0) {
-      break;
-    }
-  }
-  if (!self->dsp3_stop_pc) {
-    fprintf(stderr, "%s: isolated DSP3 did not finish (side %d, PC $%04X)\n",
-            self->spec->effect->name, side, h35k_cosim_dsp_pc(self->dsp3, 3));
-    self->dsp3_failed = 1;
-    return;
-  }
-  /* Stereo returns to $082C without publishing when both inputs are quiet. */
-  if (self->spec->mode != H35K_SHIFT_CORE_MODE_DIATONIC &&
-      self->dsp3_stop_pc == self->spec->dsp3_end_pc) {
-    h35k_cosim_set_mailbox(self->base.cosim, mailbox, h35k_cosim_dsp_data(self->dsp3, 3, 0x1E));
-  }
-}
-
-static void shift_cosim_dsp_hook(void *user, int dsp, uint16_t pc, int64_t tick) {
-  (void)tick;
-  shift_firmware *self = user;
-  if (dsp == 1 && pc == 0x09B6u) {
-    shift_run_dsp3_deglitch(self, 0);
-    if (self->spec->mode == H35K_SHIFT_CORE_MODE_DIATONIC) {
-      self->diatonic_retrack = 1;
-    }
-  } else if (dsp == 2 && pc == 0x09B7u && self->spec->mode != H35K_SHIFT_CORE_MODE_STEREO &&
-             self->spec->mode != H35K_SHIFT_CORE_MODE_DIATONIC) {
-    shift_run_dsp3_deglitch(self, 1);
-  }
-}
-
 static int shift_boot(shift_firmware *self) {
   h35k_cosim_destroy(self->base.cosim);
-  h35k_cosim_destroy(self->dsp3);
   self->base.cosim = shift_boot_one(self->spec, 0);
-  self->dsp3 = NULL;
   self->audio_ready = 0;
-  self->dsp3_failed = 0;
-  self->diatonic_retrack = 0;
   self->base.mdac_scanned = 0u;
   if (self->base.cosim == NULL) {
     return -1;
@@ -187,26 +77,14 @@ static int shift_ensure_audio_mode(shift_firmware *self) {
     return 0;
   }
   h35k_cosim_destroy(self->base.cosim);
-  h35k_cosim_destroy(self->dsp3);
-  self->dsp3 = NULL;
   self->base.cosim = shift_boot_one(self->spec, 1);
   if (self->base.cosim == NULL) {
     return -1;
   }
-  if (self->spec->dsp3_start_pc != 0u) {
-    self->dsp3 = shift_boot_one(self->spec, 1);
-    if (self->dsp3 == NULL) {
-      return -1;
-    }
-    h35k_cosim_set_dsp_freeze(self->dsp3, 7u);
-    for (int addr = 0x3B; addr <= 0x3E; ++addr) {
-      h35k_cosim_set_dsp_data(self->dsp3, 3, addr, 0u);
-    }
-    h35k_cosim_set_dsp_hook(self->dsp3, shift_dsp3_hook, self);
-    h35k_cosim_set_dsp_hook(self->base.cosim, shift_cosim_dsp_hook, self);
-  }
   self->base.mdac_scanned = 0u;
-  h35k_cosim_set_dsp_freeze(self->base.cosim, 4u);
+  if (self->spec->mode == H35K_SHIFT_CORE_MODE_REVERSE) {
+    h35k_cosim_set_dsp_freeze(self->base.cosim, 4u);
+  }
   h35k_cosim_reset_da_phase(self->base.cosim);
   /* Clear boot-PROM leftover words in D_OUT0/D_OUT1. */
   h35k_cosim_set_dsp_data(self->base.cosim, 1, 0, 0u);
@@ -297,6 +175,9 @@ static int shift_words_dual(void *instance, int16_t *words) {
   words[19] = self->base.wet[1];
   words[20] = self->feedback[0];
   words[21] = self->feedback[1];
+  if (self->spec->mode == H35K_SHIFT_CORE_MODE_LAYERED) {
+    words[22] = h35k_firmware_read_s16(self->base.cosim, 0x70C6u) != 0;
+  }
   return 0;
 }
 
@@ -311,7 +192,6 @@ static unsigned shift_factory(void *instance, int *programs, unsigned capacity) 
 
 static int shift_load_program(void *instance, int program, int32_t *values) {
   shift_firmware *self = instance;
-  h35k_cosim_set_dsp_hook(self->base.cosim, NULL, NULL);
   if (h35k_cosim_program_change(self->base.cosim, program) != 0 ||
       h35k_firmware_run_silence(self->base.cosim, 1) != 0) {
     return -1;
@@ -328,12 +208,14 @@ static int shift_conversions(void *instance, int16_t left, int16_t right,
   }
   const int64_t start = (int64_t)h35k_cosim_sample_index(self->base.cosim) * 832;
   int16_t out[2];
-  if (h35k_cosim_run(self->base.cosim, &left, &right, &out[0], &out[1], 1) != 0 ||
-      self->dsp3_failed != 0) {
+  const int diatonic = self->spec->mode == H35K_SHIFT_CORE_MODE_DIATONIC;
+  const int splice = h35k_cosim_mailbox(self->base.cosim, 0);
+  const int pitch = h35k_cosim_mailbox(self->base.cosim, 2);
+  if (h35k_cosim_run(self->base.cosim, &left, &right, &out[0], &out[1], 1) != 0) {
     return -1;
   }
-  if (self->diatonic_retrack != 0) {
-    self->diatonic_retrack = 0;
+  if (diatonic && (splice != h35k_cosim_mailbox(self->base.cosim, 0) ||
+                   pitch != h35k_cosim_mailbox(self->base.cosim, 2))) {
     if (h35k_cosim_nrpn(self->base.cosim, 4, h35k_firmware_read_s16(self->base.cosim, 0x7004u)) !=
         0) {
       return -1;
@@ -372,7 +254,6 @@ static int shift_mix(void *instance, int16_t wet[2], int16_t dry[2]) {
 static void shift_close(void *instance) {
   shift_firmware *self = instance;
   if (self != NULL) {
-    h35k_cosim_destroy(self->dsp3);
     h35k_cosim_destroy(self->base.cosim);
     free(self);
   }
@@ -390,8 +271,6 @@ static const shift_spec k_dualshift_spec = {
     .mode = H35K_SHIFT_CORE_MODE_DUAL,
     .rest_pc1 = 0x09C4u,
     .rest_pc2 = 0x09C7u,
-    .dsp3_start_pc = 0x0844u,
-    .dsp3_end_pc = 0x0875u,
     .nrpn = k_dual_nrpn,
     .address = k_dual_address,
     .factory = h35k_factory_102,
@@ -421,8 +300,6 @@ static const shift_spec k_layeredshift_spec = {
     .mode = H35K_SHIFT_CORE_MODE_LAYERED,
     .rest_pc1 = 0x09C4u,
     .rest_pc2 = 0x09C7u,
-    .dsp3_start_pc = 0x0844u,
-    .dsp3_end_pc = 0x0875u,
     .nrpn = k_dual_nrpn,
     .address = k_dual_address,
     .factory = h35k_factory_101,
@@ -484,8 +361,6 @@ static const shift_spec k_stereoshift_spec = {
     .mode = H35K_SHIFT_CORE_MODE_STEREO,
     .rest_pc1 = 0x09C4u,
     .rest_pc2 = 0x09C7u,
-    .dsp3_start_pc = 0x082Eu,
-    .dsp3_end_pc = 0x0852u,
     .nrpn = k_stereo_nrpn,
     .address = k_stereo_address,
     .factory = h35k_factory_103,
@@ -541,8 +416,6 @@ static const shift_spec k_reverseshift_spec = {
     .mode = H35K_SHIFT_CORE_MODE_REVERSE,
     .rest_pc1 = 0x0901u,
     .rest_pc2 = 0x0902u,
-    .dsp3_start_pc = 0u,
-    .dsp3_end_pc = 0u,
     .nrpn = k_reverse_nrpn,
     .address = k_reverse_address,
     .factory = h35k_factory_104,
@@ -624,8 +497,6 @@ static const shift_spec k_diatonicshift_spec = {
     .mode = H35K_SHIFT_CORE_MODE_DIATONIC,
     .rest_pc1 = 0x09C4u,
     .rest_pc2 = 0x09C7u,
-    .dsp3_start_pc = 0x0832u,
-    .dsp3_end_pc = 0x082Eu,
     .nrpn = k_diatonic_nrpn,
     .address = k_diatonic_address,
     .factory = h35k_factory_100,

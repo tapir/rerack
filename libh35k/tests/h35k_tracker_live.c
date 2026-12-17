@@ -12,6 +12,32 @@ enum { QUIET_FRAMES = 16384 };
 
 #define DEFAULT_VALUE(name, member, label, min, max, value) .member = (value),
 
+static int check_layered_delays(h35k_cosim *board) {
+  static const int delays[][2] = {{30, 40}, {40, 30}, {30, 41}, {41, 30}};
+  for (unsigned j = 0; j < sizeof delays / sizeof delays[0]; ++j) {
+    h35k_layeredshift_setup_raw raw = {H35K_LAYEREDSHIFT_SETUP_KNOBS(DEFAULT_VALUE)};
+    raw.left_delay = delays[j][0];
+    raw.right_delay = delays[j][1];
+    h35k_layeredshift_config config;
+    if (h35k_layeredshift_setup_config(&raw, &config) != 0 ||
+        h35k_cosim_nrpn(board, 5, raw.left_delay) != 0 ||
+        h35k_cosim_nrpn(board, 7, raw.right_delay) != 0 ||
+        h35k_cosim_run(board, NULL, NULL, NULL, NULL, QUIET_FRAMES) != 0) {
+      return -1;
+    }
+    const int split = h35k_cosim_dsp_data(board, 3, 0x27) != 0;
+    if (config.core.stereo_deglitch_both != split ||
+        config.core.deglitch_offset[0] != h35k_cosim_dsp_data(board, 3, 0x20) ||
+        config.core.deglitch_offset[1] != h35k_cosim_dsp_data(board, 3, 0x25)) {
+      fprintf(stderr, "layeredshift: wrong analysis windows at %d/%d ms\n", raw.left_delay,
+              raw.right_delay);
+      return -1;
+    }
+  }
+  printf("layeredshift: shared and separate DSP3 windows match at 10 and 11 ms in both orders\n");
+  return 0;
+}
+
 static int check_quiet(const h35k_cosim *board, int program) {
   const int16_t silence[2] = {0};
   int16_t out[2];
@@ -264,7 +290,8 @@ int main(void) {
         h35k_cosim_load_program(board, program) < 0 ||
         h35k_cosim_host_ram(board, 0x600Au) != (uint16_t)algorithm ||
         h35k_cosim_run(board, NULL, NULL, NULL, NULL, QUIET_FRAMES) != 0 ||
-        check_quiet(board, program) != 0 || check_windows(board, &tests[i]) != 0) {
+        check_quiet(board, program) != 0 || check_windows(board, &tests[i]) != 0 ||
+        (program == 101 && check_layered_delays(board) != 0)) {
       fprintf(stderr, "program %d: tracker check failed\n", program);
       result = EXIT_FAILURE;
     }

@@ -859,8 +859,16 @@ static unsigned check_deglitch(void) {
   /* The forced second correlation window reaches past the normalized samples. */
   const int found = h35k_deglitch_analyze_stereo(&params, delay, 46408u, 51411u, 1, &history,
                                                  &period, &fraction, &splice);
-  const int ok = found == 1 && period == 10 && fraction == 0 && splice == 10;
-  printf("%-18s %s  correlation with a full-scale unnormalized tail\n", "deglitch",
+  const int full_scale = found == 1 && period == 10 && fraction == 0 && splice == 10;
+
+  /* On silence program 100's pitch scan crosses the end of RAM; its splice stays put. */
+  memset(delay, 0, sizeof delay);
+  memset(&history, 0, sizeof history);
+  splice = h35k_deglitch_setup(12, 2, 70, &params);
+  int16_t pitch = splice;
+  const int loud = h35k_deglitch_analyze_diatonic(&params, delay, 0, &history, &splice, &pitch);
+  const int ok = full_scale && !loud && splice == 156 && pitch == 16;
+  printf("%-18s %s  full-scale correlation and silent wrapped pitch search\n", "deglitch",
          ok ? "PASS" : "FAIL");
   return ok ? 0u : 1u;
 }

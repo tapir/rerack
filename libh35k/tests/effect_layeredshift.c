@@ -3,8 +3,7 @@
 #include "h35k_layeredshift.h"
 #include "h35k_layeredshift_setup.h"
 
-/* 4 DSP words + 2 synth words + initial splice + 9 deglitch words + 4 Mix + 2 Feedback codes. */
-#define LAYEREDSHIFT_SETUP_WORDS 22u
+#define LAYEREDSHIFT_SETUP_WORDS 23u
 
 /* A 1,000 ms delay reads 44,000 frames back. */
 #define LAYEREDSHIFT_DELAY_HOLD H35K_EFFECT_HOLD
@@ -63,6 +62,7 @@ static void layeredshift_words(const h35k_layeredshift_config *config, int16_t *
   words[19] = c->mix_wet[1];
   words[20] = (int16_t)c->feedback_code[0];
   words[21] = (int16_t)c->feedback_code[1];
+  words[22] = (int16_t)c->stereo_deglitch_both;
 }
 
 H35K_EFFECT_DEFINE_DA(layeredshift, layeredshift, k_knobs, layeredshift_raw, layeredshift_words,

@@ -34,6 +34,9 @@ void h35k_shift_core_state_init(h35k_shift_core_state *state,
         h35k_shift_kernel_steady_prefix(v, v->base, config->delay_target[ch], v->active_splice);
     state->last_init_splice[ch] = config->initial_splice[ch];
   }
+  /* DSP3's 16-bit startup loop runs 28 ticks per iteration. The voice
+   * DSPs start audio after 8196 frames; the first mailbox follows three BIOs. */
+  state->tracker_clock.wait = H35K_DEGLITCH_BOOT - 8196u;
   state->pitch_period = config->initial_splice[0];
   state->last_low_note = config->low_note;
   state->last_high_note = config->high_note;

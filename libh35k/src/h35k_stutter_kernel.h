@@ -313,7 +313,6 @@ h35k_stutter_kernel_conversions(h35k_stutter_state *state, const h35k_stutter_co
       h35k_da_publish(&right->converter, 1u, right_period, 328,
                       right->out[right->written == 0u ? 0u : 1u], conversions, &count);
   int need_prefix[H35K_CHANNELS] = {0, 0};
-  int from_compute[H35K_CHANNELS] = {0, 0};
 
   /* Right channel (DSP1). */
   {
@@ -342,7 +341,6 @@ h35k_stutter_kernel_conversions(h35k_stutter_state *state, const h35k_stutter_co
       v->out[1] = h35k_crossfade(v->phase, a0, b0);
       if (ramp_done) {
         need_prefix[1] = 1;
-        from_compute[1] = 1;
       } else {
         ramp_tail(v, read_ptr);
       }
@@ -400,6 +398,15 @@ h35k_stutter_kernel_conversions(h35k_stutter_state *state, const h35k_stutter_co
     const int16_t second =
         h35k_mix_sample(v->converter.held, in[0], (int16_t)config->feedback_code, 256);
     state->write_ptr = (uint16_t)(state->write_ptr - 1u);
+    h35k_deglitch_read(&state->tracker_clock, state->delay);
+    int16_t published;
+    const int channel =
+        h35k_deglitch_step(&state->tracker_clock, &state->tracker_history, &config->deglitch,
+                           state->delay, (uint16_t)(state->write_ptr - 1u), config->deglitch_offset,
+                           H35K_DEGLITCH_ALTERNATE, &state->tracker_splice, &published);
+    if (channel >= 0) {
+      state->voice[channel].active_splice = published;
+    }
     state->delay[state->write_ptr] = state->prev_fb_in;
     state->prev_fb_in = (int16_t)h35k_asr64((int32_t)first + second, 1u);
 
@@ -410,7 +417,6 @@ h35k_stutter_kernel_conversions(h35k_stutter_state *state, const h35k_stutter_co
       if (v->ov != 0u) {
         v->ov = 0u;
         need_prefix[0] = 1;
-        from_compute[0] = 1;
       }
     } else if (stage != STAGE_HOLD) {
       v->phase = 0;
@@ -426,12 +432,6 @@ h35k_stutter_kernel_conversions(h35k_stutter_state *state, const h35k_stutter_co
   /* Pitch-tracked splice updates and stage transitions. */
   for (unsigned ch = 0u; ch < H35K_CHANNELS; ch++) {
     h35k_stutter_voice *v = &state->voice[ch];
-    if (from_compute[ch]) {
-      const uint16_t base = (uint16_t)(state->write_ptr + config->deglitch_offset[ch]);
-      (void)h35k_deglitch_analyze(&config->deglitch, state->delay, base, &state->tracker_history,
-                                  &state->tracker_splice);
-      v->active_splice = state->tracker_splice;
-    }
     if (need_prefix[ch]) {
       v->stage = prefix_stage(v, v->active_splice, ch == 0u);
     }

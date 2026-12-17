@@ -25,7 +25,7 @@ typedef struct {
 
 /* Delay 1, Coarse, Low Note, High Note, Source and the Filter 1, Filter 2 and
  * Delay 2 inputs: the smallest set that still overflows. */
-static const splice_turn k_turns[] = {{4u, 0},   {8u, 1200}, {12u, 0}, {13u, 0},
+static const splice_turn k_turns[] = {{4u, 0},   {8u, 1200}, {12u, 1}, {13u, 0},
                                       {14u, 10}, {15u, 14},  {16u, 0}, {18u, 10}};
 
 typedef struct {

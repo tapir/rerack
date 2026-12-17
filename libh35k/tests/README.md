@@ -7,8 +7,8 @@ LSB fails. Some adapters isolate DSPs, patch code, or substitute hardware timing
 `make check-firmware-trace` runs separate [unmodified-ROM checks](../reverse_engineering/FIDELITY.md),
 including native audio comparisons for Long and Dual Digiplex, Dense Room,
 Ultra-Tap, Reverb Factory and Band Delay, plus raw D/A conversion comparisons
-for Reverse Shift. Dual Shift replays native audio from live tap jumps, with
-the native analyzer timing excluded. Separate checks cover the shift family's
+for Reverse Shift. Dual Shift checks both replay from live tap jumps and
+program 611 from rest. Separate checks cover the shift family's
 live splice handoffs, Diatonic Shift's host-controlled retunes, and the
 analyzers in Patch Factory, Multi-Shift and Vocoder.
 
@@ -168,15 +168,17 @@ at Tap Delay 1 wraps the delay memory with every tap and all-pass at maximum.
 
 The shift family (100–104) and Stutter record the DSPs' actual D/A writes as
 latched by the synthesizer edges, from reset converter phase and zero held
-words. Knob delivery is atomic. Where there is a splice finder, the recorder
-freezes the main board's DSP3 and runs it separately on the clean delay
-stretch, preserving filter history and working RAM across searches.
+words. Knob delivery is atomic. The four pitch trackers, Stutter and Patch
+Factory run DSP3 on the same board as the audio DSPs during recording.
 Layered Shift, Dual Shift and Stutter share the last DSP3 result across
 both channels, including rejected searches. Reverse Shift has no splice finder.
 
 `h35k_tracker_live` checks quiet startup and replays the input batches read
 by the unmodified DSP3 across level changes. It compares each result and
-working RAM, not the native scheduling of those searches.
+working RAM. `h35k_dualshift_replay` also compares both converters from the
+first audio frame of program 611 and checks search timing under atomic edits.
+With the real-time host it checks that large steps coincide with delay writes,
+not that the steps occur on the same frame as with atomic controls.
 
 mod factory|one and mod factory|two power up on 122 and 123 at BIO phase 101,
 where DSP1's two A/D reads fall on their own channels and every port access

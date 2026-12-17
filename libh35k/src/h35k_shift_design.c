@@ -26,6 +26,9 @@ void h35k_shift_design_deglitch_delays(h35k_shift_core_config *config, int low_n
 
   const int l_ms = h35k_clamp(left_delay_ms, 0, max_delay_ms);
   const int r_ms = h35k_clamp(right_delay_ms, 0, max_delay_ms);
+  if (config->mode == H35K_SHIFT_CORE_MODE_LAYERED) {
+    config->stereo_deglitch_both = (uint8_t)(l_ms - r_ms > 10 || r_ms - l_ms > 10);
+  }
   const uint16_t right_half =
       (config->mode == H35K_SHIFT_CORE_MODE_DUAL || config->mode == H35K_SHIFT_CORE_MODE_STEREO)
           ? 0x8000u

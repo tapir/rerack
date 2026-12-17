@@ -33,6 +33,7 @@ void h35k_stutter_state_init(h35k_stutter_state *state, const h35k_stutter_confi
     v->synth_w = (uint16_t)config->synth_word[ch];
     v->stage = STAGE_SPLICE;
   }
+  state->tracker_clock.wait = H35K_DEGLITCH_BOOT - 8194u;
   state->prng[0] = 0x01u;
   state->seq_timer = config->seq_period;
   state->seq_active = 1u;

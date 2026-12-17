@@ -55,15 +55,6 @@ static inline void h35k_shift_kernel_sync(h35k_shift_core_state *state,
   }
 }
 
-static inline void h35k_shift_kernel_analyze(h35k_shift_core_state *state,
-                                             const h35k_shift_core_config *config, unsigned ch) {
-  const uint16_t base = (uint16_t)(state->write_ptr + config->deglitch_offset[ch]);
-  /* Layered and Dual publish the same DSP3 result register, not the last jump on this side. */
-  (void)h35k_deglitch_analyze(&config->deglitch, state->delay, base, &state->tracker_history,
-                              &state->tracker_splice);
-  state->voice[ch].active_splice = state->tracker_splice;
-}
-
 static inline int16_t h35k_shift_kernel_feedback_in(int16_t out, int16_t in,
                                                     const h35k_shift_core_config *config,
                                                     unsigned ch) {
@@ -104,6 +95,11 @@ h35k_shift_kernel_conversions(h35k_shift_core_state *state, const h35k_shift_cor
   h35k_shift_kernel_publish(state, 0u, left_period, 64, conversions, &count);
   h35k_shift_kernel_publish(state, 1u, right_period, 72, conversions, &count);
 
+  const int independent = config->mode != H35K_SHIFT_CORE_MODE_REVERSE;
+  if (independent) {
+    h35k_deglitch_read(&state->tracker_clock, state->delay);
+  }
+
   /* The right delay write precedes both tap reads. */
   if (stereo) {
     h35k_da_edges(&state->voice[1].converter, 1u, right_period, 88, conversions, &count);
@@ -114,7 +110,6 @@ h35k_shift_kernel_conversions(h35k_shift_core_state *state, const h35k_shift_cor
 
   /* Left channel (DSP1 $0410) read and stage update. */
   int left_check_prefix = 0;
-  int left_finished_xfade = 0;
   {
     h35k_shift_core_voice *v = &state->voice[0];
     const uint8_t stage = v->stage;
@@ -140,7 +135,6 @@ h35k_shift_kernel_conversions(h35k_shift_core_state *state, const h35k_shift_cor
       if (v->ov != 0u) {
         v->ov = 0u;
         v->stage = H35K_SHIFT_KERNEL_STEADY;
-        left_finished_xfade = 1;
       }
     } else if (stage == H35K_SHIFT_KERNEL_SPLICE) {
       if (reverse) {
@@ -170,7 +164,6 @@ h35k_shift_kernel_conversions(h35k_shift_core_state *state, const h35k_shift_cor
 
   /* Right channel (DSP2 $0411) read and stage update. */
   int right_check_prefix = 0;
-  int right_finished_xfade = 0;
   {
     h35k_shift_core_voice *v = &state->voice[1];
     const uint8_t stage = v->stage;
@@ -199,7 +192,6 @@ h35k_shift_kernel_conversions(h35k_shift_core_state *state, const h35k_shift_cor
       }
       if (v->phase == 0x7FFF) {
         v->stage = H35K_SHIFT_KERNEL_STEADY;
-        right_finished_xfade = 1;
       }
     } else if (stage == H35K_SHIFT_KERNEL_SPLICE) {
       if (reverse) {
@@ -237,39 +229,29 @@ h35k_shift_kernel_conversions(h35k_shift_core_state *state, const h35k_shift_cor
         h35k_shift_kernel_feedback_in(state->voice[0].converter.held, in[0], config, 0u);
     left_fb_in = (int16_t)h35k_asr64((int32_t)left_fb_in + second, 1u);
   }
-  state->delay[left_write] = state->prev_left_fb_in;
   state->left_write_prev = left_write;
   state->write_ptr = (uint16_t)(left_write - glide);
-  state->prev_left_fb_in = left_fb_in;
-
-  /* Pitch-tracked splice updates upon completing a crossfade. */
-  if (!reverse && (left_finished_xfade || right_finished_xfade)) {
+  if (independent) {
+    int16_t published;
+    h35k_deglitch_route route = H35K_DEGLITCH_ALTERNATE;
     if (locked_stereo) {
-      if (left_finished_xfade) {
-        const uint16_t left_base = (uint16_t)(state->write_ptr + config->deglitch_offset[0]);
-        const uint16_t right_base = (uint16_t)(state->write_ptr + config->deglitch_offset[1]);
-        (void)h35k_deglitch_analyze_stereo(&config->deglitch, state->delay, left_base, right_base,
-                                           (int)config->stereo_deglitch_both,
-                                           &state->tracker_history, &state->stereo_period,
-                                           &state->stereo_fraction, &state->voice[0].active_splice);
-      }
+      route = config->stereo_deglitch_both ? H35K_DEGLITCH_STEREO_BOTH : H35K_DEGLITCH_STEREO;
     } else if (config->mode == H35K_SHIFT_CORE_MODE_DIATONIC) {
-      if (left_finished_xfade) {
-        const uint16_t base = (uint16_t)(state->write_ptr + config->deglitch_offset[0]);
-        (void)h35k_deglitch_analyze_diatonic(&config->deglitch, state->delay, base,
-                                             &state->tracker_history,
-                                             &state->voice[0].active_splice, &state->pitch_period);
-      }
-    } else {
-      /* On a shared crossfade boundary the right search takes the history first. */
-      if (right_finished_xfade) {
-        h35k_shift_kernel_analyze(state, config, 1u);
-      }
-      if (left_finished_xfade) {
-        h35k_shift_kernel_analyze(state, config, 0u);
-      }
+      route = H35K_DEGLITCH_DIATONIC;
+    } else if (config->mode == H35K_SHIFT_CORE_MODE_LAYERED && !config->stereo_deglitch_both) {
+      route = H35K_DEGLITCH_PAIRED;
+    }
+    const int channel = h35k_deglitch_step(
+        &state->tracker_clock, &state->tracker_history, &config->deglitch, state->delay,
+        state->write_ptr, config->deglitch_offset, route, &state->tracker_splice, &published);
+    if (channel == 1 && route == H35K_DEGLITCH_DIATONIC) {
+      state->pitch_period = published;
+    } else if (channel >= 0) {
+      state->voice[channel].active_splice = published;
     }
   }
+  state->delay[left_write] = state->prev_left_fb_in;
+  state->prev_left_fb_in = left_fb_in;
 
   /* End-of-steady prefix splice checks (cycles 100..101). */
   if (left_check_prefix) {

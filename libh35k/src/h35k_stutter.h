@@ -111,6 +111,7 @@ typedef struct {
   int16_t delay[H35K_STUTTER_DELAY_WORDS];
   h35k_stutter_voice voice[H35K_CHANNELS];
   h35k_deglitch_history tracker_history;
+  h35k_deglitch_clock tracker_clock;
   int16_t tracker_splice;
   uint16_t write_ptr;
   int16_t prev_fb_in;

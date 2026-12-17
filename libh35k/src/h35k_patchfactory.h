@@ -85,6 +85,7 @@ typedef struct {
   int16_t active_splice;
   int16_t tracker_splice;
   h35k_deglitch_history tracker_history;
+  h35k_deglitch_clock tracker_clock;
   int16_t pitch_out;
   int16_t noise_a;
   int16_t noise_b;

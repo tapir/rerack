@@ -26,6 +26,50 @@ typedef struct {
   int16_t work[H35K_DEGLITCH_WORK_WORDS];
 } h35k_deglitch_history;
 
+typedef struct {
+  h35k_deglitch_params params;
+  int16_t block[64];
+  uint16_t address;
+  uint16_t wait;
+  int16_t position;
+  uint8_t collected;
+  uint8_t channel;
+  uint8_t paired;
+  uint8_t next;
+  int16_t reciprocal;
+  int16_t period;
+  int16_t fraction;
+  uint16_t right_offset;
+} h35k_deglitch_clock;
+
+typedef enum {
+  H35K_DEGLITCH_ALTERNATE,
+  H35K_DEGLITCH_PAIRED,
+  H35K_DEGLITCH_MONO,
+  H35K_DEGLITCH_STEREO,
+  H35K_DEGLITCH_STEREO_BOTH,
+  H35K_DEGLITCH_DIATONIC
+} h35k_deglitch_route;
+
+enum { H35K_DEGLITCH_BOOT = 65536 * 28 / 104 + 3 };
+
+/* Each DSP3 burst straddles the right write: nine words before tick 17,
+ * seven after it, all before the left write at tick 72. */
+static inline void h35k_deglitch_read(h35k_deglitch_clock *clock, const int16_t *delay) {
+  if (clock->wait == 0u && clock->collected != 0u) {
+    const unsigned offset = (unsigned)clock->collected - 1u;
+    for (unsigned i = 0u; i < 9u; ++i) {
+      clock->block[offset + i] = delay[(uint16_t)(clock->address + offset + i)];
+    }
+  }
+}
+
+/* Advance the pitch overlay by one frame, returning the mailbox written or -1. */
+int h35k_deglitch_step(h35k_deglitch_clock *clock, h35k_deglitch_history *history,
+                       const h35k_deglitch_params *params, const int16_t *delay, uint16_t write_ptr,
+                       const uint16_t offsets[2], h35k_deglitch_route route, int16_t *result,
+                       int16_t *published);
+
 /* Populate tracker parameters from Low Note (0..59), High Note (0..4) and
  * Source (0..100). Returns the initial splice length (half of shortest *
  * multiplier). */

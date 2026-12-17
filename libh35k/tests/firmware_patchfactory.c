@@ -162,13 +162,8 @@ static int patchfactory_load_program(void *instance, int program, int32_t *value
 
 static void patchfactory_dsp3_hook(void *user, int dsp, uint16_t pc, int64_t tick) {
   (void)tick;
-  if (dsp != 3) {
-    return;
-  }
-  patchfactory_firmware *self = user;
-  if (pc == 0x08A8u && (int16_t)h35k_cosim_dsp_data(self->dsp3, 3, 0x00) < 0) {
-    h35k_cosim_set_dsp_pc(self->dsp3, 3, 0x08C7u);
-  } else if (pc == 0x086Fu) {
+  if (dsp == 3 && pc == 0x086Fu) {
+    patchfactory_firmware *self = user;
     self->dsp3_done = 1;
     h35k_cosim_set_dsp_freeze(self->dsp3, 7u);
   }
@@ -200,9 +195,6 @@ static int patchfactory_run_dsp3_deglitch(patchfactory_firmware *self) {
   const uint16_t shift_write = h35k_cosim_dsp_data(self->base.cosim, 2, 0x10);
   const uint16_t offset = (uint16_t)h35k_firmware_read_word(self->base.cosim, 0x712Au);
 
-  for (int addr = 0x0C08; addr < 0x1000; addr++) {
-    h35k_cosim_set_dsp_program(self->dsp3, 3, addr, 0u);
-  }
   for (unsigned i = 0u; i < 5u; i++) {
     h35k_cosim_set_dsp_data(
         self->dsp3, 3, (int)(0x28u + i),
@@ -221,7 +213,6 @@ static int patchfactory_run_dsp3_deglitch(patchfactory_firmware *self) {
                           (uint16_t)h35k_firmware_read_word(self->base.cosim, 0x712Eu));
   h35k_cosim_set_dsp_data(self->dsp3, 3, 0x2D,
                           (uint16_t)h35k_firmware_read_word(self->base.cosim, 0x70E4u));
-  h35k_cosim_set_dsp_data(self->dsp3, 3, 0x1E, (uint16_t)h35k_cosim_mailbox(self->base.cosim, 0));
   h35k_cosim_set_mailbox(self->dsp3, 1, shift_write);
 
   self->dsp3_done = 0;

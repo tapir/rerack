@@ -170,9 +170,13 @@ The shift family (100–104) and Stutter record the DSPs' actual D/A writes as
 latched by the synthesizer edges, from reset converter phase and zero held
 words. Knob delivery is atomic. Where there is a splice finder, the recorder
 freezes the main board's DSP3 and runs it separately on the clean delay
-stretch, preserving the decimator's filter history across searches. It
-requires each search to finish before publishing the result through the
-channel's mailbox. Reverse Shift does not use a splice finder.
+stretch, preserving filter history and working RAM across searches.
+Layered Shift, Dual Shift and Stutter share the last DSP3 result across
+both channels, including rejected searches. Reverse Shift has no splice finder.
+
+`h35k_tracker_live` checks quiet startup and replays the input batches read
+by the unmodified DSP3 across level changes. It compares each result and
+working RAM, not the native scheduling of those searches.
 
 mod factory|one and mod factory|two power up on 122 and 123 at BIO phase 101,
 where DSP1's two A/D reads fall on their own channels and every port access

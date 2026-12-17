@@ -6,7 +6,7 @@
 
 #include <string.h>
 
-enum { DEGLITCH_SCALE = 0x0BB0, DEGLITCH_MAX_DEC = 1024 };
+enum { DEGLITCH_SCALE = 0x0BB0 };
 
 static int16_t dot32(const int16_t x[32], const int16_t y[32]) {
   int32_t acc = 0;
@@ -35,19 +35,8 @@ static void correlate_pass(const int16_t *samples, int16_t *lags_out, int16_t co
   }
 }
 
-static int16_t find_splice_n(const int16_t *decimated, unsigned filled, int16_t splice,
-                             int16_t shortest) {
-  int16_t span = (int16_t)((splice >> 2) & ~0x1F);
-  span = (int16_t)(span + 0x20);
-  const unsigned total = (unsigned)(uint16_t)h35k_q15_from_acc(
-      h35k_sat_add_shift(h35k_acc_from_q15(splice, 14u), span, 14u), 0u);
-
-  int16_t work[DEGLITCH_MAX_DEC];
-  memset(work, 0, sizeof work);
-  for (unsigned i = 0u; i < filled && i < DEGLITCH_MAX_DEC; i++) {
-    work[i] = decimated[i];
-  }
-
+static int16_t find_splice(int16_t *work, unsigned total, int16_t span, int16_t splice,
+                           int16_t shortest) {
   int16_t low = 0x7FFF;
   int16_t high = INT16_MIN;
   for (unsigned i = 0u; i < total; i++) {
@@ -76,8 +65,8 @@ static int16_t find_splice_n(const int16_t *decimated, unsigned filled, int16_t 
     }
   }
 
-  /* Center and scale every word through the exact normalized tail. */
-  for (unsigned i = 0u; i < DEGLITCH_MAX_DEC; i++) {
+  /* DSP3 normalizes past the gathered window, reusing the previous search's tail. */
+  for (unsigned i = 0u; i < H35K_MULTISHIFT_WORK_WORDS; i++) {
     int16_t x = h35k_q15_from_acc(h35k_sat_sub_high(h35k_acc_from_high(work[i]), middle), 0u);
     x = h35k_low16(h35k_mul16(x, gain));
     work[i] = h35k_q15_from_acc(h35k_mul16(x, DEGLITCH_SCALE), 1u);
@@ -120,16 +109,14 @@ static int16_t avg4(const int16_t *delay, uint16_t base) {
   return h35k_q15_from_acc(acc, 0u);
 }
 
-static int16_t decimate_and_search(const int16_t *delay, uint16_t write_pos, int16_t window_low,
-                                   int16_t window_high, int hit_low, int16_t splice,
-                                   int16_t shortest) {
+static int16_t decimate_and_search(int16_t *work, const int16_t *delay, uint16_t write_pos,
+                                   int16_t window_low, int16_t window_high, int hit_low,
+                                   int16_t splice, int16_t shortest) {
   int16_t span = (int16_t)((splice >> 2) & ~0x1F);
   span = (int16_t)(span + 0x20);
   const unsigned total = (unsigned)(uint16_t)h35k_q15_from_acc(
       h35k_sat_add_shift(h35k_acc_from_q15(splice, 14u), span, 14u), 0u);
   const unsigned blocks = (total + 3u) / 4u;
-  int16_t dec[DEGLITCH_MAX_DEC];
-  memset(dec, 0, sizeof dec);
 
   int backward = 0;
   uint16_t addr;
@@ -147,38 +134,14 @@ static int16_t decimate_and_search(const int16_t *delay, uint16_t write_pos, int
     const int16_t a1 = avg4(delay, (uint16_t)(addr + 4u));
     const int16_t a2 = avg4(delay, (uint16_t)(addr + 8u));
     const int16_t a3 = avg4(delay, (uint16_t)(addr + 12u));
-    const unsigned pos = 4u * b;
-    if (backward != 0) {
-      if (pos < DEGLITCH_MAX_DEC) {
-        dec[pos] = a3;
-      }
-      if (pos + 1u < DEGLITCH_MAX_DEC) {
-        dec[pos + 1u] = a2;
-      }
-      if (pos + 2u < DEGLITCH_MAX_DEC) {
-        dec[pos + 2u] = a1;
-      }
-      if (pos + 3u < DEGLITCH_MAX_DEC) {
-        dec[pos + 3u] = a0;
-      }
-      addr = (uint16_t)(addr - 16u);
-    } else {
-      if (pos < DEGLITCH_MAX_DEC) {
-        dec[pos] = a0;
-      }
-      if (pos + 1u < DEGLITCH_MAX_DEC) {
-        dec[pos + 1u] = a1;
-      }
-      if (pos + 2u < DEGLITCH_MAX_DEC) {
-        dec[pos + 2u] = a2;
-      }
-      if (pos + 3u < DEGLITCH_MAX_DEC) {
-        dec[pos + 3u] = a3;
-      }
-      addr = (uint16_t)(addr + 16u);
-    }
+    int16_t *const dst = work + 4u * b;
+    dst[0] = backward ? a3 : a0;
+    dst[1] = backward ? a2 : a1;
+    dst[2] = backward ? a1 : a2;
+    dst[3] = backward ? a0 : a3;
+    addr = (uint16_t)(addr + (backward ? -16 : 16));
   }
-  return find_splice_n(dec, blocks * 4u, splice, shortest);
+  return find_splice(work, total, span, splice, shortest);
 }
 
 static int16_t output_mix(const int16_t bus[4], const int16_t gain[4]) {
@@ -251,10 +214,11 @@ static void tick_timers(h35k_multishift_state *state) {
 
 /* One pitch voice: its output from the words at its two taps, then its tap,
  * splice and crossfade moved on. */
-static inline __attribute__((always_inline)) int16_t voice_step(
-    uint16_t *tap_ptr, uint16_t *old_ptr, int16_t *tap_dist, int16_t *tap_frac, int16_t *xfade_pos,
-    int16_t *splice_jump, uint8_t *steady, const h35k_multishift_side_params *sp,
-    const int16_t *delay, const int16_t cur[2], const int16_t old[2], uint16_t next_write) {
+static inline __attribute__((always_inline)) int16_t
+voice_step(uint16_t *tap_ptr, uint16_t *old_ptr, int16_t *tap_dist, int16_t *tap_frac,
+           int16_t *xfade_pos, int16_t *splice_jump, uint8_t *steady,
+           const h35k_multishift_side_params *sp, const int16_t *delay, int16_t *work,
+           const int16_t cur[2], const int16_t old[2], uint16_t next_write) {
   const int16_t pitch_out = *steady != 0u ? pitch_interp(*tap_frac, cur[0], cur[1])
                                           : pitch_xfade(*tap_frac, *xfade_pos, cur, old);
 
@@ -270,8 +234,8 @@ static inline __attribute__((always_inline)) int16_t voice_step(
         h35k_sat_sub_u16((int32_t)(uint16_t)*tap_dist, (uint16_t)sp->window_high);
     if (diff_lo <= 0 || diff_hi >= 0) {
       int16_t splice_len = sp->splice_samples;
-      if (sp->deglitch != 0u && splice_len <= H35K_MULTISHIFT_SPLICE_LIMIT) {
-        splice_len = decimate_and_search(delay, (uint16_t)(next_write - 1u), sp->window_low,
+      if (sp->deglitch != 0u && splice_len > 0 && splice_len <= H35K_MULTISHIFT_SPLICE_LIMIT) {
+        splice_len = decimate_and_search(work, delay, (uint16_t)(next_write - 1u), sp->window_low,
                                          sp->window_high, diff_lo <= 0, splice_len, sp->shortest);
       }
       const int16_t mag = h35k_q15_from_acc(h35k_sat_abs32(h35k_acc_from_high(splice_len)), 0u);
@@ -301,7 +265,7 @@ side_step(h35k_multishift_state *state, const h35k_multishift_side_params *sp, u
   state->pitch_out[s] =
       voice_step(&state->tap_ptr[s], &state->old_ptr[s], &state->tap_dist[s], &state->tap_frac[s],
                  &state->xfade_pos[s], &state->splice_jump[s], &state->steady[s], sp, state->delay,
-                 cur, old, next_write);
+                 state->search_work, cur, old, next_write);
   state->write_pos[s] = next_write;
   state->delay_ptr[s] = (uint16_t)(next_write - sp->fixed_delay);
 }

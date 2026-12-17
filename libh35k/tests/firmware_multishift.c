@@ -169,9 +169,6 @@ static int multishift_run_real_dsp3_deglitch(multishift_firmware *self, uint16_t
   const unsigned total = (uint16_t)((uint32_t)((int32_t)splice + span) >> 2);
 
   h35k_cosim_copy_delay(self->dsp3, self->base.cosim);
-  for (unsigned addr = 0x0D80u; addr <= 0x0FFFu; addr++) {
-    h35k_cosim_set_dsp_program(self->dsp3, 3, (int)addr, 0u);
-  }
 
   uint16_t anchor;
   uint16_t target;

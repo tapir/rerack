@@ -186,7 +186,8 @@ static __attribute__((flatten)) void patchfactory_frame(h35k_patchfactory_state 
   if (enter_splice) {
     const uint16_t analysis_base = (uint16_t)(state->shift_write + config->deglitch_offset);
     (void)h35k_deglitch_analyze(&config->deglitch, state->delay, analysis_base,
-                                &state->tracker_history, &state->active_splice);
+                                &state->tracker_history, &state->tracker_splice);
+    state->active_splice = state->tracker_splice;
   }
 
   out[0] = h35k_mix_sample(wet_l, in[0], config->mix_wet[0], config->mix_dry[0]);
@@ -197,6 +198,8 @@ void h35k_patchfactory_state_init(h35k_patchfactory_state *state,
                                   const h35k_patchfactory_config *config) {
   memset(state, 0, sizeof *state);
   state->delay_ptr = 0x8000u;
+  /* DSP3 $0814..$0816 seeds $1E independently of the host's initial mailbox. */
+  state->tracker_splice = 320 * 16;
   state->active_splice = config->initial_splice;
   state->noise_a = NOISE_A_REST;
   state->noise_b = NOISE_B_REST;

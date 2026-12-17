@@ -189,6 +189,8 @@ int h35k_vocoder_analyze(const int16_t samples[H35K_VOCODER_ANALYSIS_SAMPLES],
   const int16_t excitation = h35k_low16(divide_steps((int32_t)level, scale, 16u));
 
   if (h35k_sat_sub_high(h35k_acc_from_high(peak), gate_threshold) < 0) {
+    /* Gating skips Schur, but DSP3 still sends $0E98..$0EAA from the window at $0DD7. */
+    memcpy(coeff, win + (0x0E98 - 0x0DD7), H35K_VOCODER_POLES * sizeof *coeff);
     *gain_out = 0;
     return 0;
   }
@@ -403,13 +405,8 @@ static inline __attribute__((always_inline)) void vocoder_run(h35k_vocoder_state
       window[i] =
           state->analysis_buf[(state->analysis_pos - offset) & (H35K_VOCODER_RING_WORDS - 1u)];
     }
-    int16_t coeffs[H35K_VOCODER_POLES];
-    int16_t gain = 0;
-    if (h35k_vocoder_analyze(window, config->gate_threshold, config->max_resonance,
-                             config->min_error, coeffs, &gain) != 0) {
-      memcpy(state->k_target, coeffs, sizeof coeffs);
-    }
-    state->gain_target = gain;
+    (void)h35k_vocoder_analyze(window, config->gate_threshold, config->max_resonance,
+                               config->min_error, state->k_target, &state->gain_target);
   }
 
   const int16_t wet_l = state->wet_out[0];

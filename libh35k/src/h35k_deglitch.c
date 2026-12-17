@@ -7,8 +7,9 @@
 
 enum {
   DEGLITCH_CORR_WORDS = 320,
-  DEGLITCH_SAMPLE_WORDS = 664,
   DEGLITCH_WARMUP = 32,
+  DEGLITCH_SAMPLES = DEGLITCH_CORR_WORDS + DEGLITCH_WARMUP,
+  DEGLITCH_SAMPLE_WORDS = H35K_DEGLITCH_WORK_WORDS - DEGLITCH_SAMPLES,
   DEGLITCH_PADDED_WORDS = DEGLITCH_WARMUP + DEGLITCH_SAMPLE_WORDS
 };
 
@@ -210,12 +211,24 @@ static void correlate(const h35k_deglitch_params *params,
   }
 }
 
-static int find_crossing(const int16_t *samples, int start, unsigned count_minus_one,
-                         int16_t *a_out, int16_t *b_out, int *pos_out) {
+/* DSP3's table reads wrap from the end of the sample buffer to its mirrored
+ * boot PROM. Even all-zero RAM has a first falling edge and a later peak. */
+static int16_t scan_word(const int16_t *work, unsigned row) {
+  static const int16_t boot[32] = {
+      -1792,  4,      -1792,  0x0802, 0x7E03, 0x5000, 0x7E0F, 0x5002, 0x2C02, 0x4501, 0x7901,
+      0x1C00, -256,   0x0011, 0x4602, -1792,  0x0014, 0x6601, 0x4602, 0x7D02, -2560,  0x0014,
+      -1792,  0x0800, 0x7F80, 0x7F80, 0x7F80, 0x7F80, 0x7F80, 0x7F80, 0x7F80, 0x7F80,
+  };
+  return row < H35K_DEGLITCH_WORK_WORDS ? work[row] : boot[(row - H35K_DEGLITCH_WORK_WORDS) & 31u];
+}
+
+static int find_crossing(const int16_t *work, int start, unsigned count_minus_one, int16_t *a_out,
+                         int16_t *b_out, int *pos_out) {
   int pos = start;
   for (unsigned i = 0; i <= count_minus_one; i++) {
-    const int16_t a = samples[pos];
-    const int16_t b = samples[pos + 1];
+    const unsigned row = (unsigned)(DEGLITCH_SAMPLES + pos);
+    const int16_t a = scan_word(work, row);
+    const int16_t b = scan_word(work, row + 1u);
     pos++;
     if (h35k_mul16(a, b) <= 0) {
       *a_out = a;
@@ -238,148 +251,11 @@ static int16_t crossing_fraction(int16_t a, int16_t b) {
   return h35k_low16(h35k_acc_from_q15(h35k_low16(acc), 1u));
 }
 
-int h35k_deglitch_analyze(const h35k_deglitch_params *params, const int16_t *delay,
-                          uint16_t start_addr, h35k_deglitch_history *history,
-                          int16_t *splice_out) {
-  if (params->table_words < 11 || params->table_words > 319) {
-    return 0;
-  }
-
-  int16_t padded[DEGLITCH_PADDED_WORDS] = {0};
-  int16_t *const samples = &padded[DEGLITCH_WARMUP];
-  int16_t corr[DEGLITCH_CORR_WORDS] = {0};
-
-  collect_samples(params, delay, start_addr, history, padded);
-
-  const unsigned table_words = (unsigned)params->table_words;
-  const unsigned total = 2u * table_words;
-
-  /* The firmware's peak scan uses a 9-bit loop counter, wrapping counts >= 512. */
-  const unsigned scan_len = ((total - 1u) & 0x1FFu) + 1u;
-  int16_t hi = 0;
-  int16_t lo = 0;
-  for (unsigned i = 0; i < scan_len; i++) {
-    const int16_t s = samples[i];
-    if (s >= hi) {
-      hi = s;
-    } else if (s <= lo) {
-      lo = s;
-    }
-  }
-
-  const int16_t centre =
-      h35k_q15_from_acc(h35k_sat_add_shift(h35k_acc_from_q15(hi, 15u), lo, 15u), 0u);
-  const int16_t half =
-      h35k_q15_from_acc(h35k_sat_sub_shift(h35k_acc_from_q15(hi, 15u), lo, 15u), 0u);
-  if (h35k_sat_sub_high(h35k_acc_from_high(half), params->floor_level) <= 0) {
-    return 0;
-  }
-
-  int32_t recip_acc = 0x3FFF;
-  for (unsigned i = 0; i < 16u; i++) {
-    recip_acc = h35k_div_step(recip_acc, half);
-  }
-  int16_t recip = h35k_low16(recip_acc);
-  if (recip == 0) {
-    recip = 1;
-  }
-
-  for (unsigned i = 0; i <= total + 16u; i++) {
-    int16_t w = h35k_q15_from_acc(h35k_sat_sub_high(h35k_acc_from_high(samples[i]), centre), 0u);
-    w = h35k_low16(h35k_mul16(w, recip));
-    samples[i] = h35k_q15_from_acc(h35k_mul16(w, params->scale), 1u);
-  }
-
-  correlate(params, samples, corr, 0);
-  retain_lag_index(history, table_words);
-
-  const unsigned shortest = (unsigned)(uint16_t)params->shortest;
-  unsigned rise = 0u;
-  unsigned row = 1u;
-  int16_t c = corr[0];
-  int16_t b = 0;
-  for (;;) {
-    if (row >= DEGLITCH_CORR_WORDS) {
-      return 0;
-    }
-    b = corr[row++];
-    if (b < c) {
-      break;
-    }
-    c = b;
-    rise++;
-  }
-
-  const int16_t thresh = h35k_q15_from_acc(h35k_mul16(c, params->threshold), 1u);
-  const int remaining = (int)table_words - 3 - (int)rise - (int)shortest;
-  if (remaining < 0) {
-    return 0;
-  }
-  row += shortest;
-
-  int16_t period = 0;
-  int found = 0;
-  for (unsigned i = 0; i <= (unsigned)remaining; i++) {
-    if (row >= DEGLITCH_CORR_WORDS) {
-      return 0;
-    }
-    const int16_t a = corr[row];
-    if (b >= c && b > a && b >= thresh) {
-      period = (int16_t)(row - 1u - rise);
-      found = 1;
-      break;
-    }
-    c = b;
-    b = a;
-    row++;
-  }
-  if (!found) {
-    return 0;
-  }
-
-  int16_t fraction = 0;
-  int16_t a0 = 0;
-  int16_t b0 = 0;
-  int e = 0;
-  if (find_crossing(samples, 0, (unsigned)(uint16_t)period, &a0, &b0, &e)) {
-    const int second_start = e + period - 2;
-    int16_t c0 = 0;
-    int16_t d0 = 0;
-    int g = 0;
-    if (second_start >= 0 && second_start + 5 < DEGLITCH_SAMPLE_WORDS &&
-        find_crossing(samples, second_start, 3u, &c0, &d0, &g)) {
-      const int16_t f = crossing_fraction(a0, b0);
-      const int16_t h = crossing_fraction(c0, d0);
-      int32_t acc = h35k_acc_from_high((int16_t)g);
-      acc = h35k_sat_add_u16(acc, (uint16_t)h);
-      acc = h35k_sat_sub_high(acc, (int16_t)e);
-      acc = h35k_sat_sub_u16(acc, (uint16_t)f);
-      const int16_t high = h35k_q15_from_acc(acc, 0u);
-      const int16_t low = h35k_low16(acc);
-      int32_t delta = h35k_sat_sub_high(acc, period);
-      delta = h35k_sat_abs32(delta);
-      delta = h35k_sat_sub_shift(delta, 1, 1u);
-      if (delta >= 0) {
-        const int32_t refined = h35k_sat_add_u16(h35k_acc_from_high(high), (uint16_t)low);
-        period = h35k_q15_from_acc(refined, 0u);
-        fraction = h35k_low16(refined);
-      }
-    }
-  }
-
-  const int16_t frac_hi = (int16_t)(((uint16_t)fraction >> 8) & 0xFFu);
-  const int16_t frac_mul = h35k_low16(h35k_mul16(params->multiplier, frac_hi));
-  const int16_t frac_part = h35k_q15_from_acc(h35k_acc_from_q15(frac_mul, 8u), 0u);
-  const int32_t prod = h35k_mul16(params->multiplier, period);
-  *splice_out = h35k_low16(h35k_sat_add_shift(prod, frac_part, 0u));
-  return 1;
-}
-
-static int collect_and_correlate(const h35k_deglitch_params *params, const int16_t *delay,
-                                 uint16_t start_addr, h35k_deglitch_history *history,
-                                 int16_t padded[DEGLITCH_PADDED_WORDS],
-                                 int16_t corr[DEGLITCH_CORR_WORDS], int add_first) {
-  memset(padded, 0, DEGLITCH_PADDED_WORDS * sizeof padded[0]);
+static int16_t collect_and_correlate(const h35k_deglitch_params *params, const int16_t *delay,
+                                     uint16_t start_addr, h35k_deglitch_history *history,
+                                     int16_t left_recip) {
+  int16_t *const padded = &history->work[DEGLITCH_CORR_WORDS];
+  int16_t *const corr = history->work;
   collect_samples(params, delay, start_addr, history, padded);
   int16_t *const samples = &padded[DEGLITCH_WARMUP];
 
@@ -401,17 +277,19 @@ static int collect_and_correlate(const h35k_deglitch_params *params, const int16
       h35k_q15_from_acc(h35k_sat_add_shift(h35k_acc_from_q15(hi, 15u), lo, 15u), 0u);
   const int16_t half =
       h35k_q15_from_acc(h35k_sat_sub_shift(h35k_acc_from_q15(hi, 15u), lo, 15u), 0u);
-  if (h35k_sat_sub_high(h35k_acc_from_high(half), params->floor_level) <= 0) {
+  /* Stereo $0845 still accumulates a quiet right window using the left reciprocal. */
+  int16_t recip = left_recip;
+  if (half > params->floor_level) {
+    int32_t recip_acc = 0x3FFF;
+    for (unsigned i = 0; i < 16u; i++) {
+      recip_acc = h35k_div_step(recip_acc, half);
+    }
+    recip = h35k_low16(recip_acc);
+    if (recip == 0) {
+      recip = 1;
+    }
+  } else if (recip == 0) {
     return 0;
-  }
-
-  int32_t recip_acc = 0x3FFF;
-  for (unsigned i = 0; i < 16u; i++) {
-    recip_acc = h35k_div_step(recip_acc, half);
-  }
-  int16_t recip = h35k_low16(recip_acc);
-  if (recip == 0) {
-    recip = 1;
   }
 
   for (unsigned i = 0; i <= total + 16u; i++) {
@@ -420,168 +298,52 @@ static int collect_and_correlate(const h35k_deglitch_params *params, const int16
     samples[i] = h35k_q15_from_acc(h35k_mul16(w, params->scale), 1u);
   }
 
-  correlate(params, samples, corr, add_first);
+  correlate(params, samples, corr, left_recip != 0);
   retain_lag_index(history, table_words);
-  return 1;
+  return recip;
 }
 
-int h35k_deglitch_analyze_stereo(const h35k_deglitch_params *params, const int16_t *delay,
-                                 uint16_t left_start, uint16_t right_start, int both_channels,
-                                 h35k_deglitch_history *history, int16_t *period_io,
-                                 int16_t *fraction_io, int16_t *splice_out) {
-  if (params->table_words < 11 || params->table_words > 319) {
-    return 0;
-  }
-
-  int16_t padded[DEGLITCH_PADDED_WORDS];
-  const int16_t *const samples = &padded[DEGLITCH_WARMUP];
-  int16_t corr[DEGLITCH_CORR_WORDS] = {0};
-
-  const int left_ok = collect_and_correlate(params, delay, left_start, history, padded, corr, 0);
-  if (!left_ok || both_channels != 0) {
-    const int right_ok =
-        collect_and_correlate(params, delay, right_start, history, padded, corr, left_ok ? 1 : 0);
-    if (!left_ok && !right_ok) {
-      return 0;
-    }
-  }
-
-  const unsigned table_words = (unsigned)params->table_words;
-  const unsigned shortest = (unsigned)(uint16_t)params->shortest;
-
-  unsigned rise = 0u;
+static int search_peak(int16_t *work, unsigned table_words, unsigned shortest, int16_t threshold,
+                       int strongest, int16_t *period_out) {
   unsigned row = 1u;
-  int16_t c = corr[0];
-  int16_t b = 0;
-  for (;;) {
-    if (row >= DEGLITCH_CORR_WORDS) {
-      break;
-    }
-    b = corr[row++];
-    if (b < c) {
-      break;
-    }
+  int16_t c = work[0];
+  int16_t b = scan_word(work, row++);
+  while (b >= c) {
     c = b;
-    rise++;
+    b = scan_word(work, row++);
   }
-
-  const int16_t thresh = h35k_q15_from_acc(h35k_mul16(c, params->threshold), 1u);
-  const int remaining = (int)table_words - 3 - (int)rise - (int)shortest;
-  int16_t period = *period_io;
-  if (remaining >= 0) {
-    row += shortest;
-    int16_t best = 0;
-    for (unsigned i = 0; i <= (unsigned)remaining && row < DEGLITCH_CORR_WORDS; i++) {
-      const int16_t a = corr[row];
-      if (b >= c && b > a && b >= thresh && b >= best) {
-        period = (int16_t)(row - 1u - rise);
-        best = b;
-      }
-      c = b;
-      b = a;
-      row++;
-    }
-  }
-
-  /* $0212 computes the splice ($0B34) before refining ($0A93), so the fraction
-   * refined here applies to the next pass. */
-  int16_t fraction = *fraction_io;
-  const int16_t frac_hi = (int16_t)(((uint16_t)fraction >> 8) & 0xFFu);
-  const int16_t frac_mul = h35k_low16(h35k_mul16(params->multiplier, frac_hi));
-  const int16_t frac_part = h35k_q15_from_acc(h35k_acc_from_q15(frac_mul, 8u), 0u);
-  const int32_t prod = h35k_mul16(params->multiplier, period);
-  *splice_out = h35k_low16(h35k_sat_add_shift(prod, frac_part, 0u));
-
-  int16_t a0 = 0;
-  int16_t b0 = 0;
-  int e = 0;
-  if (find_crossing(samples, 0, (unsigned)(uint16_t)period & 0x1FFu, &a0, &b0, &e)) {
-    const int second_start = e + period - 2;
-    int16_t c0 = 0;
-    int16_t d0 = 0;
-    int g = 0;
-    /* A near-zero previous lag can reach back into the unnormalized IIR warmup. */
-    if (second_start >= -DEGLITCH_WARMUP && second_start + 5 < DEGLITCH_SAMPLE_WORDS &&
-        find_crossing(samples, second_start, 3u, &c0, &d0, &g)) {
-      const int16_t f = crossing_fraction(a0, b0);
-      const int16_t h = crossing_fraction(c0, d0);
-      int32_t acc = h35k_acc_from_high((int16_t)g);
-      acc = h35k_sat_add_u16(acc, (uint16_t)h);
-      acc = h35k_sat_sub_high(acc, (int16_t)e);
-      acc = h35k_sat_sub_u16(acc, (uint16_t)f);
-      const int16_t high = h35k_q15_from_acc(acc, 0u);
-      const int16_t low = h35k_low16(acc);
-      int32_t delta = h35k_sat_sub_high(acc, period);
-      delta = h35k_sat_abs32(delta);
-      delta = h35k_sat_sub_shift(delta, 1, 1u);
-      if (delta >= 0) {
-        const int32_t refined = h35k_sat_add_u16(h35k_acc_from_high(high), (uint16_t)low);
-        period = h35k_q15_from_acc(refined, 0u);
-        fraction = h35k_low16(refined);
-      } else {
-        fraction = 0;
-      }
-    } else {
-      fraction = 0;
-    }
-  } else {
-    fraction = 0;
-  }
-
-  *period_io = period;
-  *fraction_io = fraction;
-  return 1;
-}
-
-static int search_first_peak(int16_t corr[DEGLITCH_CORR_WORDS], unsigned table_words,
-                             unsigned shortest, int16_t threshold, int16_t *period_out) {
-  unsigned rise = 0u;
-  unsigned row = 1u;
-  int16_t c = corr[0];
-  int16_t b = 0;
-  for (;;) {
-    if (row >= DEGLITCH_CORR_WORDS) {
-      return 0;
-    }
-    b = corr[row++];
-    if (b < c) {
-      break;
-    }
-    c = b;
-    rise++;
-  }
-
+  const unsigned rise = row - 2u;
   const int16_t thresh = h35k_q15_from_acc(h35k_mul16(c, threshold), 1u);
-  const int remaining = (int)table_words - 3 - (int)rise - (int)shortest;
-  if (remaining < 0) {
-    return 0;
-  }
+  /* BANZ decrements only AR0's low nine bits, including on underflow. */
+  const unsigned remaining = (table_words - 3u - rise - shortest) & 0x1FFu;
   row += shortest;
-
-  for (unsigned i = 0; i <= (unsigned)remaining; i++) {
-    if (row >= DEGLITCH_CORR_WORDS) {
-      return 0;
-    }
-    const int16_t a = corr[row];
-    if (b >= c && b > a && b >= thresh) {
-      corr[row - 1u] = 0x7FFF;
+  int found = 0;
+  int16_t best = 0;
+  for (unsigned i = 0; i <= remaining; i++, row++) {
+    const int16_t a = scan_word(work, row);
+    if (b >= c && b > a && b >= thresh && (!strongest || b >= best)) {
+      if (row <= H35K_DEGLITCH_WORK_WORDS) {
+        work[row - 1u] = INT16_MAX;
+      }
       *period_out = (int16_t)(row - 1u - rise);
-      return 1;
+      if (!strongest) {
+        return 1;
+      }
+      found = 1;
+      best = b;
     }
     c = b;
     b = a;
-    row++;
   }
-  return 0;
+  return found;
 }
 
-static int refine_period(const int16_t samples[DEGLITCH_SAMPLE_WORDS], int16_t *period_io,
-                         int16_t *fraction_out) {
+static int refine_period(const int16_t *work, int16_t *period_io, int16_t *fraction_out) {
   int16_t period = *period_io;
   int16_t a0 = 0;
   int16_t b0 = 0;
   int e = 0;
-  if (!find_crossing(samples, 0, (unsigned)(uint16_t)period, &a0, &b0, &e)) {
+  if (!find_crossing(work, 0, (unsigned)(uint16_t)period & 0x1FFu, &a0, &b0, &e)) {
     *fraction_out = 0;
     return 0;
   }
@@ -589,8 +351,7 @@ static int refine_period(const int16_t samples[DEGLITCH_SAMPLE_WORDS], int16_t *
   int16_t c0 = 0;
   int16_t d0 = 0;
   int g = 0;
-  if (second_start < 0 || second_start + 5 >= DEGLITCH_SAMPLE_WORDS ||
-      !find_crossing(samples, second_start, 3u, &c0, &d0, &g)) {
+  if (second_start < -DEGLITCH_WARMUP || !find_crossing(work, second_start, 3u, &c0, &d0, &g)) {
     *fraction_out = 0;
     return 0;
   }
@@ -623,6 +384,51 @@ static int16_t scale_splice(int16_t multiplier, int16_t period, int16_t fraction
   return h35k_low16(h35k_sat_add_shift(prod, frac_part, 0u));
 }
 
+int h35k_deglitch_analyze(const h35k_deglitch_params *params, const int16_t *delay,
+                          uint16_t start_addr, h35k_deglitch_history *history,
+                          int16_t *splice_out) {
+  if (params->table_words < 11 || params->table_words > 319) {
+    return 0;
+  }
+
+  if (!collect_and_correlate(params, delay, start_addr, history, 0)) {
+    return 0;
+  }
+  int16_t period = 0;
+  if (!search_peak(history->work, (unsigned)params->table_words,
+                   (unsigned)(uint16_t)params->shortest, params->threshold, 0, &period)) {
+    return 0;
+  }
+  int16_t fraction = 0;
+  (void)refine_period(history->work, &period, &fraction);
+  *splice_out = scale_splice(params->multiplier, period, fraction);
+  return 1;
+}
+
+int h35k_deglitch_analyze_stereo(const h35k_deglitch_params *params, const int16_t *delay,
+                                 uint16_t left_start, uint16_t right_start, int both_channels,
+                                 h35k_deglitch_history *history, int16_t *period_io,
+                                 int16_t *fraction_io, int16_t *splice_out) {
+  if (params->table_words < 11 || params->table_words > 319) {
+    return 0;
+  }
+
+  const int16_t left_recip = collect_and_correlate(params, delay, left_start, history, 0);
+  if ((!left_recip || both_channels) &&
+      !collect_and_correlate(params, delay, right_start, history, left_recip)) {
+    return 0;
+  }
+
+  int16_t period = *period_io;
+  (void)search_peak(history->work, (unsigned)params->table_words,
+                    (unsigned)(uint16_t)params->shortest, params->threshold, 1, &period);
+  /* $0212 publishes before refinement, so the fraction applies to the next pass. */
+  *splice_out = scale_splice(params->multiplier, period, *fraction_io);
+  (void)refine_period(history->work, &period, fraction_io);
+  *period_io = period;
+  return 1;
+}
+
 int h35k_deglitch_analyze_diatonic(const h35k_deglitch_params *params, const int16_t *delay,
                                    uint16_t start_addr, h35k_deglitch_history *history,
                                    int16_t *splice_out, int16_t *pitch_out) {
@@ -630,27 +436,22 @@ int h35k_deglitch_analyze_diatonic(const h35k_deglitch_params *params, const int
     return 0;
   }
 
-  int16_t padded[DEGLITCH_PADDED_WORDS];
-  const int16_t *const samples = &padded[DEGLITCH_WARMUP];
-  int16_t corr[DEGLITCH_CORR_WORDS] = {0};
-
   h35k_deglitch_params wide = *params;
   wide.shortest = 3;
-  if (!collect_and_correlate(&wide, delay, start_addr, history, padded, corr, 0)) {
-    return 0;
-  }
-
+  const int loud = collect_and_correlate(&wide, delay, start_addr, history, 0) != 0;
+  const int16_t *const work = history->work;
   const unsigned table_words = (unsigned)params->table_words;
   int16_t period = 0;
   int16_t fraction = 0;
-  if (search_first_peak(corr, table_words, (unsigned)(uint16_t)params->shortest, params->threshold,
-                        &period)) {
-    (void)refine_period(samples, &period, &fraction);
+  if (loud && search_peak(history->work, table_words, (unsigned)(uint16_t)params->shortest,
+                          params->threshold, 0, &period)) {
+    (void)refine_period(work, &period, &fraction);
     *splice_out = scale_splice(params->multiplier, period, fraction);
   }
-  if (search_first_peak(corr, table_words, 3u, params->threshold, &period) &&
-      refine_period(samples, &period, &fraction)) {
+  /* $0855 skips the splice on a quiet window, but not the pitch search at $0869. */
+  if (search_peak(history->work, table_words, 3u, params->threshold, 0, &period) &&
+      refine_period(work, &period, &fraction)) {
     *pitch_out = scale_splice(params->multiplier, period, fraction);
   }
-  return 1;
+  return loud;
 }

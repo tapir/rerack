@@ -5,10 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define LIVE_WARMUP 19000u
-#define LIVE_FRAMES 26000u
-/* Stop before the replayed voice starts its next native splice search. */
-#define REPLAY_FRAMES 128u
+#define JUMP_TIMEOUT 7000u
 
 static const uint16_t k_jump_pc[2] = {0x09E0, 0x0A01};
 static const uint16_t k_fade_pc[2] = {0x0971, 0x098E};
@@ -21,6 +18,7 @@ typedef struct {
   const h35k_cosim *board;
   unsigned jumped;
   unsigned blended;
+  int zero_lag;
 } splice_trace;
 
 static void observe_splice(void *user, int dsp, uint16_t pc, int64_t tick) {
@@ -30,7 +28,8 @@ static void observe_splice(void *user, int dsp, uint16_t pc, int64_t tick) {
   }
   splice_trace *trace = user;
   const unsigned ch = (unsigned)(dsp - 1);
-  if (pc == k_jump_pc[ch] && h35k_cosim_dsp_data(trace->board, dsp, 0x0D) != 0u) {
+  if (pc == k_jump_pc[ch] &&
+      (h35k_cosim_dsp_data(trace->board, dsp, 0x0D) == 0u) == trace->zero_lag) {
     trace->jumped |= 1u << ch;
   } else if (pc == k_fade_pc[ch]) {
     const uint16_t phase = h35k_cosim_dsp_data(trace->board, dsp, k_phase[ch]);
@@ -124,16 +123,21 @@ static int compare(const h35k_cosim *board, unsigned frame, int64_t start, unsig
   return 0;
 }
 
-static int replay_splices(h35k_cosim *board, splice_trace *trace) {
+static int replay_splices(h35k_cosim *board, splice_trace *trace, int program) {
+  const int glitch = program == 611;
+  /* On 102 stop before the next search. On 611 let the taps wrap through a full delay line. */
+  const unsigned warmup = glitch ? H35K_SHIFT_CORE_DELAY_WORDS / 2u : 19000u;
+  const unsigned replay_frames = glitch ? H35K_SHIFT_CORE_DELAY_WORDS : 128u;
+  const unsigned limit = warmup + 2u * replay_frames + JUMP_TIMEOUT;
   const h35k_dualshift_setup_raw raw = {.left_mix = 100,
                                         .right_mix = 100,
                                         .left_pitch = 1200,
-                                        .left_delay = 25,
-                                        .right_pitch = 700,
-                                        .right_delay = 25,
-                                        .low_note = 12,
-                                        .high_note = 2,
-                                        .source = 94,
+                                        .left_delay = glitch ? 0 : 25,
+                                        .right_pitch = glitch ? -1200 : 700,
+                                        .right_delay = glitch ? 0 : 25,
+                                        .low_note = glitch ? 46 : 12,
+                                        .high_note = glitch ? 0 : 2,
+                                        .source = glitch ? 95 : 94,
                                         .sustain = 1};
   h35k_dualshift_config config;
   if (h35k_dualshift_setup_config(&raw, &config) != 0) {
@@ -145,8 +149,8 @@ static int replay_splices(h35k_cosim *board, splice_trace *trace) {
         h35k_cosim_dsp_data(board, dsp, 0x41) != (uint16_t)config.core.delay_target[ch] ||
         h35k_cosim_dsp_data(board, dsp, 0x42) != (uint16_t)config.core.splice_step[ch] ||
         h35k_cosim_dsp_data(board, dsp, 0x47) != config.core.glide) {
-      fprintf(stderr, "dualshift replay: native config differs from program 102 on channel %d\n",
-              ch);
+      fprintf(stderr, "dualshift replay: native config differs from program %d on channel %d\n",
+              program, ch);
       return -1;
     }
   }
@@ -154,15 +158,15 @@ static int replay_splices(h35k_cosim *board, splice_trace *trace) {
   h35k_dualshift_state native;
   int16_t prior_left = 0;
   unsigned lanes = 0, remaining = 0, replayed = 0, blended = 0, checked[2] = {0};
-  for (unsigned f = 0; f < LIVE_FRAMES && replayed != 3u; ++f) {
+  for (unsigned f = 0; f < limit && replayed != 3u; ++f) {
     const int64_t start = (int64_t)h35k_cosim_sample_index(board) * H35K_DA_FRAME_EIGHTHS;
-    if (remaining == 0u && f >= LIVE_WARMUP) {
+    if (remaining == 0u && f >= warmup) {
       lanes = trace->jumped & ~replayed;
       if (lanes != 0u) {
         if (seed_replay(&native, &config, board, start, prior_left) != 0) {
           return -1;
         }
-        remaining = REPLAY_FRAMES;
+        remaining = replay_frames;
       }
     }
     const uint32_t a = 1664525u * (f + 1u) + 1013904223u;
@@ -188,18 +192,20 @@ static int replay_splices(h35k_cosim *board, splice_trace *trace) {
       }
     }
   }
-  if (replayed != 3u || blended != 3u || checked[0] < REPLAY_FRAMES || checked[1] < REPLAY_FRAMES) {
+  const unsigned min_right = glitch ? replay_frames / 4u : replay_frames;
+  if (replayed != 3u || blended != (glitch ? 0u : 3u) || checked[0] < replay_frames ||
+      checked[1] < min_right) {
     fprintf(stderr, "dualshift replay: covered %#x, blended %#x, wet words %u/%u\n", replayed,
             blended, checked[0], checked[1]);
     return -1;
   }
-  printf("dualshift replay: ROM timestamps and wet words matched for the first %u crossfade frames "
+  printf("dualshift %d: ROM timestamps and wet words matched for %u frames "
          "on each side (%u/%u nonzero words)\n",
-         REPLAY_FRAMES, checked[0], checked[1]);
+         program, replay_frames, checked[0], checked[1]);
   return 0;
 }
 
-int main(void) {
+static int replay_program(int program) {
   h35k_cosim_config cfg;
   h35k_cosim_config_default(&cfg);
   cfg.bio_phase = 90;
@@ -207,15 +213,17 @@ int main(void) {
   h35k_cosim *board = h35k_cosim_create(&cfg);
   int ok = 0;
   if (board != NULL && h35k_cosim_boot(board, 5 * H35K_DEVICE_RATE) == 0 &&
-      h35k_cosim_load_program(board, 102) >= 0 && h35k_cosim_host_ram(board, 0x600Au) == 102u) {
-    splice_trace trace = {.board = board};
+      h35k_cosim_load_program(board, program) >= 0 && h35k_cosim_host_ram(board, 0x600Au) == 102u) {
+    splice_trace trace = {.board = board, .zero_lag = program == 611};
     h35k_cosim_set_dsp_hook(board, observe_splice, &trace);
-    ok = replay_splices(board, &trace) == 0;
+    ok = replay_splices(board, &trace, program) == 0;
     h35k_cosim_set_dsp_hook(board, NULL, NULL);
   }
   h35k_cosim_destroy(board);
   if (!ok) {
-    fprintf(stderr, "dualshift: post-splice replay failed\n");
+    fprintf(stderr, "dualshift %d: post-splice replay failed\n", program);
   }
-  return ok ? EXIT_SUCCESS : EXIT_FAILURE;
+  return ok;
 }
+
+int main(void) { return replay_program(102) && replay_program(611) ? EXIT_SUCCESS : EXIT_FAILURE; }

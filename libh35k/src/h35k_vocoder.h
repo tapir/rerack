@@ -88,9 +88,8 @@ typedef struct {
   uint8_t glide_half; /* 0..1 */
 } h35k_vocoder_state;
 
-/* 19-pole Schur LPC analysis on 512 decimated samples. Writes 19 reflection
- * coefficients (when peak >= gate_threshold) and excitation gain; returns 1
- * when active or 0 when gated (gain = 0, coeff untouched). */
+/* Writes the 19 DSP3 targets and gain. Returns 1 for Schur coefficients, or
+ * 0 for a gated window (windowed samples and zero gain). */
 int h35k_vocoder_analyze(const int16_t samples[H35K_VOCODER_ANALYSIS_SAMPLES],
                          int16_t gate_threshold, int16_t max_resonance, int16_t min_error,
                          int16_t coeff[H35K_VOCODER_POLES], int16_t *gain_out);

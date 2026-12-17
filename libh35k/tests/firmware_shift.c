@@ -39,9 +39,8 @@ typedef struct {
   h35k_firmware_base base;
   const shift_spec *spec;
   h35k_cosim *dsp3;
-  int dsp3_done;
+  uint16_t dsp3_stop_pc;
   int dsp3_failed;
-  int dsp3_loud;
   int diatonic_retrack;
   int audio_ready;
   int16_t feedback[2];
@@ -75,30 +74,13 @@ static void shift_dsp3_hook(void *user, int dsp, uint16_t pc, int64_t tick) {
     return;
   }
   shift_firmware *self = user;
-  if ((pc == 0x0900u || pc == 0x0910u) && self->spec->mode == H35K_SHIFT_CORE_MODE_STEREO) {
-    for (int addr = 0x0D68; addr < 0x1000; addr++) {
-      h35k_cosim_set_dsp_program(self->dsp3, 3, addr, 0u);
-    }
-  } else if (self->spec->mode == H35K_SHIFT_CORE_MODE_STEREO && pc == 0x08A3u &&
-             (int16_t)h35k_cosim_dsp_data(self->dsp3, 3, 0x00) < 0) {
-    h35k_cosim_set_dsp_pc(self->dsp3, 3, 0x08C5u);
-  } else if (self->spec->mode != H35K_SHIFT_CORE_MODE_STEREO && pc == 0x08A8u &&
-             (int16_t)h35k_cosim_dsp_data(self->dsp3, 3, 0x00) < 0) {
-    /* Return cleanly from $0880 ("not found") when 9-bit AR0 would underflow. */
-    h35k_cosim_set_dsp_pc(self->dsp3, 3, 0x08C7u);
-  } else if (self->spec->mode == H35K_SHIFT_CORE_MODE_DIATONIC && pc == 0x0857u) {
-    self->dsp3_loud = 1;
-  } else if (self->spec->mode == H35K_SHIFT_CORE_MODE_DIATONIC && pc == 0x0869u &&
-             !self->dsp3_loud) {
-    self->dsp3_done = 1;
-    h35k_cosim_set_dsp_freeze(self->dsp3, 7u);
-  } else if (self->spec->mode == H35K_SHIFT_CORE_MODE_DIATONIC && pc == 0x0B46u) {
+  if (self->spec->mode == H35K_SHIFT_CORE_MODE_DIATONIC && pc == 0x0B46u) {
     h35k_cosim_set_mailbox(self->base.cosim, 0, h35k_cosim_dsp_data(self->dsp3, 3, 0x1E));
   } else if (self->spec->mode == H35K_SHIFT_CORE_MODE_DIATONIC && pc == 0x0B4Eu) {
     h35k_cosim_set_mailbox(self->base.cosim, 2, h35k_cosim_dsp_data(self->dsp3, 3, 0x1E));
   } else if (pc == self->spec->dsp3_end_pc ||
              (self->spec->mode == H35K_SHIFT_CORE_MODE_STEREO && pc == 0x082Cu)) {
-    self->dsp3_done = 1;
+    self->dsp3_stop_pc = pc;
     h35k_cosim_set_dsp_freeze(self->dsp3, 7u);
   }
 }
@@ -114,9 +96,6 @@ static void shift_run_dsp3_deglitch(shift_firmware *self, int side) {
   const uint16_t off_r = (uint16_t)h35k_firmware_read_s16(self->base.cosim, 0x711Eu);
   const int16_t shortest = (int16_t)h35k_firmware_read_s16(self->base.cosim, 0x7130u);
 
-  for (int addr = 0x0C08; addr < 0x1000; addr++) {
-    h35k_cosim_set_dsp_program(self->dsp3, 3, addr, 0u);
-  }
   for (unsigned i = 0u; i < 5u; i++) {
     h35k_cosim_set_dsp_data(
         self->dsp3, 3, (int)(0x28u + i),
@@ -143,30 +122,29 @@ static void shift_run_dsp3_deglitch(shift_firmware *self, int side) {
     h35k_cosim_set_dsp_data(self->dsp3, 3, 0x0A, (uint16_t)(write_ptr + off_l));
     h35k_cosim_set_dsp_data(self->dsp3, 3, 0x25, (uint16_t)shortest);
     h35k_cosim_set_dsp_data(self->dsp3, 3, 0x27, 3u);
-    self->dsp3_loud = 0;
   } else {
     h35k_cosim_set_dsp_data(self->dsp3, 3, 0x0A,
                             (uint16_t)(write_ptr + (side == 0 ? off_l : off_r)));
   }
   const int mailbox = side == 0 ? 0 : 2;
-  h35k_cosim_set_dsp_data(self->dsp3, 3, 0x1E,
-                          (uint16_t)h35k_cosim_mailbox(self->base.cosim, mailbox));
 
-  self->dsp3_done = 0;
+  self->dsp3_stop_pc = 0;
   h35k_cosim_set_dsp_pc(self->dsp3, 3, self->spec->dsp3_start_pc);
   h35k_cosim_set_dsp_freeze(self->dsp3, 3u);
-  for (int f = 0; f < 10000 && !self->dsp3_done; f++) {
+  for (int f = 0; f < 10000 && !self->dsp3_stop_pc; f++) {
     if (h35k_firmware_run_silence(self->dsp3, 1) != 0) {
       break;
     }
   }
-  if (!self->dsp3_done) {
+  if (!self->dsp3_stop_pc) {
     fprintf(stderr, "%s: isolated DSP3 did not finish (side %d, PC $%04X)\n",
             self->spec->effect->name, side, h35k_cosim_dsp_pc(self->dsp3, 3));
     self->dsp3_failed = 1;
     return;
   }
-  if (self->spec->mode != H35K_SHIFT_CORE_MODE_DIATONIC) {
+  /* Stereo returns to $082C without publishing when both inputs are quiet. */
+  if (self->spec->mode != H35K_SHIFT_CORE_MODE_DIATONIC &&
+      self->dsp3_stop_pc == self->spec->dsp3_end_pc) {
     h35k_cosim_set_mailbox(self->base.cosim, mailbox, h35k_cosim_dsp_data(self->dsp3, 3, 0x1E));
   }
 }

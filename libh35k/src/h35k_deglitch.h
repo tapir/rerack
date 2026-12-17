@@ -18,9 +18,12 @@ typedef struct {
   int16_t floor_level; /* minimum half-range (100) */
 } h35k_deglitch_params;
 
+enum { H35K_DEGLITCH_WORK_WORDS = 0x1000 - 0x0C08 };
+
 typedef struct {
   int16_t input[2];
   int16_t output[2];
+  int16_t work[H35K_DEGLITCH_WORK_WORDS];
 } h35k_deglitch_history;
 
 /* Populate tracker parameters from Low Note (0..59), High Note (0..4) and
@@ -42,7 +45,7 @@ int h35k_deglitch_analyze(const h35k_deglitch_params *params, const int16_t *del
 
 /* Stereo Shift ($0212) variant: correlates left, and when both_channels is
  * nonzero (or left is below floor) also correlates right, adding into the
- * shared correlation row when both are active. Finds the highest peak above
+ * shared row even for a quiet right input. Finds the highest peak above
  * threshold, computes the splice from (period, fraction), then refines
  * (*period_io, *fraction_io) for the following pass. */
 int h35k_deglitch_analyze_stereo(const h35k_deglitch_params *params, const int16_t *delay,

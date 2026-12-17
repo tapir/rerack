@@ -83,6 +83,7 @@ typedef struct {
   int16_t crossfade;
   int16_t splice;
   int16_t active_splice;
+  int16_t tracker_splice;
   h35k_deglitch_history tracker_history;
   int16_t pitch_out;
   int16_t noise_a;

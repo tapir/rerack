@@ -68,6 +68,7 @@ typedef struct {
   int16_t pitch_period;
   uint8_t last_low_note;
   uint8_t last_high_note;
+  int16_t tracker_splice;
   h35k_da_output output;
 } h35k_shift_core_state;
 

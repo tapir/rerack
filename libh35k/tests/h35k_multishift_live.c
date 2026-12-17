@@ -379,7 +379,17 @@ static int16_t replay_search(search_live *live, unsigned side) {
   }
   /* Both rates stay zero: the rate only steps the tap distance, and the search
    * runs on the frame the distance leaves the window's low edge. */
+  /* Reset tap positions without losing the previous window's normalized tail. */
+  int16_t work[H35K_MULTISHIFT_WORK_WORDS];
+  if (live->published == 0u) {
+    for (int i = 0; i < H35K_MULTISHIFT_WORK_WORDS; ++i) {
+      work[i] = (int16_t)h35k_cosim_dsp_program(live->board, 3, LIVE_GATHERED + i);
+    }
+  } else {
+    memcpy(work, state->search_work, sizeof work);
+  }
   h35k_multishift_state_init(state, &live->config);
+  memcpy(state->search_work, work, sizeof work);
   state->write_pos[side] = write;
   state->tap_dist[side] = 0;
   state->tap_frac[side] = 0;
@@ -422,6 +432,16 @@ static void observe_search(void *user, int dsp, uint16_t pc, int64_t tick) {
   ++live->published;
   if (published != nominal) {
     ++live->off_nominal;
+  }
+  for (int i = 0; i < H35K_MULTISHIFT_WORK_WORDS; ++i) {
+    const int16_t word = (int16_t)h35k_cosim_dsp_program(live->board, 3, LIVE_GATHERED + i);
+    if (live->state->search_work[i] != word) {
+      if (live->reports++ < LIVE_REPORT_MAX) {
+        fprintf(stderr, "multishift: window %u at $%04X: native %d, DSP3 %d\n", live->published,
+                LIVE_GATHERED + i, live->state->search_work[i], word);
+      }
+      return;
+    }
   }
   if (native == published) {
     ++live->matched;

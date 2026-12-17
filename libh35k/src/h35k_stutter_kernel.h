@@ -429,7 +429,8 @@ h35k_stutter_kernel_conversions(h35k_stutter_state *state, const h35k_stutter_co
     if (from_compute[ch]) {
       const uint16_t base = (uint16_t)(state->write_ptr + config->deglitch_offset[ch]);
       (void)h35k_deglitch_analyze(&config->deglitch, state->delay, base, &state->tracker_history,
-                                  &v->active_splice);
+                                  &state->tracker_splice);
+      v->active_splice = state->tracker_splice;
     }
     if (need_prefix[ch]) {
       v->stage = prefix_stage(v, v->active_splice, ch == 0u);

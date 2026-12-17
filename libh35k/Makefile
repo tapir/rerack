@@ -97,7 +97,7 @@ PRESETS_OBJECTS := $(BUILD)/tests/h35k_presets_dump.o $(FIRMWARE_OBJECTS)
 BENCH_OBJECTS := $(BUILD)/tests/h35k_bench.o $(SHARED_OBJECTS)
 LIVE_TESTS := h35k_diatonicshift_live h35k_dualshift_replay h35k_fixed_rate_live h35k_modfactory_live \
               h35k_multishift_live h35k_patchfactory_live h35k_patchfactory_splice \
-              h35k_reverseshift_live h35k_shift_live h35k_vocoder_live
+              h35k_reverseshift_live h35k_shift_live h35k_tracker_live h35k_vocoder_live
 OBJECTS := $(sort $(LIB_OBJECTS) $(CHECK_OBJECTS) $(RECORD_OBJECTS) $(PRESETS_OBJECTS) \
                   $(BENCH_OBJECTS) $(addprefix $(BUILD)/tests/,$(addsuffix .o,$(LIVE_TESTS))) \
                   $(BUILD)/tests/h35k_align_check.o)
@@ -443,7 +443,7 @@ $(BUILD)/h35k_modfactory_live $(BUILD)/h35k_shift_live: $(BUILD)/%: $(BUILD)/tes
 	$(CXX) $(CFLAGS) -o $@ $^
 
 $(addprefix $(BUILD)/,h35k_dualshift_replay h35k_patchfactory_live h35k_reverseshift_live \
-                    h35k_vocoder_live): $(BUILD)/%: $(BUILD)/tests/%.o $(BUILD)/libh35k.a $(HARNESS_LIB)
+                    h35k_tracker_live h35k_vocoder_live): $(BUILD)/%: $(BUILD)/tests/%.o $(BUILD)/libh35k.a $(HARNESS_LIB)
 	$(CXX) $(CFLAGS) -o $@ $^ -lm
 
 # The TMS32010 fixture comes from the harness's own MAME core, run alone.

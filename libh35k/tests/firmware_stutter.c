@@ -62,13 +62,8 @@ static h35k_cosim *stutter_boot_one(int to_dsp_rest) {
 
 static void stutter_dsp3_hook(void *user, int dsp, uint16_t pc, int64_t tick) {
   (void)tick;
-  if (dsp != 3) {
-    return;
-  }
-  stutter_firmware *self = user;
-  if (pc == 0x08A8u && (int16_t)h35k_cosim_dsp_data(self->dsp3, 3, 0x00) < 0) {
-    h35k_cosim_set_dsp_pc(self->dsp3, 3, 0x08C7u);
-  } else if (pc == 0x0872u) {
+  if (dsp == 3 && pc == 0x0872u) {
+    stutter_firmware *self = user;
     self->dsp3_done = 1;
     h35k_cosim_set_dsp_freeze(self->dsp3, 7u);
   }
@@ -84,9 +79,6 @@ static void stutter_run_dsp3_deglitch(stutter_firmware *self, int side) {
   const uint16_t offset =
       (uint16_t)h35k_firmware_read_s16(self->base.cosim, side == 0 ? 0x719Au : 0x719Cu);
 
-  for (int addr = 0x0C08; addr < 0x1000; addr++) {
-    h35k_cosim_set_dsp_program(self->dsp3, 3, addr, 0u);
-  }
   for (unsigned i = 0u; i < 5u; i++) {
     h35k_cosim_set_dsp_data(
         self->dsp3, 3, (int)(0x28u + i),
@@ -106,8 +98,6 @@ static void stutter_run_dsp3_deglitch(stutter_firmware *self, int side) {
   h35k_cosim_set_dsp_data(self->dsp3, 3, 0x2D,
                           (uint16_t)h35k_firmware_read_s16(self->base.cosim, 0x7084u));
   const int mailbox = side == 0 ? 0 : 2;
-  h35k_cosim_set_dsp_data(self->dsp3, 3, 0x1E,
-                          (uint16_t)h35k_cosim_mailbox(self->base.cosim, mailbox));
 
   self->dsp3_done = 0;
   h35k_cosim_set_dsp_pc(self->dsp3, 3, 0x0841u);

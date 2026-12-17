@@ -74,7 +74,7 @@ int main(void) {
   for (unsigned n = 0u; n < SPLICE_FRAMES && !failed; n++) {
     const double env = n < SPLICE_FADE ? n / SPLICE_FADE : 1.0;
     const int16_t in[2] = {
-        (int16_t)lrint(SPLICE_AMPLITUDE * env * sin(2.0 * PI * n / 160.0)),
+        (int16_t)lrint(SPLICE_AMPLITUDE * env * sin(2.0 * PI * n / 169.0)),
         (int16_t)lrint(SPLICE_AMPLITUDE * env * sin(2.0 * PI * n / 120.0 + 0.3)),
     };
     int16_t want[2];

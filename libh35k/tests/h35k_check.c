@@ -854,7 +854,7 @@ static unsigned check_deglitch(void) {
   }
   h35k_deglitch_params params;
   (void)h35k_deglitch_setup(48, 4, 49, &params);
-  h35k_deglitch_history history = {{0}, {0}};
+  h35k_deglitch_history history = {0};
   int16_t period = 3000, fraction = INT16_MAX, splice = 123;
   /* The forced second correlation window reaches past the normalized samples. */
   const int found = h35k_deglitch_analyze_stereo(&params, delay, 46408u, 51411u, 1, &history,

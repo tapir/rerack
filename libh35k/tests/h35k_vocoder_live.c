@@ -12,6 +12,7 @@ typedef struct {
   int voiced;
   unsigned passed;
   unsigned muted;
+  unsigned muted_nonzero;
   unsigned failed;
   int64_t last_publish;
   int64_t min_gap;
@@ -41,13 +42,15 @@ static void observe_analysis(void *user, int dsp, uint16_t pc, int64_t tick) {
   run->armed = 0;
   const int16_t gain = (int16_t)h35k_cosim_dsp_data(run->board, 3, 0x4D);
   unsigned diff = gain != run->gain ? 1u : 0u;
-  if (run->voiced != 0) {
-    for (unsigned i = 0; i < H35K_VOCODER_POLES; ++i) {
-      const int16_t word = (int16_t)h35k_cosim_dsp_program(run->board, 3, 0x0E98 + (int)i);
-      diff += word != run->coefficient[i] ? 1u : 0u;
-    }
-  } else {
+  int nonzero = 0;
+  for (unsigned i = 0; i < H35K_VOCODER_POLES; ++i) {
+    const int16_t word = (int16_t)h35k_cosim_dsp_program(run->board, 3, 0x0E98 + (int)i);
+    diff += word != run->coefficient[i] ? 1u : 0u;
+    nonzero |= word != 0;
+  }
+  if (run->voiced == 0) {
     ++run->muted;
+    run->muted_nonzero += nonzero ? 1u : 0u;
   }
   if (diff != 0u) {
     fprintf(stderr, "vocoder: %u mismatched analysis words at tick %lld\n", diff, (long long)tick);
@@ -84,10 +87,12 @@ int main(void) {
   uint32_t seed = 12;
   int16_t left[500];
   int16_t right[500];
-  for (unsigned block = 0; block < 36u; ++block) {
+  for (unsigned block = 0; block < 80u; ++block) {
     for (unsigned i = 0; i < 500u; ++i) {
       seed = 1664525u * seed + 1013904223u;
-      right[i] = block % 8u == 0u ? 0 : (int16_t)(seed >> 16);
+      right[i] = block < 24u   ? (int16_t)((int)(seed >> 27) - 16)
+                 : block < 48u ? 0
+                               : (int16_t)(seed >> 16);
       left[i] = block % 3u == 0u ? right[i] : 0;
     }
     if (h35k_cosim_run(board, left, right, NULL, NULL, 500u) != 0) {
@@ -98,7 +103,7 @@ int main(void) {
   h35k_cosim_destroy(board);
   printf("Vocoder: %u matched windows, %u muted, %u mismatches\n", run.passed, run.muted,
          run.failed);
-  if (run.passed < 10u || run.failed != 0u || run.muted == 0u || run.muted == run.passed ||
+  if (run.passed < 10u || run.failed != 0u || run.muted_nonzero == 0u || run.muted == run.passed ||
       run.min_gap >= run.max_gap) {
     return EXIT_FAILURE;
   }

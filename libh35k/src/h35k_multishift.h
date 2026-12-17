@@ -11,7 +11,11 @@
 
 #include "h35k_base.h"
 
-enum { H35K_MULTISHIFT_DELAY_WORDS = 0x10000, H35K_MULTISHIFT_SPLICE_LIMIT = 1920 };
+enum {
+  H35K_MULTISHIFT_DELAY_WORDS = 0x10000,
+  H35K_MULTISHIFT_SPLICE_LIMIT = 1920,
+  H35K_MULTISHIFT_WORK_WORDS = 0x1000 - 0x0D80
+};
 
 enum {
   H35K_MULTISHIFT_LEFT_PITCH = 0,
@@ -81,6 +85,7 @@ typedef struct {
 
 typedef struct {
   int16_t delay[H35K_MULTISHIFT_DELAY_WORDS];
+  int16_t search_work[H35K_MULTISHIFT_WORK_WORDS];
   uint16_t write_pos[H35K_CHANNELS];
   uint16_t delay_ptr[H35K_CHANNELS];
   uint16_t tap_ptr[H35K_CHANNELS];

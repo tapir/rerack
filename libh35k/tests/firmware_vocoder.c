@@ -210,15 +210,12 @@ static int vocoder_run_real_dsp3_analysis(vocoder_firmware *self) {
   }
 
   const uint16_t gain = (uint16_t)h35k_cosim_mailbox(self->dsp3, 2);
-  const uint16_t root = h35k_cosim_dsp_data(self->dsp3, 3, 0x6B);
   h35k_cosim_set_mailbox(self->base.cosim, 1, 0u);
   h35k_cosim_set_mailbox(self->base.cosim, 2, gain);
   h35k_cosim_set_dsp_data(self->base.cosim, 1, 0x00, gain);
-  if (root != 0u) {
-    for (unsigned n = 1u; n <= H35K_VOCODER_POLES; n++) {
-      const uint16_t k = h35k_cosim_dsp_program(self->dsp3, 3, (int)(0x0E97u + n));
-      h35k_cosim_set_dsp_data(self->base.cosim, 1, (int)n, k);
-    }
+  for (unsigned n = 1u; n <= H35K_VOCODER_POLES; n++) {
+    const uint16_t k = h35k_cosim_dsp_program(self->dsp3, 3, (int)(0x0E97u + n));
+    h35k_cosim_set_dsp_data(self->base.cosim, 1, (int)n, k);
   }
   return 0;
 }

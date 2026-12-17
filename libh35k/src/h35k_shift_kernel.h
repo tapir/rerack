@@ -55,6 +55,15 @@ static inline void h35k_shift_kernel_sync(h35k_shift_core_state *state,
   }
 }
 
+static inline void h35k_shift_kernel_analyze(h35k_shift_core_state *state,
+                                             const h35k_shift_core_config *config, unsigned ch) {
+  const uint16_t base = (uint16_t)(state->write_ptr + config->deglitch_offset[ch]);
+  /* Layered and Dual publish the same DSP3 result register, not the last jump on this side. */
+  (void)h35k_deglitch_analyze(&config->deglitch, state->delay, base, &state->tracker_history,
+                              &state->tracker_splice);
+  state->voice[ch].active_splice = state->tracker_splice;
+}
+
 static inline int16_t h35k_shift_kernel_feedback_in(int16_t out, int16_t in,
                                                     const h35k_shift_core_config *config,
                                                     unsigned ch) {
@@ -254,14 +263,10 @@ h35k_shift_kernel_conversions(h35k_shift_core_state *state, const h35k_shift_cor
     } else {
       /* On a shared crossfade boundary the right search takes the history first. */
       if (right_finished_xfade) {
-        const uint16_t base = (uint16_t)(state->write_ptr + config->deglitch_offset[1]);
-        (void)h35k_deglitch_analyze(&config->deglitch, state->delay, base, &state->tracker_history,
-                                    &state->voice[1].active_splice);
+        h35k_shift_kernel_analyze(state, config, 1u);
       }
       if (left_finished_xfade) {
-        const uint16_t base = (uint16_t)(state->write_ptr + config->deglitch_offset[0]);
-        (void)h35k_deglitch_analyze(&config->deglitch, state->delay, base, &state->tracker_history,
-                                    &state->voice[0].active_splice);
+        h35k_shift_kernel_analyze(state, config, 0u);
       }
     }
   }

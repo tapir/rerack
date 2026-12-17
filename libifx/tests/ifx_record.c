@@ -329,6 +329,9 @@ static int record_effect(const ifx_firmware *adapter, const char *path) {
     current[knob] = effect->knob[knob].def;
     values[knob] = effect->knob[knob].def;
   }
+  const ifx_emu *emu = ifx_firmware_emu(firmware);
+  const unsigned overruns = ifx_emu_overruns(emu);
+  const unsigned underruns = ifx_emu_underruns(emu);
   for (unsigned index = 0; index < segments; index++) {
     ifx_effect_values(effect, &segment[index], values);
     for (unsigned knob = 0; knob < knobs; knob++) {
@@ -347,6 +350,11 @@ static int record_effect(const ifx_firmware *adapter, const char *path) {
       int32_t left = 0;
       int32_t right = 0;
       if (ifx_firmware_frame(firmware, input[at], &left, &right) != 0) {
+        goto audio_fail;
+      }
+      if (ifx_emu_overruns(emu) != overruns || ifx_emu_underruns(emu) != underruns) {
+        fprintf(stderr, "%s: SSI %s at frame %u\n", effect->name,
+                ifx_emu_overruns(emu) != overruns ? "input overrun" : "output underrun", at);
         goto audio_fail;
       }
       device_left[at] = left;

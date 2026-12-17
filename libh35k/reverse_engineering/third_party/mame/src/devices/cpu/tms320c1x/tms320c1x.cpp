@@ -731,13 +731,12 @@ void tms320c1x_device_base<HighBits>::sub_sh()
 template <int HighBits>
 void tms320c1x_device_base<HighBits>::subc()
 {
-	m_oldacc.d = m_ACC.d;
 	getdata(15,0);
-	m_ALU.d = (int32_t) m_ACC.d - m_ALU.d;
-	if (int32_t((m_oldacc.d ^ m_ALU.d) & (m_oldacc.d ^ m_ACC.d)) < 0)
+	const uint32_t difference = m_ACC.d - m_ALU.d;
+	if (int32_t((m_ACC.d ^ m_ALU.d) & (m_ACC.d ^ difference)) < 0)
 		SET_FLAG(OV_FLAG);
-	if (int32_t(m_ALU.d) >= 0)
-		m_ACC.d = (m_ALU.d << 1) + 1;
+	if (int32_t(difference) >= 0)
+		m_ACC.d = (difference << 1) + 1;
 	else
 		m_ACC.d = m_ACC.d << 1;
 }

@@ -24,15 +24,13 @@ void esp_unit::write(offs_t offset, u8 data, bool halt_asserted) {
   if ((offset == 0x1f) && halt_asserted) {
     ++m_halt_writes;
     m_halted = true;
+    m_end_step = m_steps;
   }
 
-  // Select $C0 writes instruction slots, $E0 instruction slots and a GPR, and a
-  // RAM clear leaves the whole array zeroed. Anything else cannot change what
-  // the core would execute next.
-  if (((offset == 0xc0) || (offset == 0xe0)) && (data < ESP_INSTRUCTION_SLOTS))
+  if (((offset == 0xc0) || (offset == 0xe0)) && (data < ESP_INSTRUCTION_SLOTS)) {
     m_slot_written[data] = true;
-  if ((offset == 0xc0) || (offset == 0xe0) || (offset == 0x12))
     m_rescan = true;
+  }
 
   m_device.host_w(offset, data);
 }
@@ -44,22 +42,18 @@ u8 esp_unit::read(offs_t offset) {
 
 void esp_unit::step() {
   if (m_halted) {
-    if (m_device.get_HALT())
-      return;
-    // The clock that releases the core restarts it at slot 0 without executing
-    // an instruction, so it does not count towards a pass.
+    // Neither refresh nor the release clock executes a program instruction.
     m_device.step(1);
-    m_halted = false;
+    m_halted = m_device.get_HALT();
     return;
   }
 
-  // DBASE is a progress marker, not an exact pass count: some programs also write it.
-  s32 const before = m_device.read_reg(248);
+  // Only END restarts or halts the running core. Pitch Shifter writes DBASE mid-pass.
   m_device.step(1);
   ++m_steps;
-  if (m_device.read_reg(248) != before) {
+  if (m_device.at_pass_boundary()) {
     ++m_ends;
-    m_period = m_steps - m_end_step;
+    m_period = int(m_steps - m_end_step);
     m_end_step = m_steps;
     m_halted = m_device.get_HALT();
   }
@@ -178,7 +172,7 @@ void board::advance_esps(s64 e_cycles) {
   while (m_esp_clocks >= ESP_CLOCKS_PER_INSTRUCTION) {
     m_esp_clocks -= ESP_CLOCKS_PER_INSTRUCTION;
     for (esp_unit &unit : m_esp) {
-      if (unit.executable())
+      if (unit.halted() || unit.executable())
         unit.step();
     }
   }
@@ -220,7 +214,7 @@ s64 board::call(u16 addr, s64 cycles_budget) {
   return -1;
 }
 
-s64 board::call_preserving(u16 addr, s64 cycles_budget) {
+s64 board::call_preserving(u16 addr, s64 cycles_budget, call_args args) {
   u16 const pc = m_cpu.pc();
   u16 const sp = m_cpu.sp();
   u16 const x = m_cpu.x();
@@ -229,6 +223,11 @@ s64 board::call_preserving(u16 addr, s64 cycles_budget) {
   u8 const saved_hi = peek(offs_t(sp + 1));
   u8 const saved_lo = peek(offs_t(sp + 2));
 
+  // Loading arguments before the save corrupts the task interrupted by this call.
+  if (args.x)
+    m_cpu.set_x(*args.x);
+  if (args.d)
+    m_cpu.set_d(*args.d);
   s64 const took = call(addr, cycles_budget);
 
   write_byte(offs_t(sp + 1), saved_hi);

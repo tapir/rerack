@@ -60,7 +60,6 @@ void dp4_rumble_state_init(dp4_rumble_state *state, const dp4_rumble_config *con
   state->esp.dlength = 0xffffffu;
   state->esp.abase = 0x3f000fu;
   state->esp.bbase = 0x3cfe0fu;
-  state->esp.dbase = 0xffff00u;
   state->esp.sigreg = 0xffffffu;
   state->esp.memsiz = 0x0000ffu;
 }

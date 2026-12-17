@@ -228,6 +228,8 @@ int main(int argc, char **argv) {
     int32_t now[k_word_count] = {};
     check(dp4_firmware_generic_words(first, now) == 0, "words() after the turn");
     print_words(k_turn_names[index], now);
+    if (k_turns[index].knob == 3)
+      check(now[3] == 0 && now[4] == 0, "Volume=0 mutes both wet and dry gains");
 
     bool only_its_own = true;
     int changed = 0;

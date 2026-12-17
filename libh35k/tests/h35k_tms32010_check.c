@@ -83,7 +83,7 @@ static unsigned check_record(const h35k_tms_record *r, uint32_t index) {
     want_acc = h35k_acc_from_high(r->word);
     break;
   case H35K_TMS_SUBC:
-    want_acc = h35k_div_step(r->acc_in, r->word);
+    want_acc = h35k_div_step_ov(r->acc_in, r->word, &ov);
     break;
   case H35K_TMS_ABS:
     want_acc = r->ovm != 0 ? h35k_sat_abs32(r->acc_in) : h35k_wrap_abs32(r->acc_in);

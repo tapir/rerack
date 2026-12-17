@@ -38,6 +38,7 @@ WORD_BYTES = 6
 MAX_SLOTS = 160
 END_OP = 0xF
 CMP_OP = 0x4
+MOV_OP = 0x9
 
 # Operand-select paths (instruction bits 8..11) and RAM control (bits 3..5),
 # copied from es5510.h so the generated code and the core cannot drift.
@@ -241,7 +242,9 @@ class Slot:
 
     @property
     def alu_update_ccr(self) -> bool:
-        return (not self.skippable) or self.op == CMP_OP
+        return self.op == CMP_OP or (
+            not self.skippable and self.op not in (MOV_OP, END_OP)
+        )
 
     @property
     def alu_write_result(self) -> str:
@@ -366,9 +369,7 @@ class Lifter:
                 f"st->{SER_FIELDS[reg]} = dp4_esp_sext16((uint32_t)({value}) >> 8u);"
             ]
         if reg == REG_MACL:
-            return [
-                f"st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0xffffff000000ull) | (uint64_t){word});"
-            ]
+            return [f"st->mac = (st->mac & ~INT64_C(0xffffff)) | (int64_t){word};"]
         if reg == REG_MACH:
             high = f"((uint64_t)st->mac & 0x00ffffffull) | ((uint64_t){word} << 24u)"
             return [f"st->mac = dp4_esp_sext48({high});", "st->mac_overflow = 0;"]
@@ -415,7 +416,7 @@ class Lifter:
             return [
                 f"int32_t const result = alu_a {symbol} alu_b;",
                 "flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_N, (result & 0x00800000) != 0);",
-                "flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_Z, result == 0);",
+                "flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_Z, dp4_esp_word((uint32_t)result) == 0u);",
             ]
         if slot.op == 0x8:  # ABS
             return [
@@ -423,7 +424,7 @@ class Lifter:
                 "int32_t const result = (int32_t)abs.value;",
                 "flags = abs.ccr;",
             ]
-        if slot.op == 0x9:  # MOV
+        if slot.op == MOV_OP:
             return ["int32_t const result = alu_b;"]
         if slot.op in (0xA, 0xB):  # ASL2, ASL8
             shift = 2 if slot.op == 0xA else 8
@@ -435,7 +436,7 @@ class Lifter:
         if slot.op == 0xC:  # LS15
             return [
                 "flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_N, false);",
-                "flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_C, (alu_b & 0x00800000) != 0);",
+                "flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_C, (alu_b & 0x100) != 0);",
                 "int32_t const result = (int32_t)(((uint32_t)alu_b << 15u) & 0x007fffffu);",
             ]
         if slot.op == 0xD:  # DIFF
@@ -482,7 +483,7 @@ class Lifter:
             return True
         if (slot.alu_dst & PATH_REG) and self.store(slot.areg, "result"):
             return True
-        return slot.alu_update_ccr and slot.op not in (0x9, END_OP)
+        return slot.alu_update_ccr
 
     def emit_alu_write(self, slot: Slot) -> list[str]:
         if not self.alu_write_visible(slot):
@@ -490,13 +491,8 @@ class Lifter:
         register = []
         if slot.op != CMP_OP and slot.alu_dst & PATH_REG:
             register = self.store(slot.areg, "result")
-        # The CCR write-back runs after the register write, so a result the
-        # instruction also stored in CCR or CMR never survives.
-        flags_write = slot.alu_update_ccr and (
-            slot.op not in (0x9, END_OP) or bool(register)
-        )
         lines = ["if (alu_pending != 0u) {"]
-        if slot.op not in (0x9, END_OP) or flags_write:
+        if slot.op not in (MOV_OP, END_OP):
             lines.append("  uint8_t flags = st->ccr;")
         lines += [f"  {line}" for line in self.alu_result(slot)]
         if slot.op != CMP_OP:
@@ -505,7 +501,7 @@ class Lifter:
                 lines.append("  dp4_esp_dol_push(st, result);")
             if not register and not slot.alu_dst & PATH_DELAY:
                 lines.append("  (void)result;")
-        if flags_write:
+        if slot.alu_update_ccr:
             lines.append("  st->ccr = flags;")
         lines.append("}")
         return lines
@@ -784,12 +780,8 @@ def documentation(case: Case) -> list[str]:
         " * CCR and CMR, slot N's ALU operands are read, and slot N-1's RAM cycle stores",
         " * DOL[0] and ejects it.",
         " *",
-        " * ALU operands keep the bits above bit 23 that a sign-extending register read",
-        " * leaves, which is what lets the core's carry test see bit 24, so the ALU",
-        " * helpers below are the core's own. src/dp4_esp_math.h supplies the",
-        " * multiplier, MEMSIZ decoding, delay and table addressing, DIL and DOL",
-        " * conversion, the skip condition, and the ops whose operands it normalises the",
-        " * way the core does.",
+        " * Serial and DIL operands can be sign-extended. Only their low 24 bits",
+        " * reach the ALU, including the carry and zero tests.",
         " *",
         " * delay[] is the delay line: 1<<16 words, addressed as the core addresses it.",
         " * That bounds every delay and table address below 1<<16 as long as MEMSIZ keeps",
@@ -1019,7 +1011,7 @@ def biased_words(rng: random.Random, slots: int) -> list[int]:
         c = written if written >= 0 and rng.random() < 0.5 else register()
         if rng.random() < 0.15:
             # MOV into CMR or CCR stages a new skip mask or new flags mid-pass.
-            op = 0x9
+            op = MOV_OP
             a = REG_CMR if rng.random() < 0.75 else REG_CCR
             c = rng.choice(BIAS_MASKS)
         words.append(

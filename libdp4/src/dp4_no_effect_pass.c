@@ -41,12 +41,8 @@
  * CCR and CMR, slot N's ALU operands are read, and slot N-1's RAM cycle stores
  * DOL[0] and ejects it.
  *
- * ALU operands keep the bits above bit 23 that a sign-extending register read
- * leaves, which is what lets the core's carry test see bit 24, so the ALU
- * helpers below are the core's own. src/dp4_esp_math.h supplies the
- * multiplier, MEMSIZ decoding, delay and table addressing, DIL and DOL
- * conversion, the skip condition, and the ops whose operands it normalises the
- * way the core does.
+ * Serial and DIL operands can be sign-extended. Only their low 24 bits
+ * reach the ALU, including the carry and zero tests.
  *
  * delay[] is the delay line: 1<<16 words, addressed as the core addresses it.
  * That bounds every delay and table address below 1<<16 as long as MEMSIZ keeps

@@ -213,10 +213,10 @@ starts at its end. These fixtures test the guarded LFO, not stock out-of-table r
   interleaved, per frame, and float, in place (Q15 to float is exact, so its
   output converts back for an exact compare). Buffer sizes are random.
 - **TMS32010 arithmetic:** `tms32010` compares every helper in
-  `src/h35k_dsp_math.h` with the harness's own MAME core: 37,948 cases of
-  every accumulator instruction the helpers stand for (every `LAC`/`ADD`/`SUB`
-  shift, OVM on and off, the edge values and random operands from a fixed
-  seed), each run with the sticky OV flag clear and set.
+  `src/h35k_dsp_math.h` with the harness's MAME core. The 38,148 cases cover
+  every `LAC`/`ADD`/`SUB` shift, edge values and seeded random operands,
+  with sticky OV clear and set. `SUBC` must set OV on subtraction overflow
+  without saturating in either OVM mode.
   `tests/h35k_tms32010_record.cpp` runs the core alone on a short program per
   case (`make record-fixture FIXTURE=tms32010`) and writes
   `tests/fixtures/tms32010.bin`; the record layout is `tests/h35k_tms32010.h`.

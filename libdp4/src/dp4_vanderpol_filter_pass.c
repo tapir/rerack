@@ -41,12 +41,8 @@
  * CCR and CMR, slot N's ALU operands are read, and slot N-1's RAM cycle stores
  * DOL[0] and ejects it.
  *
- * ALU operands keep the bits above bit 23 that a sign-extending register read
- * leaves, which is what lets the core's carry test see bit 24, so the ALU
- * helpers below are the core's own. src/dp4_esp_math.h supplies the
- * multiplier, MEMSIZ decoding, delay and table addressing, DIL and DOL
- * conversion, the skip condition, and the ops whose operands it normalises the
- * way the core does.
+ * Serial and DIL operands can be sign-extended. Only their low 24 bits
+ * reach the ALU, including the carry and zero tests.
  *
  * delay[] is the delay line: 1<<16 words, addressed as the core addresses it.
  * That bounds every delay and table address below 1<<16 as long as MEMSIZ keeps
@@ -213,10 +209,8 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x10]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x01]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x0d] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -294,10 +288,8 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x11]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x01]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x0e] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -375,10 +367,8 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x12]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x01]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x0f] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -506,10 +496,8 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x1a]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x57]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x20] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -612,10 +600,8 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x16]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x01]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x13] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -693,10 +679,8 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x17]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x01]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x14] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -788,10 +772,8 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x18]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x01]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x15] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -819,10 +801,8 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x18]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x57]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x03] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -854,7 +834,7 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
       uint8_t flags = st->ccr;
       int32_t const result = alu_a ^ alu_b;
       flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_N, (result & 0x00800000) != 0);
-      flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_Z, result == 0);
+      flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_Z, dp4_esp_word((uint32_t)result) == 0u);
       st->gpr[0x03] = dp4_esp_sext24((uint32_t)(result));
       st->ccr = flags;
     }
@@ -948,10 +928,8 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x1d]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x57]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x22] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1041,10 +1019,8 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x20]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x20]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x21] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1107,12 +1083,10 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = ((int32_t)st->dil * 256);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x20]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1171,10 +1145,8 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x22]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x22]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x24] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1237,12 +1209,10 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = ((int32_t)st->dil * 256);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x22]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1299,10 +1269,8 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x26]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x05]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x05] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1330,10 +1298,8 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x2e]);
     mac_d = 0;
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x2c] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1361,10 +1327,8 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x26]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x2e]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x2d] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1654,12 +1618,10 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x2d]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x9a]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1687,12 +1649,10 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x2c]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x06]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1720,10 +1680,8 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x2c]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x2d]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x06] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1786,10 +1744,8 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x27]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x2d]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x28] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1821,7 +1777,7 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
       uint8_t flags = st->ccr;
       int32_t const result = alu_a ^ alu_b;
       flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_N, (result & 0x00800000) != 0);
-      flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_Z, result == 0);
+      flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_Z, dp4_esp_word((uint32_t)result) == 0u);
       st->gpr[0x06] = dp4_esp_sext24((uint32_t)(result));
       st->ccr = flags;
     }
@@ -1950,10 +1906,8 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x2e]);
     mac_d = 0;
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x2c] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1981,10 +1935,8 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x29]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x2e]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x2d] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -2276,12 +2228,10 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x2d]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x9a]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -2309,12 +2259,10 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x2c]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x06]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -2402,10 +2350,8 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x2a]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x2d]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x2b] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -2458,10 +2404,8 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x1e]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x0a]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x83] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -2489,10 +2433,8 @@ void dp4_vanderpol_filter_pass(dp4_vanderpol_filter_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x83]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x0b]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x29] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;

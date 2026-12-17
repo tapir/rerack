@@ -196,7 +196,6 @@ void dp4_expander_state_init(dp4_expander_state *state, const dp4_expander_confi
   state->esp.dlength = 0x3afdffu;
   state->esp.abase = 0x3bfe0fu;
   state->esp.bbase = 0x3afe0fu;
-  state->esp.dbase = 0xffff00u;
   state->esp.sigreg = 0xffffffu;
   state->esp.memsiz = 0x0000ffu;
 

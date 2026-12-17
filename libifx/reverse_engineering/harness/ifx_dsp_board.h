@@ -12,7 +12,7 @@
 #include <stdint.h>
 
 /* One frame is one input sample, in the core's unit: DSP clock cycles, two per
- * instruction cycle. 33 MHz of DSP clock over 39.0625 kHz. */
+ * instruction cycle. 33 MHz divided by the nominal 39 kHz, rounded. */
 #define IFX_DSP_BOARD_FRAME_CYCLES 846u
 
 typedef struct ifx_dsp_board ifx_dsp_board;
@@ -30,8 +30,8 @@ void ifx_dsp_board_clear_memory(ifx_dsp_board *board);
 void ifx_dsp_board_host_write(ifx_dsp_board *board, unsigned reg, uint8_t value);
 uint8_t ifx_dsp_board_host_read(const ifx_dsp_board *board, unsigned reg);
 
-/* Run the core: whole instructions until at least `cycles` have elapsed.
- * Nothing runs while the part waits for its bootstrap. */
+/* Advance by `cycles` clocks, charging any unfinished instruction time to the
+ * next call. Clocks during bootstrap or a breakpoint are not banked. */
 void ifx_dsp_board_run(ifx_dsp_board *board, uint32_t cycles);
 
 /* A one-shot breakpoint: a step at `pc` stops before executing it. 0xFFFFFFFF

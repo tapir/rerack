@@ -492,7 +492,7 @@ $(BUILD)/dp4_bench: $(BENCH_SOURCES) $(wildcard tests/*.h src/*.h) $(BUILD)/libd
 	@mkdir -p $(@D)
 	$(CC) $(STRICT) $(CFLAGS) $(INCLUDES) -o $@ $(BENCH_SOURCES) $(BUILD)/libdp4.a -lm
 
-$(BUILD)/test_esp_math: tests/test_esp_math.c src/dp4_esp_math.h Makefile
+$(BUILD)/test_esp_math: tests/test_esp_math.c src/dp4_esp_math.h src/dp4_esp_core.h src/dp4_esp_state.h Makefile
 	@mkdir -p $(@D)
 	$(CC) $(STRICT) $(CFLAGS) $(INCLUDES) -o $@ tests/test_esp_math.c
 

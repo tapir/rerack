@@ -38,12 +38,8 @@
  * CCR and CMR, slot N's ALU operands are read, and slot N-1's RAM cycle stores
  * DOL[0] and ejects it.
  *
- * ALU operands keep the bits above bit 23 that a sign-extending register read
- * leaves, which is what lets the core's carry test see bit 24, so the ALU
- * helpers below are the core's own. src/dp4_esp_math.h supplies the
- * multiplier, MEMSIZ decoding, delay and table addressing, DIL and DOL
- * conversion, the skip condition, and the ops whose operands it normalises the
- * way the core does.
+ * Serial and DIL operands can be sign-extended. Only their low 24 bits
+ * reach the ALU, including the carry and zero tests.
  *
  * delay[] is the delay line: 1<<16 words, addressed as the core addresses it.
  * That bounds every delay and table address below 1<<16 as long as MEMSIZ keeps
@@ -142,10 +138,8 @@ void dp4_tail_slots_0(dp4_esp_state *restrict st, int16_t *restrict delay) {
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x7c]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x82]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x80] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -204,10 +198,8 @@ void dp4_tail_slots_0(dp4_esp_state *restrict st, int16_t *restrict delay) {
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x7d]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x81]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->ser3l = dp4_esp_sext16((uint32_t)(result) >> 8u);
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -235,10 +227,8 @@ void dp4_tail_slots_0(dp4_esp_state *restrict st, int16_t *restrict delay) {
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x7c]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x83]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x81] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -297,10 +287,8 @@ void dp4_tail_slots_0(dp4_esp_state *restrict st, int16_t *restrict delay) {
     mac_c = 0;
     mac_d = 0;
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->ser3r = dp4_esp_sext16((uint32_t)(result) >> 8u);
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -363,12 +351,8 @@ void dp4_tail_slots_0_commit(dp4_esp_state *state) {
  * CCR and CMR, slot N's ALU operands are read, and slot N-1's RAM cycle stores
  * DOL[0] and ejects it.
  *
- * ALU operands keep the bits above bit 23 that a sign-extending register read
- * leaves, which is what lets the core's carry test see bit 24, so the ALU
- * helpers below are the core's own. src/dp4_esp_math.h supplies the
- * multiplier, MEMSIZ decoding, delay and table addressing, DIL and DOL
- * conversion, the skip condition, and the ops whose operands it normalises the
- * way the core does.
+ * Serial and DIL operands can be sign-extended. Only their low 24 bits
+ * reach the ALU, including the carry and zero tests.
  *
  * delay[] is the delay line: 1<<16 words, addressed as the core addresses it.
  * That bounds every delay and table address below 1<<16 as long as MEMSIZ keeps
@@ -470,10 +454,8 @@ void dp4_tail_slots_3(dp4_esp_state *restrict st, int16_t *restrict delay) {
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x7c]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x82]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x80] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -555,10 +537,8 @@ void dp4_tail_slots_3(dp4_esp_state *restrict st, int16_t *restrict delay) {
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x7d]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x81]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->ser1l = dp4_esp_sext16((uint32_t)(result) >> 8u);
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -586,10 +566,8 @@ void dp4_tail_slots_3(dp4_esp_state *restrict st, int16_t *restrict delay) {
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x7c]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x83]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x81] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -687,12 +665,8 @@ void dp4_tail_slots_3_commit(dp4_esp_state *state) {
  * CCR and CMR, slot N's ALU operands are read, and slot N-1's RAM cycle stores
  * DOL[0] and ejects it.
  *
- * ALU operands keep the bits above bit 23 that a sign-extending register read
- * leaves, which is what lets the core's carry test see bit 24, so the ALU
- * helpers below are the core's own. src/dp4_esp_math.h supplies the
- * multiplier, MEMSIZ decoding, delay and table addressing, DIL and DOL
- * conversion, the skip condition, and the ops whose operands it normalises the
- * way the core does.
+ * Serial and DIL operands can be sign-extended. Only their low 24 bits
+ * reach the ALU, including the carry and zero tests.
  *
  * delay[] is the delay line: 1<<16 words, addressed as the core addresses it.
  * That bounds every delay and table address below 1<<16 as long as MEMSIZ keeps
@@ -825,10 +799,8 @@ void dp4_tail_slots_5(dp4_esp_state *restrict st, int16_t *restrict delay) {
     mac_c = ((int32_t)st->dil * 256);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x7d]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->ser3l = dp4_esp_sext16((uint32_t)(result) >> 8u);
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -856,10 +828,8 @@ void dp4_tail_slots_5(dp4_esp_state *restrict st, int16_t *restrict delay) {
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x7c]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x83]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x80] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -887,10 +857,8 @@ void dp4_tail_slots_5(dp4_esp_state *restrict st, int16_t *restrict delay) {
     mac_c = ((int32_t)st->dil * 256);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x7d]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x81] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -949,10 +917,8 @@ void dp4_tail_slots_5(dp4_esp_state *restrict st, int16_t *restrict delay) {
     mac_c = 0;
     mac_d = 0;
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->ser3r = dp4_esp_sext16((uint32_t)(result) >> 8u);
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1015,12 +981,8 @@ void dp4_tail_slots_5_commit(dp4_esp_state *state) {
  * CCR and CMR, slot N's ALU operands are read, and slot N-1's RAM cycle stores
  * DOL[0] and ejects it.
  *
- * ALU operands keep the bits above bit 23 that a sign-extending register read
- * leaves, which is what lets the core's carry test see bit 24, so the ALU
- * helpers below are the core's own. src/dp4_esp_math.h supplies the
- * multiplier, MEMSIZ decoding, delay and table addressing, DIL and DOL
- * conversion, the skip condition, and the ops whose operands it normalises the
- * way the core does.
+ * Serial and DIL operands can be sign-extended. Only their low 24 bits
+ * reach the ALU, including the carry and zero tests.
  *
  * delay[] is the delay line: 1<<16 words, addressed as the core addresses it.
  * That bounds every delay and table address below 1<<16 as long as MEMSIZ keeps
@@ -1122,10 +1084,8 @@ void dp4_tail_slots_13(dp4_esp_state *restrict st, int16_t *restrict delay) {
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x7c]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x82]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x80] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1186,10 +1146,8 @@ void dp4_tail_slots_13(dp4_esp_state *restrict st, int16_t *restrict delay) {
     mac_c = 0;
     mac_d = 0;
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x87] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1215,10 +1173,8 @@ void dp4_tail_slots_13(dp4_esp_state *restrict st, int16_t *restrict delay) {
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x7d]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x81]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x88] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1246,10 +1202,8 @@ void dp4_tail_slots_13(dp4_esp_state *restrict st, int16_t *restrict delay) {
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x7c]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x83]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x81] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;

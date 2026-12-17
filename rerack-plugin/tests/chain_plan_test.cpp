@@ -209,6 +209,43 @@ void testSharedGroup()
                  mixedRig.plan.latency());
 }
 
+ChainGraph singleEffect (int unit, int effect)
+{
+    ChainGraph graph;
+    const int cell = cellIndex (1, 1);
+    check (graph.place (cell, unit, effect) && graph.toggleCable (kInputCell, cell)
+               && graph.toggleCable (cell, kOutputCell), "the single effect is on the signal path");
+    return graph;
+}
+
+void testCatalogBlockSizes()
+{
+    constexpr int kFrames = 16384;
+    const Signal input = noise (kFrames, 0x71u);
+    const auto sizes = oddBlocks (kFrames);
+    for (int unit = 0; unit < kUnitCount; ++unit)
+        for (int effect = 0; effect < getEffectCount (unit); ++effect)
+            for (const auto mode : { ConverterMode::studio, ConverterMode::live })
+            {
+                const auto graph = singleEffect (unit, effect);
+                Rig fixed, varied;
+                const bool ready = fixed.prepare (graph, 48000.0, kMaxBlock, mode)
+                                   && varied.prepare (graph, 48000.0, kMaxBlock, mode);
+                Signal a = input, b = input;
+                if (ready)
+                {
+                    fixed.run (a, 256);
+                    varied.run (b, sizes);
+                }
+                if (! ready || ! identical (a, b))
+                {
+                    std::printf ("  %s %s (%s)\n", getUnitName (unit), getEffectInfo (unit, effect).key,
+                                 mode == ConverterMode::studio ? "Studio" : "Live");
+                    check (false, ready ? "output depends on host block size" : "plan failed to prepare");
+                }
+            }
+}
+
 void testBlockSizes()
 {
     constexpr double kRate = 96000.0;
@@ -470,20 +507,11 @@ void testStrip()
     check (chorus >= 0 && shifter >= 0 && reverb >= 0 && phaser >= 0 && roomEffect >= 0,
            "the strip test's effects are in the catalog");
 
-    const auto single = [] (int unit, int effect) {
-        ChainGraph graph;
-        const int cell = cellIndex (1, 1);
-        graph.place (cell, unit, effect);
-        graph.toggleCable (kInputCell, cell);
-        graph.toggleCable (cell, kOutputCell);
-        return graph;
-    };
-
     // At its device rate and the plain strip, a block renders exactly what its engine does.
     {
         Rig rig;
         const double deviceRate = getUnitDeviceRate (chain_fixtures::equalizer().unit, 44100.0);
-        check (rig.prepare (single (chain_fixtures::chorus().unit, chorus), deviceRate, kMaxBlock),
+        check (rig.prepare (singleEffect (chain_fixtures::chorus().unit, chorus), deviceRate, kMaxBlock),
                "the chorus plan prepares");
         rig.setStrips (StripSettings {});
 
@@ -519,7 +547,7 @@ void testStrip()
     for (const auto& dry : dryCases)
     {
         Rig rig;
-        check (rig.prepare (single (dry.unit, dry.effect), dry.rate, kMaxBlock), "the dry plan prepares");
+        check (rig.prepare (singleEffect (dry.unit, dry.effect), dry.rate, kMaxBlock), "the dry plan prepares");
 
         StripSettings strip;
         strip.mix = 0.0;
@@ -1809,6 +1837,7 @@ int main()
     std::printf ("Groups and blocks\n");
     testSharedGroup();
     testBlockSizes();
+    testCatalogBlockSizes();
     testStrip();
 
     std::printf ("Random acyclic graphs\n");

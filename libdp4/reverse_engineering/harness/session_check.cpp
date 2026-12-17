@@ -59,6 +59,9 @@ struct written_slots {
 written_slots selected(std::span<const esp_host_write> writes) {
   written_slots slots;
   for (esp_host_write const &write : writes) {
+    // RAM clear replaces the host's DBASE. Only the live board clocks refresh between writes.
+    if (write.offset == 0x12 && write.halt && (write.data & 2))
+      slots.special[0xf8 - 0xea] = false;
     if (write.offset == 0xc0 && write.data < ESP_INSTRUCTION_SLOTS)
       slots.instruction[write.data] = true;
     if (write.offset == 0xe0) {
@@ -171,7 +174,7 @@ frame_report run_frames(os_session &session, esp_replay &replay, int unit, long 
   frame_report report;
   board &bus = session.bus();
   esp_unit &esp = bus.esp(unit);
-  int const start_step = esp.steps();
+  s64 const start_step = esp.steps();
   // Pitch Shifter writes DBASE mid-pass, so DBASE changes cannot count frames.
   int pass_steps = 1;
   while (pass_steps <= ESP_INSTRUCTION_SLOTS &&
@@ -188,7 +191,7 @@ frame_report run_frames(os_session &session, esp_replay &replay, int unit, long 
     bus.set_serial(unit, SER_IN_LEFT, left);
     bus.set_serial(unit, SER_IN_RIGHT, right);
 
-    long const next_end = start_step + (report.passes + 1) * pass_steps;
+    s64 const next_end = start_step + (report.passes + 1) * pass_steps;
     s64 const start = bus.cycles();
     while ((esp.steps() < next_end) && ((bus.cycles() - start) < 2'000'000))
       bus.run(1);
@@ -245,22 +248,17 @@ struct algorithm_case {
   u8 klass;
   int algorithm;
   char const *family;
-  // Passes the two cores have to agree on. 12000 for every family but the last:
-  // the Flanger's own program feeds its delay line back, and from pass 124 the two
-  // cores drift apart while both keep running, which is an open question about
-  // that algorithm rather than about the replay.
-  long required_prefix;
 };
 
 // Preset 50+k resolves to factory record k of the class in ucode ROM order when
 // $5081 is 0, which is the ROM order the workspace extracted as pset_<offset>.
-const algorithm_case k_quick = {50, 0, 3, "Small Room Rev", 2048};
+const algorithm_case k_quick = {50, 0, 3, "Small Room Rev"};
 const algorithm_case k_families[] = {
-    {50, 0, 3, "Small Room Rev (delay memory)", 12000},
-    {83, 0, 17, "EQ-Compressor (delay table)", 12000},
-    {87, 0, 55, "Rumble Filter", 12000},
-    {80, 0, 26, "Pitch Shifter", 12000},
-    {79, 0, 23, "Flanger", 64},
+    {50, 0, 3, "Small Room Rev (delay memory)"},
+    {83, 0, 17, "EQ-Compressor (delay table)"},
+    {87, 0, 55, "Rumble Filter"},
+    {80, 0, 26, "Pitch Shifter"},
+    {79, 0, 23, "Flanger"},
 };
 
 struct session_result {
@@ -327,8 +325,27 @@ void check_algorithm(rom_images const &roms, algorithm_case const &item, long pa
   replay.load(writes);
   check(replay.executable(), "the replayed image has an END the core can stop on");
 
-  // (a) the replay starts exactly where the OS left the unit.
-  esp_state const replayed = replay.state();
+  // Pitch Shifter writes DBASE after clearing RAM. The live counter keeps refreshing
+  // until release, whereas a write-only replay has no elapsed clocks.
+  esp_state replayed = replay.state();
+  if (slots.special[0xf8 - 0xea]) {
+    auto const &log = session.bus().esp_writes();
+    auto const last = std::find_if(log.rbegin(), log.rend(), [&](bus_event const &event) {
+      return event.cycle < session.release().cycle && event.data == 0xf8 &&
+             (event.addr == ESP_WINDOW_BASE + 0xa0 || event.addr == ESP_WINDOW_BASE + 0xe0);
+    });
+    if (!check(last != log.rend() && (last->halt_bits & 1), "the OS sets DBASE while halted"))
+      return;
+    auto const ticks = [](s64 e) {
+      return e * ESP_CLOCKS_PER_E_CYCLE / ESP_CLOCKS_PER_INSTRUCTION;
+    };
+    s64 const clocks = ticks(session.release().cycle) - ticks(last->cycle);
+    s32 const step = memsiz_from_log(writes) + 1;
+    s32 &base = replayed.special[0xf8 - 0xea];
+    s32 const length = replayed.special[0xf5 - 0xea];
+    for (s64 i = 0; i < clocks; ++i)
+      base = base < step ? length : base - step;
+  }
   state_diff const diff = compare_states(session.release().state, replayed, slots);
   check(diff.instruction == 0,
         format("replayed instruction memory equals the OS unit's (%d differ, %s)", diff.instruction,
@@ -343,15 +360,11 @@ void check_algorithm(rom_images const &roms, algorithm_case const &item, long pa
                                    "(%ld table words, %ld differ, %ld old words)",
                                    diff.dram_table, diff.dram_bad, diff.dram_residue));
 
-  // (b) the same audio from the same start, on the same input, pass by pass. The
-  // OS's level ramps move GPR $7C over ~90 ms after a load, so both sides start
-  // once the OS has gone quiet; the replay gets those writes too, at the boundary
-  // before its first pass, which is the recorder's model of "at rest".
-  // Hold the unit before the OS's own parameter code runs again: with no pass
-  // started, the writes below land on a core that has run nothing, which is what
-  // the replay models.
+  // The OS slews GPR $7C for about 90 ms. Compare audio only after the ramp.
   session.hold(0);
+  u16 const interrupted_d = session.bus().cpu().d();
   session.apply_all(0);
+  check(session.bus().cpu().d() == interrupted_d, "send-all preserves the interrupted task's D");
   check(session.settle(0) >= 0, "the OS settles its level ramps after the send-all");
   session.resume(0);
   std::vector<esp_host_write> const settled_log = session.host_writes(0);
@@ -359,10 +372,7 @@ void check_algorithm(rom_images const &roms, algorithm_case const &item, long pa
   std::span<const esp_host_write> const sends(settled_log.data() + at_release,
                                               settled_log.size() - at_release);
 
-  // The device's unit ran a few instructions after its HALT release and carries
-  // whatever the previous program left in CCR/CMR, which a load never writes; a
-  // virgin core has neither. Take the unit's state so this compares the replay
-  // mechanism and not that residue.
+  // Recall ran the DSP before hold(). A cold replay lacks that modulation history.
   esp_replay settled;
   settled.load(session.release().writes);
   settled.adopt(session.bus().esp(0));
@@ -379,18 +389,10 @@ void check_algorithm(rom_images const &roms, algorithm_case const &item, long pa
                after_settle.gpr, after_settle.special));
   }
   frame_report const frames = run_frames(session, settled, 0, passes);
-  check(frames.passes == passes || frames.reloaded_after >= 0 || frames.scheduled_after >= 0,
-        format("%ld passes ran on both cores%s", frames.passes,
-               frames.reloaded_after >= 0 ? " (stopped where the OS re-halted the unit)" : ""));
-  // The four families below agree for every pass; a modulation algorithm can drift
-  // once its own delay line starts feeding back, which is a follow-up question
-  // about that algorithm, not about the replay, so the hard requirement is a long
-  // identical prefix and the rest is reported.
-  check(frames.first_mismatch < 0 || frames.first_mismatch >= item.required_prefix,
-        format("the two cores output identically for at least %ld passes (%ld of %ld compared, "
-               "first divergence at pass %ld)",
-               item.required_prefix, frames.compared - frames.mismatched, frames.compared,
-               frames.first_mismatch));
+  check(frames.compared == passes && frames.mismatched == 0,
+        format("the two cores agree on %ld of %ld passes (first divergence at pass %ld)%s",
+               frames.compared - frames.mismatched, passes, frames.first_mismatch,
+               frames.reloaded_after >= 0 ? " (the OS re-halted the unit)" : ""));
   if (frames.scheduled_after >= 0)
     std::printf(
         "   the OS wrote unit 0 again after %ld passes (%ld writes, first from pc %04X); the "
@@ -532,6 +534,24 @@ void check_knob(rom_images const &roms) {
     std::printf("     pc %04X x%d\n", pc, count);
 }
 
+void check_interrupted_replay() {
+  esp_unit source;
+  source.start();
+  source.device()._instr(0) = instruction_word(std::array<u8, 6>{0xff, 0xff, 4, 3, 0x90, 0});
+  source.device().write_reg(4, 0x1234);
+  source.step();
+  source.write(0x1f, 0x7e, true);
+
+  // The forced stop splits a MOV between operand fetch and writeback.
+  esp_replay replay;
+  replay.adopt(source);
+  source.set_halt(false);
+  source.step();
+  source.step();
+  replay.unit().step();
+  check(replay.gpr(3) == source.device().read_reg(3), "adopt preserves an in-flight ALU result");
+}
+
 void check_determinism(rom_images const &roms) {
   std::printf("# two fresh sessions produce the same log\n");
   session_result const first = run_session(roms, k_quick, true);
@@ -567,6 +587,7 @@ int main(int argc, char **argv) {
   }
 
   rom_images roms = load_rom_images(firmware);
+  check_interrupted_replay();
 
   if (full) {
     for (algorithm_case const &item : k_families)

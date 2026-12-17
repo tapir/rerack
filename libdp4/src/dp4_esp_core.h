@@ -75,7 +75,10 @@ static inline void dp4_esp_ram_finish(dp4_esp_state *st, dp4_esp_ram_cycle cyc, 
   if ((cyc.cycle == 1u) && (cyc.io == 0u)) {
     delay[cyc.address & 0xffffu] = st->dol[0];
   }
-  st->dol[0] = st->dol[1];
+  /* An empty FIFO still drives the last word on a write. */
+  if (st->dol_count == 2u) {
+    st->dol[0] = st->dol[1];
+  }
   if (st->dol_count > 0u) {
     st->dol_count = (uint8_t)(st->dol_count - 1u);
   }

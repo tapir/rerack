@@ -4,7 +4,7 @@ Upstream: <https://github.com/mamedev/mame>
 
 Pinned commit: `ecbaa509ee94411c1ff5cc392df3d783c8b445c3` (2026-11-27)
 
-These files are vendored unmodified from MAME's `src/` tree.  Every file
+These files are vendored from MAME's `src/` tree.  Every file
 below carries MAME's `license:BSD-3-Clause` header; the licence text is in
 `LICENSE-BSD-3-Clause`.
 
@@ -34,5 +34,8 @@ non-BSD file was needed.
 
 ## Local changes
 
-None.  The build shims live outside this directory, in
+The TMS32010 core sets sticky OV on SUBC subtraction overflow without
+saturating, even in overflow mode.
+
+The build shims live outside this directory, in
 `reverse_engineering/tools/shim/` and `reverse_engineering/harness/mame_shim/`.

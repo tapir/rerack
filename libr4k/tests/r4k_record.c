@@ -114,7 +114,6 @@ typedef struct {
   unsigned block;
   unsigned blocks;
   bool status;
-  uint32_t status_address[2];
   bool stress;
   bool accept_silence;
   input_source source;
@@ -140,7 +139,6 @@ typedef struct {
   preset_edit edit;
   preset_sequence sequence;
   bool status;
-  uint32_t status_address[2];
   bool editing;
   bool silent;
   bool allow_silence;
@@ -708,15 +706,6 @@ static bool record_audio_block(const bridge *b, audio_stream *stream) {
       }
     }
   }
-  uint32_t pending[2][R4K_DSP_FRAMES] = {{0}};
-  if (stream->status && stream->status_address[0] != 0) {
-    for (unsigned frame = 0; frame < R4K_DSP_FRAMES; ++frame) {
-      pending[0][frame] =
-          r4k_dsp_read(stream->dsp, DSP56300_MEM_SPACE_Y, stream->status_address[0] + frame);
-      pending[1][frame] =
-          r4k_dsp_read(stream->dsp, DSP56300_MEM_SPACE_Y, stream->status_address[1] + frame);
-    }
-  }
   /* The wet tap sits before the mixer, so it stays live when either level is off. */
   r4k_dsp_input wet;
   r4k_dsp_output output;
@@ -733,13 +722,9 @@ static bool record_audio_block(const bridge *b, audio_stream *stream) {
     for (unsigned channel = 0; channel < R4K_DSP_CHANNELS; ++channel) {
       stream->wet_hash = (stream->wet_hash ^ wet.samples[channel][frame]) * UINT64_C(0x100000001b3);
     }
-    const uint32_t status0 =
-        stream->status_address[0] != 0 ? pending[0][frame] : output.samples[2][frame];
-    const uint32_t status1 =
-        stream->status_address[1] != 0 ? pending[1][frame] : output.samples[3][frame];
     if (!r4k_preset_write_word(stream->file, left) || !r4k_preset_write_word(stream->file, right) ||
-        (stream->status && (!r4k_preset_write_word(stream->file, status0) ||
-                            !r4k_preset_write_word(stream->file, status1)))) {
+        (stream->status && (!r4k_preset_write_word(stream->file, output.samples[2][frame]) ||
+                            !r4k_preset_write_word(stream->file, output.samples[3][frame])))) {
       return false;
     }
   }
@@ -764,8 +749,6 @@ static bool record_aperture_input(bridge *b, FILE *file, unsigned blocks, bool s
   if (signal != NULL) {
     stream.signal = *signal;
   }
-  stream.status_address[0] = b->status_address[0];
-  stream.status_address[1] = b->status_address[1];
   while (stream.block < blocks) {
     if (b->sequence.active) {
       const unsigned block = stream.block;
@@ -1550,17 +1533,10 @@ int main(int argc, char **argv) {
     }
   }
   const bool ambiator = algorithm == AMBIATOR_ID;
-  if (ok && status) {
-    if (algorithm == NONLIN2_ID) {
-      b.status_address[0] = 0x524;
-      b.status_address[1] = 0x52c;
-    } else if (algorithm == VSS4TS_ID || algorithm == AMBIATOR_ID) {
-      b.status_address[0] = 0x5a4;
-      b.status_address[1] = 0x5ac;
-    } else if (algorithm != REVERB4_ID) {
-      fputs("status streams are not supported for this effect\n", stderr);
-      ok = false;
-    }
+  if (ok && status && algorithm != NONLIN2_ID && algorithm != VSS4TS_ID &&
+      algorithm != AMBIATOR_ID && algorithm != REVERB4_ID) {
+    fputs("status streams are not supported for this effect\n", stderr);
+    ok = false;
   }
   if (ok && edit.active && ambiator && edit.frame >= R4K_AMBIATOR_BOX_BLOCKS * R4K_DSP_FRAMES) {
     fputs("edit frame is outside the Ambiator capture\n", stderr);

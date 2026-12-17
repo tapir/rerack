@@ -16,23 +16,20 @@
  * ADD and SUB saturate the way the core does: the add sets V and
  * dp4_esp_saturate() then substitutes the rail that matches the sign of the
  * destination operand A and rewrites N and Z, leaving LT as the add computed it.
- * SUB is an add of the two's-complement negation, so its C is the "no borrow"
- * carry of that form (and is 0 for A - 0). The negation of MIN is MIN, so V
+ * SUB sets C on no borrow, including A - 0. The negation of MIN is MIN, so V
  * and LT for B = MIN come from the true difference instead: A - MIN overflows
  * exactly when A >= 0 (datasheet §3.3.1: a classical saturating subtraction).
  * ADDU and SUBU, whose flags CMP uses, are the same without saturation, and so
  * is DIFF, $7FFFFF - B. ABS negates by one's complement, so ABS(-1)
  * is 0 and ABS(MIN) is MAX. ASL shifts the sign-extended operand and saturates
- * on the shifted value; C is the bit shifted out of position 24-shift.
+ * on the shifted value; C is unchanged.
  *
  * The multiplier computes (C * D) << shift, shift being 1 or 2 from SIGREG bit
  * 22, and adds the accumulator when the MAC bit is set. The accumulator is 48
  * bits plus two guard bits and wraps past them (datasheet §3.4). A result
  * outside [-2^47, 2^47) raises the overflow flag while the sum stays in the
  * guard bits, so a later accumulation can settle back inside the 48 bits; MACH
- * reads the rail until then, otherwise bits 47..24. Preloading the accumulator through MACH/MACL is
- * not modelled: the dependency it creates is unresolved (datasheet §4.3.3 gives the one-step
- * preload, and the SD-1 symptom in MAME issue #16704 is not explained by it).
+ * reads the rail until then, otherwise bits 47..24.
  *
  * A skippable instruction tests CCR & CMR with the NOT bit of CMR inverting
  * (datasheet §4.2.1). Where the flags come from is what matters: the test must
@@ -115,11 +112,11 @@ static inline uint32_t dp4_esp_negate(uint32_t value) {
   return dp4_esp_word((dp4_esp_word(value) ^ DP4_ESP_WORD_MASK) + 1u);
 }
 
-/* The core tests carry on the raw sum, including sign extension on register reads. */
+/* Serial and DIL words can arrive sign-extended above the 24-bit operand buses. */
 static inline int32_t dp4_esp_add_raw(int32_t a, int32_t b, uint8_t *flags) {
   uint32_t const a_sign = (uint32_t)a & DP4_ESP_WORD_SIGN;
   uint32_t const b_sign = (uint32_t)b & DP4_ESP_WORD_SIGN;
-  uint32_t const sum = (uint32_t)a + (uint32_t)b;
+  uint32_t const sum = dp4_esp_word((uint32_t)a) + dp4_esp_word((uint32_t)b);
   uint32_t const sum_sign = sum & DP4_ESP_WORD_SIGN;
   bool const overflow = (a_sign == b_sign) && (a_sign != sum_sign);
   bool const negative = sum_sign != 0u;
@@ -134,6 +131,8 @@ static inline int32_t dp4_esp_add_raw(int32_t a, int32_t b, uint8_t *flags) {
 
 static inline int32_t dp4_esp_sub_raw(int32_t a, int32_t b, uint8_t *flags) {
   int32_t const sum = dp4_esp_add_raw(a, (int32_t)dp4_esp_negate((uint32_t)b), flags);
+  *flags =
+      dp4_esp_ccr_set(*flags, DP4_ESP_CC_C, dp4_esp_word((uint32_t)a) >= dp4_esp_word((uint32_t)b));
   if (dp4_esp_word((uint32_t)b) == DP4_ESP_WORD_MIN) {
     bool const overflow = ((uint32_t)a & DP4_ESP_WORD_SIGN) == 0u;
     *flags = dp4_esp_ccr_set(*flags, DP4_ESP_CC_V, overflow);
@@ -181,8 +180,7 @@ static inline dp4_esp_result dp4_esp_sub_sat(uint32_t a, uint32_t b, uint8_t ccr
   return dp4_esp_saturate(dp4_esp_sub(a, b, ccr), a);
 }
 
-/* ABS: C takes the sign of the operand, N is cleared, Z follows the one's
- * complement result; V and LT are kept. */
+/* ABS changes only N and C, even when the one's complement result is zero. */
 static inline dp4_esp_result dp4_esp_abs(uint32_t b, uint8_t ccr) {
   uint32_t const src = dp4_esp_word(b);
   bool const negative = (src & DP4_ESP_WORD_SIGN) != 0u;
@@ -191,24 +189,20 @@ static inline dp4_esp_result dp4_esp_abs(uint32_t b, uint8_t ccr) {
   out.value = negative ? (src ^ DP4_ESP_WORD_MASK) : src;
   out.ccr = dp4_esp_ccr_set(ccr, DP4_ESP_CC_N, false);
   out.ccr = dp4_esp_ccr_set(out.ccr, DP4_ESP_CC_C, negative);
-  out.ccr = dp4_esp_ccr_set(out.ccr, DP4_ESP_CC_Z, out.value == 0u);
   return out;
 }
 
-/* ASL2/ASL8: `shift` is 2 or 8, so the carry is bit 24-shift. C, V, N and Z are
- * written; LT is kept. */
+/* ASL2/ASL8 preserve C and LT. */
 static inline dp4_esp_result dp4_esp_asl(uint32_t b, unsigned shift, uint8_t ccr) {
   uint32_t const src = dp4_esp_word(b);
   /* Signed left shift is undefined for negative operands, so scale instead. */
   int64_t const exact = (int64_t)dp4_esp_sext24(src) * (INT64_C(1) << shift);
-  bool const carry = ((src >> (24u - shift)) & 1u) != 0u;
   bool const overflow = exact > (int64_t)DP4_ESP_WORD_MAX || exact < -(int64_t)DP4_ESP_WORD_MIN;
   dp4_esp_result out;
 
   out.value =
       overflow ? (exact < 0 ? DP4_ESP_WORD_MIN : DP4_ESP_WORD_MAX) : dp4_esp_word((uint32_t)exact);
-  out.ccr = dp4_esp_ccr_set(ccr, DP4_ESP_CC_C, carry);
-  out.ccr = dp4_esp_ccr_set(out.ccr, DP4_ESP_CC_V, overflow);
+  out.ccr = dp4_esp_ccr_set(ccr, DP4_ESP_CC_V, overflow);
   out.ccr = dp4_esp_ccr_set(out.ccr, DP4_ESP_CC_N, (out.value & DP4_ESP_WORD_SIGN) != 0u);
   out.ccr = dp4_esp_ccr_set(out.ccr, DP4_ESP_CC_Z, out.value == 0u);
   return out;

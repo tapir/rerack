@@ -605,6 +605,7 @@ void dsp_core_reset(void)
 
 	/* Registers */
 	dsp_core.pc = 0x0000;
+	dsp_core.registers[DSP_REG_SR]=0x0300;
 	dsp_core.registers[DSP_REG_OMR]=0x02;
 	for (i=0;i<8;i++) {
 		dsp_core.registers[DSP_REG_M0+i]=0x00ffff;

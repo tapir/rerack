@@ -754,6 +754,10 @@ for word over every knob value and random edit sequences.
   recorder's frame split, the Q multiply for filters 1 and 5 runs before the
   boundary (`$0831`), and its addition after it (`$0832`). Their first step
   after an atomic edit still uses the previous frame's Q product.
+- **Silence after input.** The fixed-point filters can settle at a nonzero DC
+  value. A swept tone at the defaults left 133 and 10 Q15 counts for the rest
+  of a 61-second run in both the ROM co-simulation and the library. This is
+  digital output, not a measurement at the analog jacks.
 - **Host words** carry no DSP bits; every program stores a word at its low byte
   and takes one per frame. Filter n's five words start at `1 + 6 * (n - 1)`:
   frequency, Q, left gain, right gain, delay offset; then `$31` feedback delay

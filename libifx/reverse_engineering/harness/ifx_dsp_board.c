@@ -7,7 +7,7 @@
 #include "hatari/dsp_cpu.h"
 
 struct ifx_dsp_board {
-  uint64_t cycles;
+  uint64_t cycles_ahead;
   uint64_t frames;
   uint64_t passes;
   uint16_t last_pc;
@@ -36,7 +36,7 @@ ifx_dsp_board *ifx_dsp_board_create(void) {
   ifx_dsp_board_current = board;
   dsp_core_init(ifx_dsp_board_host_interrupt);
   dsp56k_init_cpu();
-  dsp_core_reset();
+  ifx_dsp_board_reset(board);
   return board;
 }
 
@@ -53,7 +53,7 @@ void ifx_dsp_board_destroy(ifx_dsp_board *board) {
 
 void ifx_dsp_board_reset(ifx_dsp_board *board) {
   dsp_core_reset();
-  board->cycles = 0;
+  board->cycles_ahead = 0;
   board->frames = 0;
   board->passes = 0;
   board->last_pc = 0;
@@ -80,9 +80,6 @@ uint8_t ifx_dsp_board_host_read(const ifx_dsp_board *board, unsigned reg) {
 }
 
 static void ifx_dsp_board_step(ifx_dsp_board *board) {
-  if (!dsp_core.running) {
-    return;
-  }
   if (dsp_core.pc == board->breakpoint) {
     board->break_hit = true;
     return;
@@ -92,16 +89,19 @@ static void ifx_dsp_board_step(ifx_dsp_board *board) {
   }
   board->last_pc = dsp_core.pc;
   dsp56k_execute_instruction();
-  board->cycles += dsp_core.instr_cycle;
+  board->cycles_ahead += dsp_core.instr_cycle;
 }
 
 void ifx_dsp_board_run(ifx_dsp_board *board, uint32_t cycles) {
-  uint32_t elapsed = 0;
-  while (elapsed < cycles && dsp_core.running && !board->break_hit) {
-    uint64_t before = board->cycles;
+  /* Rounding each SSI half-frame up to an instruction speeds up the DSP. */
+  while (board->cycles_ahead < cycles) {
+    if (!dsp_core.running || board->break_hit) {
+      board->cycles_ahead = 0;
+      return;
+    }
     ifx_dsp_board_step(board);
-    elapsed += (uint32_t)(board->cycles - before);
   }
+  board->cycles_ahead -= cycles;
 }
 
 /* The transmit word the DSP wrote, before the SSI shifts it to its word length,

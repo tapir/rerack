@@ -129,17 +129,13 @@ inline int32_t saturate(int32_t value, uint8_t &flags, bool negative)
 	}
 }
 
-constexpr int32_t negate(int32_t value)
-{
-	return ((value ^ 0x00ffffff) + 1) & 0x00ffffff;
-}
-
 // ES5510_SUB_OVERFLOW: upstream subtracts by adding negate(b), but negate(MIN)
 // is MIN, so A - MIN got the overflow flag inverted: 0 - MIN gave MIN instead
 // of saturating to MAX. A - MIN overflows exactly when A >= 0.
 inline int32_t sub(int32_t a, int32_t b, uint8_t &flags)
 {
-	int32_t const result = add(a, negate(b), flags);
+	// Keep bit 24: subtracting zero does not borrow.
+	int32_t const result = add(a, (b ^ 0x00ffffff) + 1, flags);
 	if ((b & 0x00ffffff) == 0x00800000) {
 		bool const overflow = (a & 0x00800000) == 0;
 		flags = setFlagTo(flags, FLAG_V, overflow);
@@ -151,14 +147,12 @@ inline int32_t sub(int32_t a, int32_t b, uint8_t &flags)
 inline int32_t asl(int32_t value, int shift, uint8_t &flags)
 {
 	const int32_t src24 = value & 0x00ffffff;
-	const bool carry = BIT(src24, 24 - shift);
 	const int64_t shifted = util::sext(src24, 24) << shift;
 	const bool overflow = (shifted > 0x007fffffLL) || (shifted < -0x00800000LL);
 	const int32_t result = overflow
 		? ((shifted < 0) ? 0x00800000 : 0x007fffff)
 		: (int32_t(shifted) & 0x00ffffff);
 
-	flags = setFlagTo(flags, FLAG_C, carry);
 	flags = setFlagTo(flags, FLAG_V, overflow);
 	flags = setFlagTo(flags, FLAG_N, (result & 0x00800000) != 0);
 	flags = setFlagTo(flags, FLAG_Z, (result & 0x00ffffff) == 0);
@@ -275,6 +269,7 @@ const alu_op_t es5510_device::ALU_OPS[16] = {
 
 // The CMP operation is not affected by being skippable
 #define OP_CMP (4)
+#define OP_MOV (9)
 
 // END is handled by alu_operation_end() rather than by the ALU table.
 #define OP_END (0xf)
@@ -338,9 +333,8 @@ uint8_t es5510_device::host_r(address_space &space, offs_t offset)
 	case 0x10: LOG("ES5510: Host Read DADR latch[1]: %02x\n", (dadr_latch >>  8) & 0xff); return (dadr_latch >>  8) & 0xff;
 	case 0x11: LOG("ES5510: Host Read DADR latch[0]: %02x\n", (dadr_latch >>  0) & 0xff); return (dadr_latch >>  0) & 0xff;
 
-	case 0x12: LOG("ES5510: Host Reading Host Control\n"); return 0; // Host Control
-
-	case 0x16: return 0x27; // Program Counter, for test purposes only
+	case 0x12: return host_control & 0x03; // Host transfers complete synchronously.
+	case 0x16: return pc;
 	}
 
 	// default: 0.
@@ -395,14 +389,11 @@ void es5510_device::host_w(offs_t offset, uint8_t data)
 		{
 			// DADR is left-justified like the GPR offsets, so map it through MEMSIZ the same way program accesses are
 			const int32_t address = (int32_t(dadr_latch) & memmask) >> memshift;
-			if (ram_sel)
-			{
-				dil_latch = dram_r(address) << 8;
-			}
-			else
-			{
+			// ES5510_HOST_RAM_SELECT: the unconnected I/O bus must not alias delay RAM.
+			if (BIT(ram_sel, 7))
+				dil_latch = BIT(ram_sel, 6) ? dram_r(address) << 8 : 0;
+			else if (BIT(ram_sel, 6))
 				dram_w(address, dol_latch >> 8);
-			}
 		}
 		break;
 
@@ -414,18 +405,16 @@ void es5510_device::host_w(offs_t offset, uint8_t data)
 		host_control = (host_control & 0x4) | (data & 0x3);
 		if (BIT(host_control, 1)) // RAM clear
 		{
-			// TODO: Timing, MEMSIZ and DLENGTH behavior
-			if (state == STATE_HALTED) // only in halted
-			{
-				for (int i = 0; i < DRAM_SIZE; i++)
-					dram[i] = 0;
-			}
-			host_control &= ~0x2;
+			// ES5510_DELAY_CLEAR: the last delay address, not the top of table RAM.
+			if (state == STATE_HALTED)
+				dbase = dlength;
+			else
+				host_control &= ~0x02;
 		}
 		// bit 0 is RAM refresh disable flag
 		break;
 
-	case 0x14: ram_sel = data & 0x80; /* bit 6 is i/o select, everything else is undefined */break;
+	case 0x14: ram_sel = data & 0xc0; break;
 
 		/* 0x16 Program Counter (test purpose, r/o?) */
 		/* 0x17 Internal Refresh counter (test purpose) */
@@ -447,6 +436,7 @@ void es5510_device::host_w(offs_t offset, uint8_t data)
 		if (halt_asserted) {
 			LOG("ES5510: Host Write to Halt Enable while HALT line is asserted: Halting!\n");
 			state = STATE_HALTED;
+			dol_count = 0;
 		}
 		break;
 
@@ -683,11 +673,24 @@ void es5510_device::execute_run() {
 		if (state == STATE_HALTED) {
 			// Currently halted, sample the HALT line
 			if (halt_asserted) {
-				// remain halted
+				// ES5510_HALT_PC: assume refresh is visible to the OS's PC <= $40 poll.
+				pc = (pc + 1) % 160;
+				if (BIT(host_control, 1)) {
+					dram_w((dbase & memmask) >> memshift, 0);
+					if (dbase < memincrement) {
+						dbase = 0;
+						host_control &= ~0x02;
+					} else {
+						dbase -= memincrement;
+					}
+				} else if (!BIT(host_control, 0)) {
+					advance_delay_address();
+				}
 				host_control &= ~0x04; // Signal Host Access OK
 			} else {
 				// start from the beginning at PC 0
 				state = STATE_RUNNING;
+				host_control &= ~0x02;
 				host_control |= 0x04; // Signal Host Access not OK
 				pc = 0;
 			}
@@ -883,7 +886,8 @@ void es5510_device::execute_run() {
 			alu.src = opSelect.alu_src;
 			alu.dst = opSelect.alu_dst;
 			alu.write_result = !skip || (alu.op == OP_CMP);
-			alu.update_ccr = !skippable || (alu.op == OP_CMP);
+			// MOV can explicitly write CCR; an implicit flag update would undo it.
+			alu.update_ccr = (!skippable && alu.op != OP_MOV && alu.op != OP_END) || alu.op == OP_CMP;
 
 			if (alu.op == 0xf) {
 				alu_operation_end();
@@ -941,7 +945,9 @@ void es5510_device::execute_run() {
 				if (dol_count == 2) LOG_EXEC(", { %x (%d) }", dol[1], util::sext(dol[1], 16));
 				LOG_EXEC(" ] -> [ ");
 
-				dol[0] = dol[1];
+				// ES5510_DOL_FIFO: empty writes repeat the last word, even after a dump.
+				if (dol_count == 2)
+					dol[0] = dol[1];
 				if (dol_count > 0) {
 					--dol_count;
 				}
@@ -951,9 +957,11 @@ void es5510_device::execute_run() {
 				LOG_EXEC(" ]\n");
 			}
 
-			// ES5510_END_RESTARTS_AT_ZERO: alu_operation_end() already points pc at
-			// the restart slot, so END must not also advance it (datasheet §5.2.1,
-			// "resets program counter"; MAME advances past slot 0).
+			// HALT resets the FIFO pointers after the final pending RAM cycle.
+			if (state == STATE_HALTED)
+				dol_count = 0;
+
+			// ES5510_END_RESTARTS_AT_ZERO: END controls the PC, including across HALT.
 			if (alu.op != OP_END)
 				++pc;
 		}
@@ -1071,9 +1079,8 @@ void es5510_device::write_reg(uint8_t reg, int32_t value)
 			break;
 		case 242: /* macl */ {
 			old = machl;
-			int64_t masked = machl & (s64(0x00ffffffU) << 24);
-			int64_t shifted = (int64_t)(value & 0x00ffffff) << 0;
-			machl = util::sext(masked | shifted, 48);
+			// ES5510_MACL_GUARDS: a low-half preload cannot change the high half's guard bits.
+			machl = (machl & ~s64(0x00ffffff)) | value;
 			LOG_EXEC("  . writing machl: l -> %06x => %llx -> %llx\n", value, old, machl);
 			break;
 		}
@@ -1143,6 +1150,12 @@ void es5510_device::write_to_dol(int32_t value) {
 	LOG_EXEC(" ]\n");
 }
 
+void es5510_device::advance_delay_address() {
+	dbase -= memincrement;
+	if (dbase < 0)
+		dbase = dlength;
+}
+
 void es5510_device::alu_operation_end() {
 	// Handle the END instruction separately
 	LOG_EXEC("ES5510: END\n");
@@ -1152,15 +1165,10 @@ void es5510_device::alu_operation_end() {
 		state = STATE_HALTED;
 		host_control &= ~0x04; // Signal Host Access OK
 	}
-	// update the delay line base pointer
-	dbase -= memincrement;
-	if (dbase < 0) {
-		dbase = dlength;
-	}
-	// Possibly reset the PC
-	if (state == STATE_RUNNING) {
+	advance_delay_address();
+	// A halted core restarts at slot zero only when HALT is released.
+	if (state == STATE_RUNNING)
 		pc = 0;
-	}
 
 #if VERBOSE_EXEC
 	// update the verbose-execution counter.
@@ -1169,6 +1177,9 @@ void es5510_device::alu_operation_end() {
 }
 
 int32_t es5510_device::alu_operation(uint8_t op, int32_t a, int32_t b, uint8_t &flags) {
+	// ES5510_ALU_FLAGS: sign extension above the X/Y buses must not enter C or Z.
+	a &= 0x00ffffff;
+	b &= 0x00ffffff;
 	int32_t tmp;
 	switch(op) {
 	case 0x0: // ADD
@@ -1214,9 +1225,7 @@ int32_t es5510_device::alu_operation(uint8_t op, int32_t a, int32_t b, uint8_t &
 		bool isNegative = (b & 0x00800000) != 0;
 		flags = setFlagTo(flags, FLAG_C, isNegative);
 		// Note: the absolute value is calculated by one's complement!
-		int32_t result = isNegative ? (0x00ffffff ^ b) : b;
-		flags = setFlagTo(flags, FLAG_Z, (result & 0x00ffffff) == 0);
-		return result;
+		return isNegative ? (0x00ffffff ^ b) : b;
 	}
 
 	case 0x9: // MOV
@@ -1230,8 +1239,8 @@ int32_t es5510_device::alu_operation(uint8_t op, int32_t a, int32_t b, uint8_t &
 
 	case 0xc: // LS15
 		flags = clearFlag(flags, FLAG_N);
-		flags = setFlagTo(flags, FLAG_C, (b & 0x00800000) != 0);
-		return (b << 15) & 0x007fffff;
+		flags = setFlagTo(flags, FLAG_C, BIT(b, 8));
+		return (b & 0xff) << 15;
 
 	case 0xd: // DIFF
 		return sub(0x007fffff, b, flags);

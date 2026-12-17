@@ -31,10 +31,8 @@ public:
   // Replays a captured log into a virgin core and hands it its HALT release,
   // so the program starts at slot 0 exactly as the OS board's unit does.
   void load(std::span<const esp_host_write> writes);
-  // Takes a device core's observable state - instruction memory, GPRs, host
-  // registers, delay memory - and starts this core at slot 0 with it. The check
-  // uses it to line a replay up with the OS board's unit; the recorder never does,
-  // it starts from a virgin core.
+  // Session checks start from a halted board's registers, memory and pending
+  // operations. The recorder always starts cold, with just the host writes.
   void adopt(esp_unit &source);
 
   // Later writes, applied between frames the way the OS makes them.

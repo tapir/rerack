@@ -202,7 +202,6 @@ void dp4_vocoder_state_init(dp4_vocoder_state *state, const dp4_vocoder_config *
   state->unit_a.gpr[0x71] = config->low_response_time_71;
 
   state->unit_a.dlength = 0xffffffu;
-  state->unit_a.dbase = 0xffff00u;
   state->unit_a.sigreg = 0xffffffu;
   state->unit_a.memsiz = 0x0000ffu;
   for (unsigned index = 0; index < sizeof k_rest_gpr_b / sizeof k_rest_gpr_b[0]; index++) {
@@ -219,7 +218,6 @@ void dp4_vocoder_state_init(dp4_vocoder_state *state, const dp4_vocoder_config *
   state->unit_b.gpr[0x71] = config->mid1_response_time_71;
 
   state->unit_b.dlength = 0xffffffu;
-  state->unit_b.dbase = 0xffff00u;
   state->unit_b.sigreg = 0xffffffu;
   state->unit_b.memsiz = 0x0000ffu;
   for (unsigned index = 0; index < sizeof k_rest_gpr_c / sizeof k_rest_gpr_c[0]; index++) {
@@ -236,7 +234,6 @@ void dp4_vocoder_state_init(dp4_vocoder_state *state, const dp4_vocoder_config *
   state->unit_c.gpr[0x71] = config->mid2_response_time_71;
 
   state->unit_c.dlength = 0xffffffu;
-  state->unit_c.dbase = 0xffff00u;
   state->unit_c.sigreg = 0xffffffu;
   state->unit_c.memsiz = 0x0000ffu;
   for (unsigned index = 0; index < sizeof k_rest_gpr_d / sizeof k_rest_gpr_d[0]; index++) {
@@ -253,7 +250,6 @@ void dp4_vocoder_state_init(dp4_vocoder_state *state, const dp4_vocoder_config *
   state->unit_d.gpr[0x71] = config->high_response_time_71;
 
   state->unit_d.dlength = 0xffffffu;
-  state->unit_d.dbase = 0xffff00u;
   state->unit_d.sigreg = 0xffffffu;
   state->unit_d.memsiz = 0x0000ffu;
 }

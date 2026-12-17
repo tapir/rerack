@@ -271,7 +271,6 @@ void dp4_pitch_shift_2u_state_init(dp4_pitch_shift_2u_state *state,
   state->unit_a.dlength = 0x3cfdffu;
   state->unit_a.abase = 0x3f000fu;
   state->unit_a.bbase = 0x3cfe0fu;
-  state->unit_a.dbase = 0xffff00u;
   state->unit_a.sigreg = 0xffffffu;
   state->unit_a.cmr = 0x14u;
   state->unit_a.memsiz = 0x0000ffu;

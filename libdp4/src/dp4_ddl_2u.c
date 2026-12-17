@@ -109,7 +109,6 @@ void dp4_ddl_2u_state_init(dp4_ddl_2u_state *state, const dp4_ddl_2u_config *con
   state->unit_a.gpr[0x17] = config->loop_second;
 
   state->unit_a.dlength = 0xffffffu;
-  state->unit_a.dbase = 0xffff00u;
   state->unit_a.sigreg = 0xffffffu;
   state->unit_a.memsiz = 0x0000ffu;
   for (unsigned index = 0; index < sizeof k_rest_gpr_b / sizeof k_rest_gpr_b[0]; index++) {
@@ -123,7 +122,6 @@ void dp4_ddl_2u_state_init(dp4_ddl_2u_state *state, const dp4_ddl_2u_config *con
   state->unit_b.gpr[0x13] = config->mode_second;
 
   state->unit_b.dlength = 0xffffffu;
-  state->unit_b.dbase = 0xffff00u;
   state->unit_b.sigreg = 0xffffffu;
   state->unit_b.memsiz = 0x0000ffu;
 }

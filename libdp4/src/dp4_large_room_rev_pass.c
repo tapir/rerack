@@ -41,12 +41,8 @@
  * CCR and CMR, slot N's ALU operands are read, and slot N-1's RAM cycle stores
  * DOL[0] and ejects it.
  *
- * ALU operands keep the bits above bit 23 that a sign-extending register read
- * leaves, which is what lets the core's carry test see bit 24, so the ALU
- * helpers below are the core's own. src/dp4_esp_math.h supplies the
- * multiplier, MEMSIZ decoding, delay and table addressing, DIL and DOL
- * conversion, the skip condition, and the ops whose operands it normalises the
- * way the core does.
+ * Serial and DIL operands can be sign-extended. Only their low 24 bits
+ * reach the ALU, including the carry and zero tests.
  *
  * delay[] is the delay line: 1<<16 words, addressed as the core addresses it.
  * That bounds every delay and table address below 1<<16 as long as MEMSIZ keeps
@@ -261,12 +257,10 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = ((int32_t)st->dil * 256);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x6f]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -294,12 +288,10 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x57]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x70]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -327,12 +319,10 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = ((int32_t)st->dil * 256);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x71]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -360,12 +350,10 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x57]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x72]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -393,12 +381,10 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x30]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x71]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -427,12 +413,10 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x30]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x72]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -460,10 +444,8 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = ((int32_t)st->dil * 256);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x73]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x82] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -489,10 +471,8 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x5e]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x74]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x83] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -544,10 +524,8 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x5f]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x6d]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x86] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -600,10 +578,8 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x60]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x26]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x58] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -631,12 +607,10 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = ((int32_t)st->dil * 256);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x6f]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -664,12 +638,10 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x57]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x70]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -697,12 +669,10 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x58]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x71]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -731,12 +701,10 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x58]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x72]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -789,10 +757,8 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = ((int32_t)st->dil * 256);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x8b]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x39] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -818,10 +784,8 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = ((int32_t)st->dil * 256);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x8c]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x3a] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -847,10 +811,8 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x62]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x6e]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x3b] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -878,10 +840,8 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x63]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x5b]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x3c] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -909,10 +869,8 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = ((int32_t)st->dil * 256);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x75]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x3d] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -941,12 +899,10 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x57]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x76]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -974,10 +930,8 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = ((int32_t)st->dil * 256);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x77]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x3e] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1006,12 +960,10 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x2a]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x89]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1062,12 +1014,10 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = ((int32_t)st->dil * 256);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x70]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1096,12 +1046,10 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x57]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x6f]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1129,12 +1077,10 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x57]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x72]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1163,12 +1109,10 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x57]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x71]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1196,12 +1140,10 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x57]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x72]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1230,12 +1172,10 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x57]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x71]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1335,10 +1275,8 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x62]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x6d]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x86] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1416,10 +1354,8 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x6a]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x0e]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x5d] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1447,10 +1383,8 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x68]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x0c]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x42] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1542,10 +1476,8 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = ((int32_t)st->dil * 256);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0xa3]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x38] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1602,10 +1534,8 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = ((int32_t)st->dil * 256);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x8e]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x2c] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1631,10 +1561,8 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = ((int32_t)st->dil * 256);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0xa2]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x2d] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1664,7 +1592,7 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
       uint8_t flags = st->ccr;
       int32_t const result = alu_a & alu_b;
       flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_N, (result & 0x00800000) != 0);
-      flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_Z, result == 0);
+      flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_Z, dp4_esp_word((uint32_t)result) == 0u);
       st->gpr[0x38] = dp4_esp_sext24((uint32_t)(result));
       st->ccr = flags;
     }
@@ -1692,10 +1620,8 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x5d]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0xa0]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x37] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1754,10 +1680,8 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = ((int32_t)st->dil * 256);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x8e]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x31] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1783,10 +1707,8 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = ((int32_t)st->dil * 256);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0xa3]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x32] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1876,7 +1798,7 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     if (alu_pending != 0u) {
       uint8_t flags = st->ccr;
       flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_N, false);
-      flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_C, (alu_b & 0x00800000) != 0);
+      flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_C, (alu_b & 0x100) != 0);
       int32_t const result = (int32_t)(((uint32_t)alu_b << 15u) & 0x007fffffu);
       st->gpr[0x4a] = dp4_esp_sext24((uint32_t)(result));
       st->ccr = flags;
@@ -2064,10 +1986,8 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = ((int32_t)st->dil * 256);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x56]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x30] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -2143,10 +2063,8 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = 0;
     mac_d = 0;
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x58] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -2172,12 +2090,10 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = ((int32_t)st->dil * 256);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x6f]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -2205,12 +2121,10 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x57]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x70]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -2238,12 +2152,10 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x58]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x71]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -2272,12 +2184,10 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x58]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x72]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -2452,12 +2362,10 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x57]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x76]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -2511,12 +2419,10 @@ void dp4_large_room_rev_pass(dp4_large_room_rev_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x57]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x89]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;

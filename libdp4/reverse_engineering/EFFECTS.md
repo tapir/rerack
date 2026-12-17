@@ -22,12 +22,13 @@ emulation and static analysis exist to produce and check that library.
 | Subtraction with B = MIN | SUB, SUBU, CMP and DIFF set V and LT from the true difference: A - $800000 overflows exactly when A >= 0, so SUB saturates `0 - MIN` to MAX | Datasheet §3.3.1 (classical saturating subtraction). MAME added the negation, which is MIN again, and inverted V there; the harness carries `ES5510_SUB_OVERFLOW` |
 | Accumulator width | 48 bits plus two guard bits; a sum past the guard bits wraps, and MACH/MACL read the rail of the wrapped sign while the 48-bit range is exceeded | Datasheet §3.4 gives the width and covers only sums that return inside the 48 bits; the wrap is what an adder of that width does. MAME kept an unbounded sum; the harness carries `ES5510_MAC_50_BIT_ACCUMULATOR`. Reached only at extreme settings |
 | DIL/DOL width | 16 bits, left-justified in the 24-bit data path | Datasheet §3.5.3; PR #15527 |
+| Empty DOL write | Repeat the last word sent to the FIFO, even after a dump | ESP Specification Rev. 2.4 §3.5.3 |
 | DOL memory writes | Truncate toward negative infinity, not toward zero | ES5510 rev 6 silicon read-back in PR #15527; floor restored by PR #15537. ESP2 patent magnitude truncation does not establish ES5510 behaviour |
 | Power-on state | A reset core has zeroed registers, an empty accumulator (`mac_overflow` clear), an empty DOL FIFO and MEMSIZ 0 | Upstream leaves these members indeterminate; the harness clears them (`ES5510_RESET_CLEARS_STATE`) |
-| CCR store | A `MOV` to CCR is clobbered by the same instruction's CCR write-back, so CCR keeps its flags; datasheet §3.3.3 says MOV must not affect CCR | Core behaviour found by the lifter, followed; no native kernel has needed it |
-| ALU operand width | DIL, SER and CCR operands are sign-extended past bit 23 and the carry is bit 24 of the raw sum, so ADD with a negative DIL/SER operand raises C where a 24-bit ALU would not | Core behaviour; `src/dp4_esp_math.h` normalises operands, the lifted kernels follow the core |
+| CCR store | `MOV` writes CCR explicitly without changing flags as a side effect. A following skip sees the new CCR. | ESP Specification Rev. 2.4 §3.3.3 |
+| ALU flags | Only the low 24 bits enter carry and zero tests. Subtract sets C on no borrow. ABS keeps Z, ASL2/8 keep C, LS15 puts bit 8 in C | ESP Specification Rev. 2.4 §§3.3.2–3.3.3 |
 | Multiplier write-back | It reads MACH before its own register writes: `X+ MACL > MACL, Delay` preloads the accumulator and pushes the pre-write MACH to the delay line; a skipped END still leaves its (ZERO-register) write-back pending | Core behaviour, matched by the lifter |
-| MAC preload dependency | Unresolved; do not invent a native rule from the SD-1 symptom | PR #15527 reports an SD-1 FLANGE+DLY+REV tail around 45 s versus seconds on hardware. DP/4 reverb impact is unverified |
+| MAC preload dependency | Low-half preloads preserve the guard bits; the SD-1 tail discrepancy remains unresolved | PR #15527 reports an SD-1 FLANGE+DLY+REV tail around 45 s versus seconds on hardware. DP/4 reverb impact is unverified |
 
 Issue #16704 reports 163 skippable instructions across the DP/4 programs and
 names the EQ-Compressor instructions `$4A..$4B` as the failure case without
@@ -35,10 +36,8 @@ corrected skip timing. These figures are not yet reproduced from the extracted
 listings and must not serve as a validation gate until they are.
 
 The issue author's private standalone HD6303/four-ES5510 emulator is not public.
-The standalone harness in `reverse_engineering/harness/` keeps the upstream MEMSIZ
-and DOL behaviour and adds the named skip-pipeline, HALT-only DADR,
-END-restart, address-field, accumulator-width and subtraction patches; its checks run the real OS against four ESP cores. They are
-core and loader checks, not an effect validation.
+The standalone harness in `reverse_engineering/harness/` runs the real OS against
+four ESP cores. Its core and loader checks do not validate effects on hardware.
 
 ## Native scope
 

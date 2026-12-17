@@ -41,12 +41,8 @@
  * CCR and CMR, slot N's ALU operands are read, and slot N-1's RAM cycle stores
  * DOL[0] and ejects it.
  *
- * ALU operands keep the bits above bit 23 that a sign-extending register read
- * leaves, which is what lets the core's carry test see bit 24, so the ALU
- * helpers below are the core's own. src/dp4_esp_math.h supplies the
- * multiplier, MEMSIZ decoding, delay and table addressing, DIL and DOL
- * conversion, the skip condition, and the ops whose operands it normalises the
- * way the core does.
+ * Serial and DIL operands can be sign-extended. Only their low 24 bits
+ * reach the ALU, including the carry and zero tests.
  *
  * delay[] is the delay line: 1<<16 words, addressed as the core addresses it.
  * That bounds every delay and table address below 1<<16 as long as MEMSIZ keeps
@@ -235,10 +231,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x36]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x02]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x35] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -266,10 +260,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x37]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x03]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x36] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -297,10 +289,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x38]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x04]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x37] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -328,10 +318,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x3d]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x05]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x38] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -384,10 +372,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x3a]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x07]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x39] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -440,10 +426,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x3b]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x08]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x3a] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -546,10 +530,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x3c]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x09]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x3b] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -703,10 +685,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = 0;
     mac_d = 0;
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x3f] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -732,12 +712,10 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x3f]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x0c]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -788,10 +766,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = 0;
     mac_d = 0;
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x41] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -817,10 +793,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x3f]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x41]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x40] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -883,12 +857,10 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = ((int32_t)st->dil * 256);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x3f]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -972,10 +944,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x40]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x10]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x44] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1053,10 +1023,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x43]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x13]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x42] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1109,10 +1077,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x47]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x12]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x43] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1165,10 +1131,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x46]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x16]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x45] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1246,10 +1210,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x46]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x17]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x48] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1327,10 +1289,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x4b]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x1a]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x4a] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1358,10 +1318,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x49]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x19]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x4b] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1414,10 +1372,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x4d]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x1c]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x4c] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1470,10 +1426,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x56]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x1e]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x4e] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1501,10 +1455,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x4d]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x1d]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x56] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1557,10 +1509,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x58]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x20]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x57] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1638,10 +1588,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x58]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x22]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x5a] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1669,10 +1617,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x5b]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x23]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x59] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1700,10 +1646,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x5c]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x24]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x5b] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1781,10 +1725,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x58]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x26]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x5e] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1812,10 +1754,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x5f]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x27]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x5d] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1843,10 +1783,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x60]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x28]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x5f] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1874,10 +1812,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x60]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x28]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x3e] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1930,10 +1866,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x58]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x2a]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x62] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1961,10 +1895,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x63]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x2b]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x61] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1992,10 +1924,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x64]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x2c]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x63] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -2081,10 +2011,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x58]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x2e]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x66] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -2112,10 +2040,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x67]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x2f]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x65] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -2143,10 +2069,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x68]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x30]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x67] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -2232,10 +2156,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x58]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x32]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x6a] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -2263,10 +2185,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x6b]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x33]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x69] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -2294,10 +2214,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x6c]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x34]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x6b] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -2462,10 +2380,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
     mac_c = 0;
     mac_d = 0;
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x82] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -2483,10 +2399,8 @@ void dp4_speaker_cabinet_pass(dp4_speaker_cabinet_pass_state *restrict st,
       st->mac_overflow = mac.overflow;
     }
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x83] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
   }
 

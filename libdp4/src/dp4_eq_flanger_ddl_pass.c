@@ -41,12 +41,8 @@
  * CCR and CMR, slot N's ALU operands are read, and slot N-1's RAM cycle stores
  * DOL[0] and ejects it.
  *
- * ALU operands keep the bits above bit 23 that a sign-extending register read
- * leaves, which is what lets the core's carry test see bit 24, so the ALU
- * helpers below are the core's own. src/dp4_esp_math.h supplies the
- * multiplier, MEMSIZ decoding, delay and table addressing, DIL and DOL
- * conversion, the skip condition, and the ops whose operands it normalises the
- * way the core does.
+ * Serial and DIL operands can be sign-extended. Only their low 24 bits
+ * reach the ALU, including the carry and zero tests.
  *
  * delay[] is the delay line: 1<<16 words, addressed as the core addresses it.
  * That bounds every delay and table address below 1<<16 as long as MEMSIZ keeps
@@ -293,12 +289,10 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x16]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x58]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -326,10 +320,8 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x15]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x57]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x17] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -419,10 +411,8 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x15]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x07]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x18] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -475,12 +465,10 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x19]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x68]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -508,10 +496,8 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x1a]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x67]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x1b] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -597,10 +583,8 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x1a]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x08]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x1c] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -653,12 +637,10 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x1e]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x58]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -686,10 +668,8 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x1d]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x57]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x1f] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -717,10 +697,8 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x1d]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x56]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x82] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -781,10 +759,8 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x1d]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x07]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x20] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -812,10 +788,8 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x20]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x08]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x83] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -843,12 +817,10 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x21]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x68]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -876,10 +848,8 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x22]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x67]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x23] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -965,10 +935,8 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x22]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x08]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x24] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1021,10 +989,8 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = 0;
     mac_d = 0;
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->cmr = (uint8_t)(((uint32_t)(result) >> 16u) & (DP4_ESP_CC_MASK | DP4_ESP_CC_NOT));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1114,10 +1080,8 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x01]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x90]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x2c] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1327,10 +1291,8 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = 0;
     mac_d = 0;
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->cmr = (uint8_t)(((uint32_t)(result) >> 16u) & (DP4_ESP_CC_MASK | DP4_ESP_CC_NOT));
-      st->ccr = flags;
     }
     uint8_t const skip_038 = dp4_esp_skips(st->ccr, st->cmr) ? 1u : 0u;
     mac_pending = (uint8_t)(skip_038 ^ 1u);
@@ -1361,7 +1323,7 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
       uint8_t flags = st->ccr;
       int32_t const result = alu_a ^ alu_b;
       flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_N, (result & 0x00800000) != 0);
-      flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_Z, result == 0);
+      flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_Z, dp4_esp_word((uint32_t)result) == 0u);
       st->gpr[0x2a] = dp4_esp_sext24((uint32_t)(result));
     }
     mac_pending = 1u;
@@ -1422,7 +1384,7 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
       uint8_t flags = st->ccr;
       int32_t const result = alu_a & alu_b;
       flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_N, (result & 0x00800000) != 0);
-      flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_Z, result == 0);
+      flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_Z, dp4_esp_word((uint32_t)result) == 0u);
       st->gpr[0x2e] = dp4_esp_sext24((uint32_t)(result));
       st->ccr = flags;
     }
@@ -1514,7 +1476,7 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
       uint8_t flags = st->ccr;
       int32_t const result = alu_a & alu_b;
       flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_N, (result & 0x00800000) != 0);
-      flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_Z, result == 0);
+      flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_Z, dp4_esp_word((uint32_t)result) == 0u);
       st->gpr[0x30] = dp4_esp_sext24((uint32_t)(result));
       st->ccr = flags;
     }
@@ -1574,7 +1536,7 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     if (alu_pending != 0u) {
       uint8_t flags = st->ccr;
       flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_N, false);
-      flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_C, (alu_b & 0x00800000) != 0);
+      flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_C, (alu_b & 0x100) != 0);
       int32_t const result = (int32_t)(((uint32_t)alu_b << 15u) & 0x007fffffu);
       st->gpr[0x29] = dp4_esp_sext24((uint32_t)(result));
       st->ccr = flags;
@@ -1634,7 +1596,7 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     if (alu_pending != 0u) {
       uint8_t flags = st->ccr;
       flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_N, false);
-      flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_C, (alu_b & 0x00800000) != 0);
+      flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_C, (alu_b & 0x100) != 0);
       int32_t const result = (int32_t)(((uint32_t)alu_b << 15u) & 0x007fffffu);
       st->gpr[0x29] = dp4_esp_sext24((uint32_t)(result));
       st->ccr = flags;
@@ -1694,10 +1656,8 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = ((int32_t)st->dil * 256);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x29]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x2d] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1725,10 +1685,8 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x2b]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x04]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x2e] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1756,10 +1714,8 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x82]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x03]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x2f] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1787,10 +1743,8 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x31]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x04]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x30] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1843,12 +1797,10 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x39]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x0f]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1876,10 +1828,8 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x37]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x10]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x39] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1932,10 +1882,8 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x26]);
     mac_d = 0x007fffff;
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x38] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1963,12 +1911,10 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x26]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x12]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -1996,12 +1942,10 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x28]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x12]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -2033,7 +1977,7 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
       uint8_t flags = st->ccr;
       int32_t const result = alu_a ^ alu_b;
       flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_N, (result & 0x00800000) != 0);
-      flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_Z, result == 0);
+      flags = dp4_esp_ccr_set(flags, DP4_ESP_CC_Z, dp4_esp_word((uint32_t)result) == 0u);
       st->gpr[0x38] = dp4_esp_sext24((uint32_t)(result));
       st->ccr = flags;
     }
@@ -2061,10 +2005,8 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x26]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x26]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x25] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -2127,12 +2069,10 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = ((int32_t)st->dil * 256);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x26]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -2183,10 +2123,8 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x28]);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x28]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->gpr[0x27] = dp4_esp_sext24((uint32_t)(result));
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;
@@ -2249,12 +2187,10 @@ void dp4_eq_flanger_ddl_pass(dp4_eq_flanger_ddl_pass_state *restrict st, int16_t
     mac_c = ((int32_t)st->dil * 256);
     mac_d = (int32_t)dp4_esp_word((uint32_t)st->gpr[0x28]);
     if (alu_pending != 0u) {
-      uint8_t flags = st->ccr;
       int32_t const result = alu_b;
       st->mac = dp4_esp_sext48(((uint64_t)st->mac & 0x00ffffffull) |
                                ((uint64_t)dp4_esp_word((uint32_t)(result)) << 24u));
       st->mac_overflow = 0;
-      st->ccr = flags;
     }
     mac_pending = 1u;
     alu_pending = 1u;

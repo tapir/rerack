@@ -160,9 +160,7 @@ extern "C" dp4_firmware *dp4_firmware_generic_open(dp4_effect const *effect) {
     return nullptr;
   }
 
-  // Every knob at the table's default through the OS's own send-all path, then the
-  // OS's level ramps, so the staged words are settled before the first pass. The
-  // unit is held meanwhile, so every write lands on a core that has run nothing.
+  // The board may have run during recall. Only its host writes reach the fresh replay.
   firmware->session->hold(unit);
   firmware->values.resize(effect->knobs);
   for (unsigned knob = 0; knob < effect->knobs; ++knob) {

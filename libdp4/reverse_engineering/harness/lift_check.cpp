@@ -260,14 +260,7 @@ int run_case(const dp4_lift_case &test, int states, int passes, uint64_t seed_ba
   return checked;
 }
 
-// The recorder runs a frame by stepping one unit until the unit reports a
-// completed pass, and that report is the frame boundary every fixture is cut at.
-// The unit reports a pass when DBASE moves, which the END does -- but so does a
-// program that writes DBASE itself: the frame then ends mid-pass, before the
-// program's output slots, and the fixture disagrees with the lift from frame 1.
-// Run a frame the recorder's way and require it to stop on the image's own END.
-// Only the two families a recorder runs are worth this; a random program is never
-// recorded.
+// A frame must reach the image's own END even if it writes DBASE mid-pass.
 int check_frame(const dp4_lift_case &test) {
   if ((std::strcmp(test.family, "real") != 0) && (std::strcmp(test.family, "rest") != 0))
     return 0;
@@ -296,12 +289,12 @@ int check_frame(const dp4_lift_case &test) {
   if (replay.unit().halted())
     replay.unit().step();
 
-  int const steps = replay.unit().steps();
+  s64 const steps = replay.unit().steps();
   replay.frame(0, 0);
-  int const frame = replay.unit().steps() - steps;
-  if (frame != int(test.slots)) {
-    std::printf("FAIL %-28s the recorder's frame is %d instructions of %u\n", test.name, frame,
-                test.slots);
+  int const frame = int(replay.unit().steps() - steps);
+  if (frame != int(test.slots) || replay.passes() != 1) {
+    std::printf("FAIL %-28s the recorder's frame is %d instructions of %u, %d passes\n", test.name,
+                frame, test.slots, replay.passes());
     ++failures;
     return 1;
   }

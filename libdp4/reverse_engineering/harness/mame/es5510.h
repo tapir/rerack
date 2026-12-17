@@ -110,12 +110,27 @@ public:
 	// direct access to the 'HALT' pin - not just through the
 	void set_HALT(bool halt) { halt_asserted = halt; }
 	bool get_HALT() { return halt_asserted; }
+	bool at_pass_boundary() const { return pc == 0 || state == STATE_HALTED; }
 
 	void run_once();
 
 	// for testing purposes
 	uint64_t &_instr(int pc) { return instr[pc % 160]; }
 	int16_t &_dram(int addr) { return dram[addr & DRAM_MASK]; }
+
+	// Host readback omits pending writes and saturates the accumulator.
+	void copy_pipeline_from(const es5510_device &source)
+	{
+		alu = source.alu;
+		mulacc = source.mulacc;
+		machl = source.machl;
+		mac_overflow = source.mac_overflow;
+		ram = source.ram;
+		ram_p = source.ram_p;
+		dil = source.dil;
+		dol[0] = source.dol[0];
+		dol[1] = source.dol[1];
+	}
 
 	// publicly visible for testing purposes
 	int32_t read_reg(uint8_t reg);
@@ -136,6 +151,7 @@ protected:
 
 	int32_t alu_operation(uint8_t op, int32_t aValue, int32_t bValue, uint8_t &flags);
 	void alu_operation_end();
+	void advance_delay_address();
 
 private:
 	int icount;
@@ -185,7 +201,7 @@ private:
 	uint32_t dadr_latch;    // 24 bits
 	int32_t  gpr_latch;     // 24 bits, holding up to 20 address bits, left justified
 	uint64_t instr_latch;   // 48 bits, right justified
-	uint8_t  ram_sel;       // effectively a boolean
+	uint8_t  ram_sel;       // bit 7: read, bit 6: RAM rather than I/O
 	uint8_t  host_control;  // ESP state / host control register
 	uint8_t  host_serial;   // serial I/O format and control
 

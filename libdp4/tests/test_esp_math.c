@@ -11,7 +11,7 @@
  * is deterministic and mixes a pool of edge words with raw bit patterns, so a
  * failure is always reproducible.
  */
-#include "dp4_esp_math.h"
+#include "dp4_esp_core.h"
 
 #include <inttypes.h>
 #include <stddef.h>
@@ -145,15 +145,13 @@ static void ref_add(uint32_t a, uint32_t b, uint8_t ccr, uint32_t *value, uint8_
   *flags = ref_ccr(wrapped, carry, wrapped != exact, ccr);
 }
 
-/* The core's subtract is an add of the negation, whose carry is the no-borrow
- * comparison of the two unsigned patterns (and 0 when the subtrahend is 0). */
 static void ref_sub(uint32_t a, uint32_t b, uint8_t ccr, uint32_t *value, uint8_t *flags) {
   int64_t const exact = (int64_t)dp4_esp_sext24(a) - (int64_t)dp4_esp_sext24(b);
   int64_t const wrapped = wrap24(exact);
   uint32_t const raw_a = dp4_esp_word(a);
   uint32_t const raw_b = dp4_esp_word(b);
   *value = dp4_esp_word((uint32_t)wrapped);
-  *flags = ref_ccr(wrapped, raw_b != 0u && raw_a >= raw_b, wrapped != exact, ccr);
+  *flags = ref_ccr(wrapped, raw_a >= raw_b, wrapped != exact, ccr);
 }
 
 /* The saturating forms clamp the exact result, so they never consult V; only N
@@ -221,12 +219,13 @@ struct sub_case {
 };
 
 static const struct sub_case k_sub_cases[] = {
-    {0x000000u, 0x000000u, 0x000000u, DP4_ESP_CC_Z, 0x000000u, DP4_ESP_CC_Z},
+    {0x000000u, 0x000000u, 0x000000u, DP4_ESP_CC_C | DP4_ESP_CC_Z, 0x000000u,
+     DP4_ESP_CC_C | DP4_ESP_CC_Z},
     {0x000005u, 0x000005u, 0x000000u, DP4_ESP_CC_C | DP4_ESP_CC_Z, 0x000000u,
      DP4_ESP_CC_C | DP4_ESP_CC_Z},
     {0x000000u, 0x000001u, 0xffffffu, DP4_ESP_CC_N | DP4_ESP_CC_LT, 0xffffffu,
      DP4_ESP_CC_N | DP4_ESP_CC_LT},
-    {0x000001u, 0x000000u, 0x000001u, 0x00u, 0x000001u, 0x00u},
+    {0x000001u, 0x000000u, 0x000001u, DP4_ESP_CC_C, 0x000001u, DP4_ESP_CC_C},
     {0x800000u, 0x000001u, 0x7fffffu, DP4_ESP_CC_C | DP4_ESP_CC_V | DP4_ESP_CC_LT, 0x800000u,
      DP4_ESP_CC_N | DP4_ESP_CC_C | DP4_ESP_CC_V | DP4_ESP_CC_LT},
     {0x7fffffu, 0xffffffu, 0x800000u, DP4_ESP_CC_N | DP4_ESP_CC_V, 0x7fffffu, DP4_ESP_CC_V},
@@ -295,8 +294,8 @@ static unsigned check_add_raw(void) {
   uint8_t ccr = DP4_ESP_CC_NOT | DP4_ESP_CC_C;
   int32_t const raw = dp4_esp_add_raw(-256, 256, &ccr);
   dp4_esp_result const masked = dp4_esp_add(0xffff00u, 256u, DP4_ESP_CC_NOT);
-  return report("raw register sign extension changes carry",
-                raw != 0 || ccr != (DP4_ESP_CC_NOT | DP4_ESP_CC_Z) || masked.value != 0u ||
+  return report("carry depends only on the 24-bit operand buses",
+                raw != 0 || ccr != masked.ccr || masked.value != 0u ||
                     masked.ccr != (DP4_ESP_CC_NOT | DP4_ESP_CC_C | DP4_ESP_CC_Z));
 }
 
@@ -393,9 +392,9 @@ struct abs_case {
 
 /* Input CCR is N | V | LT: N is cleared, V and LT are kept. */
 static const struct abs_case k_abs_cases[] = {
-    {0x000000u, 0x000000u, DP4_ESP_CC_V | DP4_ESP_CC_LT | DP4_ESP_CC_Z},
+    {0x000000u, 0x000000u, DP4_ESP_CC_V | DP4_ESP_CC_LT},
     {0x000001u, 0x000001u, DP4_ESP_CC_V | DP4_ESP_CC_LT},
-    {0xffffffu, 0x000000u, DP4_ESP_CC_C | DP4_ESP_CC_V | DP4_ESP_CC_LT | DP4_ESP_CC_Z},
+    {0xffffffu, 0x000000u, DP4_ESP_CC_C | DP4_ESP_CC_V | DP4_ESP_CC_LT},
     {0x800000u, 0x7fffffu, DP4_ESP_CC_C | DP4_ESP_CC_V | DP4_ESP_CC_LT},
     {0x00abcdu, 0x00abcdu, DP4_ESP_CC_V | DP4_ESP_CC_LT},
     {0xff000001u, 0x000001u, DP4_ESP_CC_V | DP4_ESP_CC_LT},
@@ -422,10 +421,10 @@ static unsigned check_abs(void) {
     uint32_t const b = random_word();
     int64_t const exact = dp4_esp_sext24(b);
     int64_t const magnitude = exact < 0 ? -exact - 1 : exact;
-    uint8_t const want_ccr = dp4_esp_ccr_set(
-        dp4_esp_ccr_set(dp4_esp_ccr_set(ccr_in, DP4_ESP_CC_C, exact < 0), DP4_ESP_CC_N, false),
-        DP4_ESP_CC_Z, magnitude == 0);
-    dp4_esp_result const got = dp4_esp_abs(b, ccr_in);
+    uint8_t const before = ccr_in | DP4_ESP_CC_Z;
+    uint8_t const want_ccr =
+        dp4_esp_ccr_set(dp4_esp_ccr_set(before, DP4_ESP_CC_C, exact < 0), DP4_ESP_CC_N, false);
+    dp4_esp_result const got = dp4_esp_abs(b, before);
     if (got.value != dp4_esp_word((uint32_t)magnitude) || got.ccr != want_ccr) {
       if (differing < SHOWN) {
         show_word("ABS", b, 0u, got.value, dp4_esp_word((uint32_t)magnitude));
@@ -445,24 +444,21 @@ struct asl_case {
   uint8_t ccr;
 };
 
-/* Carry is bit 24-shift of the operand, V says the shifted value left the 24-bit
- * range, N and Z follow the saturated result, and only LT survives from the
- * input CCR. */
 static const struct asl_case k_asl_cases[] = {
     {0x000000u, 2, 0x000000u, DP4_ESP_CC_LT | DP4_ESP_CC_Z},
     {0x000001u, 2, 0x000004u, DP4_ESP_CC_LT},
-    {0x400000u, 2, 0x7fffffu, DP4_ESP_CC_C | DP4_ESP_CC_V | DP4_ESP_CC_LT},
+    {0x400000u, 2, 0x7fffffu, DP4_ESP_CC_V | DP4_ESP_CC_LT},
     {0x200000u, 2, 0x7fffffu, DP4_ESP_CC_V | DP4_ESP_CC_LT},
     {0x1fffffu, 2, 0x7ffffcu, DP4_ESP_CC_LT},
-    {0xffffffu, 2, 0xfffffcu, DP4_ESP_CC_C | DP4_ESP_CC_N | DP4_ESP_CC_LT},
-    {0xe00000u, 2, 0x800000u, DP4_ESP_CC_C | DP4_ESP_CC_N | DP4_ESP_CC_LT},
-    {0xdfffffu, 2, 0x800000u, DP4_ESP_CC_C | DP4_ESP_CC_N | DP4_ESP_CC_V | DP4_ESP_CC_LT},
+    {0xffffffu, 2, 0xfffffcu, DP4_ESP_CC_N | DP4_ESP_CC_LT},
+    {0xe00000u, 2, 0x800000u, DP4_ESP_CC_N | DP4_ESP_CC_LT},
+    {0xdfffffu, 2, 0x800000u, DP4_ESP_CC_N | DP4_ESP_CC_V | DP4_ESP_CC_LT},
     {0x0000ffu, 8, 0x00ff00u, DP4_ESP_CC_LT},
     {0x007fffu, 8, 0x7fff00u, DP4_ESP_CC_LT},
     {0x008000u, 8, 0x7fffffu, DP4_ESP_CC_V | DP4_ESP_CC_LT},
-    {0x7fffffu, 8, 0x7fffffu, DP4_ESP_CC_C | DP4_ESP_CC_V | DP4_ESP_CC_LT},
-    {0xff0000u, 8, 0x800000u, DP4_ESP_CC_C | DP4_ESP_CC_N | DP4_ESP_CC_V | DP4_ESP_CC_LT},
-    {0xffff00u, 8, 0xff0000u, DP4_ESP_CC_C | DP4_ESP_CC_N | DP4_ESP_CC_LT},
+    {0x7fffffu, 8, 0x7fffffu, DP4_ESP_CC_V | DP4_ESP_CC_LT},
+    {0xff0000u, 8, 0x800000u, DP4_ESP_CC_N | DP4_ESP_CC_V | DP4_ESP_CC_LT},
+    {0xffff00u, 8, 0xff0000u, DP4_ESP_CC_N | DP4_ESP_CC_LT},
     {0x000000u, 8, 0x000000u, DP4_ESP_CC_LT | DP4_ESP_CC_Z},
     {0xff123456u, 2, 0x48d158u, DP4_ESP_CC_LT},
 };
@@ -490,11 +486,10 @@ static unsigned check_asl(void) {
     bool const overflow = exact > (int64_t)DP4_ESP_WORD_MAX || exact < -(int64_t)DP4_ESP_WORD_MIN;
     uint32_t const want_value = overflow ? (exact < 0 ? DP4_ESP_WORD_MIN : DP4_ESP_WORD_MAX)
                                          : dp4_esp_word((uint32_t)exact);
-    bool const carry = ((dp4_esp_word(b) >> (24u - shift)) & 1u) != 0u;
     bool const sign_kept = b == 0u || ((want_value ^ b) & DP4_ESP_WORD_SIGN) == 0u;
-    dp4_esp_result const got = dp4_esp_asl(b, shift, ccr_in);
+    dp4_esp_result const got = dp4_esp_asl(b, shift, ccr_in | DP4_ESP_CC_C);
     if (got.value != want_value || (got.ccr & DP4_ESP_CC_V) != (overflow ? DP4_ESP_CC_V : 0u) ||
-        (got.ccr & DP4_ESP_CC_C) != (carry ? DP4_ESP_CC_C : 0u) || !sign_kept) {
+        (got.ccr & DP4_ESP_CC_C) == 0u || !sign_kept) {
       if (differing < SHOWN) {
         show_word("ASL", b, shift, got.value, want_value);
       }
@@ -984,6 +979,19 @@ static unsigned check_dwords(void) {
   return report("DIL/DOL boundaries, round trip and floor", differing);
 }
 
+static unsigned check_dol_fifo(void) {
+  dp4_esp_state st = {0};
+  int16_t delay[3] = {0};
+  dp4_esp_dol_push(&st, 0x123400);
+  dp4_esp_ram_finish(&st, (dp4_esp_ram_cycle){0, 1, 0}, delay);
+  dp4_esp_ram_finish(&st, (dp4_esp_ram_cycle){1, 1, 0}, delay);
+  dp4_esp_dol_push(&st, 0x456700);
+  dp4_esp_ram_finish(&st, (dp4_esp_ram_cycle){0, 2, 0}, delay);
+  dp4_esp_ram_finish(&st, (dp4_esp_ram_cycle){2, 1, 0}, delay);
+  return report("empty DOL repeats the last word after a store or dump",
+                delay[0] != 0x1234 || delay[1] != 0x1234 || delay[2] != 0x4567);
+}
+
 int main(void) {
   unsigned differing = 0;
   setvbuf(stdout, NULL, _IONBF, 0);
@@ -1004,6 +1012,7 @@ int main(void) {
   differing += check_address();
   differing += check_dbase();
   differing += check_dwords();
+  differing += check_dol_fifo();
   printf("esp-math        %s\n", differing == 0 ? "PASS" : "FAIL");
   return differing == 0 ? 0 : 1;
 }

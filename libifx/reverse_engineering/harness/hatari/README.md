@@ -12,9 +12,8 @@ a real DSP56001 instruction set instead of a model of our own.
 - Licence: GPL-2.0-or-later, see `COPYING`.
 
 Instruction decoding, cycle counting and the register set are upstream's.
-The differences below are the whole diff; `make dsp-core-check` pins the
-memory map down, and the checks in `../ifx_mcu_bringup.c` run the real
-firmware over it.
+Run `make dsp-core-check` for the memory map, reset, ALU and SSI clock checks.
+`build/tools/ifx_mcu_bringup verify:timing` runs the firmware.
 
 ## Memory map
 
@@ -64,17 +63,12 @@ transition that never comes, and the firmware never runs network mode.
   instruction uses, so the core's partial model of that pipeline delay is
   never in play.
 
-Deviations from the DSP56000/DSP56001 User's Manual that this found, none of
-which the firmware reaches:
+Local DSP56001 behavior per the Motorola family manual:
 
-- A2 or B2 read as a source is zero extended, not sign extended (manual
-  7.2.2.1). The firmware's one such move, `move a2,b1` in configurations 0 and
-  4, always reads an A2 between 1 and 5.
-- `addl` sets C from the shift as well as from the add, and `macr`, `mpyr`
-  and `rnd` leave V clear when the rounding itself overflows the accumulator.
-  No executed instruction reads C, and every `lt`, `ge`, `gt` and `le` test
-  follows a `cmp`, `cmpm`, `add` or `sub`.
-- Reset leaves SR at 0 instead of `$0300`.
+- Reset masks interrupts (`SR = $0300`).
+- A2 and B2 sign-extend to 24 bits on the data bus.
+- `addl` and `subl` take carry from the addition or subtraction, not the shift.
+  `macr` and `rnd` include rounding overflow in V and sticky L.
 
 ## Build glue
 

@@ -240,7 +240,7 @@ static uint16_t dsp_asr56(uint32_t *dest);
 static uint16_t dsp_add56(uint32_t *source, uint32_t *dest);
 static uint16_t dsp_sub56(uint32_t *source, uint32_t *dest);
 static void dsp_mul56(uint32_t source1, uint32_t source2, uint32_t *dest, uint8_t signe);
-static void dsp_rnd56(uint32_t *dest);
+static uint16_t dsp_rnd56(uint32_t *dest);
 
 /* Instructions with parallel moves */
 static void dsp_abs_a(void);
@@ -1445,6 +1445,14 @@ static void write_memory_disasm(int space, uint16_t address, uint32_t value)
 	disasm_memory_ptr ++;
 }
 
+static uint32_t dsp_read_reg(uint32_t numreg)
+{
+	uint32_t value = dsp_core.registers[numreg];
+	if ((numreg == DSP_REG_A2 || numreg == DSP_REG_B2) && (value & 0x80))
+		value |= 0xffff00;
+	return value;
+}
+
 static void dsp_write_reg(uint32_t numreg, uint32_t value)
 {
 	uint32_t stack_error;
@@ -2048,7 +2056,7 @@ static void dsp_bchg_reg(void)
 	if ((numreg==DSP_REG_A) || (numreg==DSP_REG_B)) {
 		dsp_pm_read_accu24(numreg, &value);
 	} else {
-		value = dsp_core.registers[numreg];
+		value = dsp_read_reg(numreg);
 	}
 
 	newcarry = (value>>numbit) & 1;
@@ -2139,7 +2147,7 @@ static void dsp_bclr_reg(void)
 	if ((numreg==DSP_REG_A) || (numreg==DSP_REG_B)) {
 		dsp_pm_read_accu24(numreg, &value);
 	} else {
-		value = dsp_core.registers[numreg];
+		value = dsp_read_reg(numreg);
 	}
 
 	newcarry = (value>>numbit) & 1;
@@ -2226,7 +2234,7 @@ static void dsp_bset_reg(void)
 	if ((numreg==DSP_REG_A) || (numreg==DSP_REG_B)) {
 		dsp_pm_read_accu24(numreg, &value);
 	} else {
-		value = dsp_core.registers[numreg];
+		value = dsp_read_reg(numreg);
 	}
 
 	newcarry = (value>>numbit) & 1;
@@ -2308,7 +2316,7 @@ static void dsp_btst_reg(void)
 	if ((numreg==DSP_REG_A) || (numreg==DSP_REG_B)) {
 		dsp_pm_read_accu24(numreg, &value);
 	} else {
-		value = dsp_core.registers[numreg];
+		value = dsp_read_reg(numreg);
 	}
 
 	newcarry = (value>>numbit) & 1;
@@ -2457,7 +2465,7 @@ static void dsp_do_reg(void)
 	if ((numreg == DSP_REG_A) || (numreg == DSP_REG_B)) {
 		dsp_pm_read_accu24(numreg, &dsp_core.registers[DSP_REG_LC]);
 	} else {
-		dsp_core.registers[DSP_REG_LC] = dsp_core.registers[numreg];
+		dsp_core.registers[DSP_REG_LC] = dsp_read_reg(numreg);
 	}
 	dsp_core.registers[DSP_REG_LC] &= BITMASK(16);
 
@@ -2589,7 +2597,7 @@ static void dsp_jclr_reg(void)
 	if ((numreg==DSP_REG_A) || (numreg==DSP_REG_B)) {
 		dsp_pm_read_accu24(numreg, &value);
 	} else {
-		value = dsp_core.registers[numreg];
+		value = dsp_read_reg(numreg);
 	}
 
 	dsp_core.instr_cycle += 4;
@@ -2734,7 +2742,7 @@ static void dsp_jsclr_reg(void)
 	if ((numreg==DSP_REG_A) || (numreg==DSP_REG_B)) {
 		dsp_pm_read_accu24(numreg, &value);
 	} else {
-		value = dsp_core.registers[numreg];
+		value = dsp_read_reg(numreg);
 	}
 
 	dsp_core.instr_cycle += 4;
@@ -2825,7 +2833,7 @@ static void dsp_jset_reg(void)
 	if ((numreg==DSP_REG_A) || (numreg==DSP_REG_B)) {
 		dsp_pm_read_accu24(numreg, &value);
 	} else {
-		value = dsp_core.registers[numreg];
+		value = dsp_read_reg(numreg);
 	}
 
 	dsp_core.instr_cycle += 4;
@@ -2956,7 +2964,7 @@ static void dsp_jsset_reg(void)
 	if ((numreg==DSP_REG_A) || (numreg==DSP_REG_B)) {
 		dsp_pm_read_accu24(numreg, &value);
 	} else {
-		value = dsp_core.registers[numreg];
+		value = dsp_read_reg(numreg);
 	}
 
 	dsp_core.instr_cycle += 4;
@@ -3010,7 +3018,7 @@ static void dsp_movec_reg(void)
 		if ((numreg2 == DSP_REG_A) || (numreg2 == DSP_REG_B)) {
 			dsp_pm_read_accu24(numreg2, &value);
 		} else {
-			value = dsp_core.registers[numreg2];
+			value = dsp_read_reg(numreg2);
 		}
 		dsp_write_reg(numreg1, value);
 	} else {
@@ -3130,7 +3138,7 @@ static void dsp_movem_aa(void)
 			dsp_pm_read_accu24(numreg, &value);
 		}
 		else {
-			value = dsp_core.registers[numreg];
+			value = dsp_read_reg(numreg);
 		}
 		write_memory(DSP_SPACE_P, addr, value);
 	}
@@ -3164,7 +3172,7 @@ static void dsp_movem_ea(void)
 			dsp_pm_read_accu24(numreg, &value);
 		}
 		else {
-			value = dsp_core.registers[numreg];
+			value = dsp_read_reg(numreg);
 		}
 		write_memory(DSP_SPACE_P, addr, value);
 	}
@@ -3194,7 +3202,7 @@ static void dsp_movep_0(void)
 			dsp_stack_pop(&value, &dummy);
 		}
 		else {
-			value = dsp_core.registers[numreg];
+			value = dsp_read_reg(numreg);
 		}
 		write_memory(memspace, addr, value);
 	} else {
@@ -3402,7 +3410,7 @@ static void dsp_rep_reg(void)
 	if ((numreg == DSP_REG_A) || (numreg == DSP_REG_B)) {
 		dsp_pm_read_accu24(numreg, &dsp_core.registers[DSP_REG_LC]);
 	} else {
-		dsp_core.registers[DSP_REG_LC] = dsp_core.registers[numreg];
+		dsp_core.registers[DSP_REG_LC] = dsp_read_reg(numreg);
 	}
 	dsp_core.registers[DSP_REG_LC] &= BITMASK(16);
 
@@ -3763,7 +3771,7 @@ static void dsp_pm_2_2(void)
 		/* Accu to register: limited 24 bits */
 		dsp_pm_read_accu24(srcreg, &save_reg);
 	else
-		save_reg = dsp_core.registers[srcreg];
+		save_reg = dsp_read_reg(srcreg);
 
 	/* Execute parallel instruction */
 	opcodes_alu[cur_inst & BITMASK(8)]();
@@ -4007,7 +4015,7 @@ static void dsp_pm_5(void)
 		if ((numreg==DSP_REG_A) || (numreg==DSP_REG_B))
 			dsp_pm_read_accu24(numreg, &value);
 		else
-			value = dsp_core.registers[numreg];
+			value = dsp_read_reg(numreg);
 	}
 
 
@@ -4325,9 +4333,10 @@ static void dsp_mul56(uint32_t source1, uint32_t source2, uint32_t *dest, uint8_
 	}
 }
 
-static void dsp_rnd56(uint32_t *dest)
+static uint16_t dsp_rnd56(uint32_t *dest)
 {
 	uint32_t rnd_const[3];
+	uint16_t flags;
 
 	rnd_const[0] = 0;
 
@@ -4335,7 +4344,7 @@ static void dsp_rnd56(uint32_t *dest)
 	if (dsp_core.registers[DSP_REG_SR] & (1<<DSP_SR_S0)) {
 		rnd_const[1] = 1;
 		rnd_const[2] = 0;
-		dsp_add56(rnd_const, dest);
+		flags = dsp_add56(rnd_const, dest);
 
 		if ((dest[2]==0) && ((dest[1] & 1) == 0)) {
 			dest[1] &= (0xffffff - 0x3);
@@ -4347,7 +4356,7 @@ static void dsp_rnd56(uint32_t *dest)
 	else if (dsp_core.registers[DSP_REG_SR] & (1<<DSP_SR_S1)) {
 		rnd_const[1] = 0;
 		rnd_const[2] = (1<<22);
-		dsp_add56(rnd_const, dest);
+		flags = dsp_add56(rnd_const, dest);
 
 		if ((dest[2] & 0x7fffff) == 0){
 			dest[2] = 0;
@@ -4358,13 +4367,14 @@ static void dsp_rnd56(uint32_t *dest)
 	else {
 		rnd_const[1] = 0;
 		rnd_const[2] = (1<<23);
-		dsp_add56(rnd_const, dest);
+		flags = dsp_add56(rnd_const, dest);
 
 		if (dest[2] == 0) {
 			dest[1] &= 0xfffffe;
 		}
 		dest[2]=0;
 	}
+	return flags & ((1<<DSP_SR_V)|(1<<DSP_SR_L));
 }
 
 /**********************************
@@ -4901,7 +4911,7 @@ static void dsp_addl_b_a(void)
 	dest[0] = dsp_core.registers[DSP_REG_A2];
 	dest[1] = dsp_core.registers[DSP_REG_A1];
 	dest[2] = dsp_core.registers[DSP_REG_A0];
-	newsr = dsp_asl56(dest);
+	newsr = dsp_asl56(dest) & ~(1<<DSP_SR_C);
 
 	source[0] = dsp_core.registers[DSP_REG_B2];
 	source[1] = dsp_core.registers[DSP_REG_B1];
@@ -4926,7 +4936,7 @@ static void dsp_addl_a_b(void)
 	dest[0] = dsp_core.registers[DSP_REG_B2];
 	dest[1] = dsp_core.registers[DSP_REG_B1];
 	dest[2] = dsp_core.registers[DSP_REG_B0];
-	newsr = dsp_asl56(dest);
+	newsr = dsp_asl56(dest) & ~(1<<DSP_SR_C);
 
 	source[0] = dsp_core.registers[DSP_REG_A2];
 	source[1] = dsp_core.registers[DSP_REG_A1];
@@ -6448,7 +6458,7 @@ static void dsp_macr_p_x0_x0_a(void)
 	dest[2] = dsp_core.registers[DSP_REG_A0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_A2] = dest[0];
 	dsp_core.registers[DSP_REG_A1] = dest[1];
@@ -6472,7 +6482,7 @@ static void dsp_macr_m_x0_x0_a(void)
 	dest[2] = dsp_core.registers[DSP_REG_A0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_A2] = dest[0];
 	dsp_core.registers[DSP_REG_A1] = dest[1];
@@ -6495,7 +6505,7 @@ static void dsp_macr_p_x0_x0_b(void)
 	dest[2] = dsp_core.registers[DSP_REG_B0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_B2] = dest[0];
 	dsp_core.registers[DSP_REG_B1] = dest[1];
@@ -6519,7 +6529,7 @@ static void dsp_macr_m_x0_x0_b(void)
 	dest[2] = dsp_core.registers[DSP_REG_B0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_B2] = dest[0];
 	dsp_core.registers[DSP_REG_B1] = dest[1];
@@ -6543,7 +6553,7 @@ static void dsp_macr_p_y0_y0_a(void)
 	dest[2] = dsp_core.registers[DSP_REG_A0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_A2] = dest[0];
 	dsp_core.registers[DSP_REG_A1] = dest[1];
@@ -6567,7 +6577,7 @@ static void dsp_macr_m_y0_y0_a(void)
 	dest[2] = dsp_core.registers[DSP_REG_A0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_A2] = dest[0];
 	dsp_core.registers[DSP_REG_A1] = dest[1];
@@ -6590,7 +6600,7 @@ static void dsp_macr_p_y0_y0_b(void)
 	dest[2] = dsp_core.registers[DSP_REG_B0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_B2] = dest[0];
 	dsp_core.registers[DSP_REG_B1] = dest[1];
@@ -6614,7 +6624,7 @@ static void dsp_macr_m_y0_y0_b(void)
 	dest[2] = dsp_core.registers[DSP_REG_B0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_B2] = dest[0];
 	dsp_core.registers[DSP_REG_B1] = dest[1];
@@ -6638,7 +6648,7 @@ static void dsp_macr_p_x1_x0_a(void)
 	dest[2] = dsp_core.registers[DSP_REG_A0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_A2] = dest[0];
 	dsp_core.registers[DSP_REG_A1] = dest[1];
@@ -6662,7 +6672,7 @@ static void dsp_macr_m_x1_x0_a(void)
 	dest[2] = dsp_core.registers[DSP_REG_A0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_A2] = dest[0];
 	dsp_core.registers[DSP_REG_A1] = dest[1];
@@ -6686,7 +6696,7 @@ static void dsp_macr_p_x1_x0_b(void)
 	dest[2] = dsp_core.registers[DSP_REG_B0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_B2] = dest[0];
 	dsp_core.registers[DSP_REG_B1] = dest[1];
@@ -6710,7 +6720,7 @@ static void dsp_macr_m_x1_x0_b(void)
 	dest[2] = dsp_core.registers[DSP_REG_B0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_B2] = dest[0];
 	dsp_core.registers[DSP_REG_B1] = dest[1];
@@ -6734,7 +6744,7 @@ static void dsp_macr_p_y1_y0_a(void)
 	dest[2] = dsp_core.registers[DSP_REG_A0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_A2] = dest[0];
 	dsp_core.registers[DSP_REG_A1] = dest[1];
@@ -6758,7 +6768,7 @@ static void dsp_macr_m_y1_y0_a(void)
 	dest[2] = dsp_core.registers[DSP_REG_A0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_A2] = dest[0];
 	dsp_core.registers[DSP_REG_A1] = dest[1];
@@ -6782,7 +6792,7 @@ static void dsp_macr_p_y1_y0_b(void)
 	dest[2] = dsp_core.registers[DSP_REG_B0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_B2] = dest[0];
 	dsp_core.registers[DSP_REG_B1] = dest[1];
@@ -6806,7 +6816,7 @@ static void dsp_macr_m_y1_y0_b(void)
 	dest[2] = dsp_core.registers[DSP_REG_B0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_B2] = dest[0];
 	dsp_core.registers[DSP_REG_B1] = dest[1];
@@ -6830,7 +6840,7 @@ static void dsp_macr_p_x0_y1_a(void)
 	dest[2] = dsp_core.registers[DSP_REG_A0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_A2] = dest[0];
 	dsp_core.registers[DSP_REG_A1] = dest[1];
@@ -6854,7 +6864,7 @@ static void dsp_macr_m_x0_y1_a(void)
 	dest[2] = dsp_core.registers[DSP_REG_A0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_A2] = dest[0];
 	dsp_core.registers[DSP_REG_A1] = dest[1];
@@ -6878,7 +6888,7 @@ static void dsp_macr_p_x0_y1_b(void)
 	dest[2] = dsp_core.registers[DSP_REG_B0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_B2] = dest[0];
 	dsp_core.registers[DSP_REG_B1] = dest[1];
@@ -6902,7 +6912,7 @@ static void dsp_macr_m_x0_y1_b(void)
 	dest[2] = dsp_core.registers[DSP_REG_B0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_B2] = dest[0];
 	dsp_core.registers[DSP_REG_B1] = dest[1];
@@ -6926,7 +6936,7 @@ static void dsp_macr_p_y0_x0_a(void)
 	dest[2] = dsp_core.registers[DSP_REG_A0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_A2] = dest[0];
 	dsp_core.registers[DSP_REG_A1] = dest[1];
@@ -6950,7 +6960,7 @@ static void dsp_macr_m_y0_x0_a(void)
 	dest[2] = dsp_core.registers[DSP_REG_A0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_A2] = dest[0];
 	dsp_core.registers[DSP_REG_A1] = dest[1];
@@ -6974,7 +6984,7 @@ static void dsp_macr_p_y0_x0_b(void)
 	dest[2] = dsp_core.registers[DSP_REG_B0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_B2] = dest[0];
 	dsp_core.registers[DSP_REG_B1] = dest[1];
@@ -6998,7 +7008,7 @@ static void dsp_macr_m_y0_x0_b(void)
 	dest[2] = dsp_core.registers[DSP_REG_B0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_B2] = dest[0];
 	dsp_core.registers[DSP_REG_B1] = dest[1];
@@ -7022,7 +7032,7 @@ static void dsp_macr_p_x1_y0_a(void)
 	dest[2] = dsp_core.registers[DSP_REG_A0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_A2] = dest[0];
 	dsp_core.registers[DSP_REG_A1] = dest[1];
@@ -7046,7 +7056,7 @@ static void dsp_macr_m_x1_y0_a(void)
 	dest[2] = dsp_core.registers[DSP_REG_A0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_A2] = dest[0];
 	dsp_core.registers[DSP_REG_A1] = dest[1];
@@ -7070,7 +7080,7 @@ static void dsp_macr_p_x1_y0_b(void)
 	dest[2] = dsp_core.registers[DSP_REG_B0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_B2] = dest[0];
 	dsp_core.registers[DSP_REG_B1] = dest[1];
@@ -7094,7 +7104,7 @@ static void dsp_macr_m_x1_y0_b(void)
 	dest[2] = dsp_core.registers[DSP_REG_B0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_B2] = dest[0];
 	dsp_core.registers[DSP_REG_B1] = dest[1];
@@ -7118,7 +7128,7 @@ static void dsp_macr_p_y1_x1_a(void)
 	dest[2] = dsp_core.registers[DSP_REG_A0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_A2] = dest[0];
 	dsp_core.registers[DSP_REG_A1] = dest[1];
@@ -7142,7 +7152,7 @@ static void dsp_macr_m_y1_x1_a(void)
 	dest[2] = dsp_core.registers[DSP_REG_A0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_A2] = dest[0];
 	dsp_core.registers[DSP_REG_A1] = dest[1];
@@ -7166,7 +7176,7 @@ static void dsp_macr_p_y1_x1_b(void)
 	dest[2] = dsp_core.registers[DSP_REG_B0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_B2] = dest[0];
 	dsp_core.registers[DSP_REG_B1] = dest[1];
@@ -7190,7 +7200,7 @@ static void dsp_macr_m_y1_x1_b(void)
 	dest[2] = dsp_core.registers[DSP_REG_B0];
 	newsr = dsp_add56(source, dest);
 
-	dsp_rnd56(dest);
+	newsr |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_B2] = dest[0];
 	dsp_core.registers[DSP_REG_B1] = dest[1];
@@ -8299,7 +8309,8 @@ static void dsp_rnd_a(void)
 	dest[1] = dsp_core.registers[DSP_REG_A1];
 	dest[2] = dsp_core.registers[DSP_REG_A0];
 
-	dsp_rnd56(dest);
+	dsp_core.registers[DSP_REG_SR] &= ~(1<<DSP_SR_V);
+	dsp_core.registers[DSP_REG_SR] |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_A2] = dest[0];
 	dsp_core.registers[DSP_REG_A1] = dest[1];
@@ -8316,7 +8327,8 @@ static void dsp_rnd_b(void)
 	dest[1] = dsp_core.registers[DSP_REG_B1];
 	dest[2] = dsp_core.registers[DSP_REG_B0];
 
-	dsp_rnd56(dest);
+	dsp_core.registers[DSP_REG_SR] &= ~(1<<DSP_SR_V);
+	dsp_core.registers[DSP_REG_SR] |= dsp_rnd56(dest);
 
 	dsp_core.registers[DSP_REG_B2] = dest[0];
 	dsp_core.registers[DSP_REG_B1] = dest[1];
@@ -8873,7 +8885,7 @@ static void dsp_subl_a(void)
 	dest[0] = dsp_core.registers[DSP_REG_A2];
 	dest[1] = dsp_core.registers[DSP_REG_A1];
 	dest[2] = dsp_core.registers[DSP_REG_A0];
-	newsr = dsp_asl56(dest);
+	newsr = dsp_asl56(dest) & ~(1<<DSP_SR_C);
 
 	source[0] = dsp_core.registers[DSP_REG_B2];
 	source[1] = dsp_core.registers[DSP_REG_B1];
@@ -8898,7 +8910,7 @@ static void dsp_subl_b(void)
 	dest[0] = dsp_core.registers[DSP_REG_B2];
 	dest[1] = dsp_core.registers[DSP_REG_B1];
 	dest[2] = dsp_core.registers[DSP_REG_B0];
-	newsr = dsp_asl56(dest);
+	newsr = dsp_asl56(dest) & ~(1<<DSP_SR_C);
 
 	source[0] = dsp_core.registers[DSP_REG_A2];
 	source[1] = dsp_core.registers[DSP_REG_A1];

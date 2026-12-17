@@ -31,12 +31,18 @@ Local departures from upstream, each named after the behaviour it enforces:
 | `ES5510_RESET_CLEARS_STATE` | `mame/es5510.cpp`, `device_reset()` | Upstream leaves the accumulator, `mac_overflow`, CCR/CMR, DIL/DOL, base registers and pipeline records indeterminate after reset; a reset core starts zeroed with MEMSIZ 0. A fresh core read back whatever its allocation held. |
 | `ES5510_ADDRESS_FIELD_ONLY` | `mame/es5510.cpp`, `execute_run()`, RAM cycle N | Delay and table addresses are summed on the address field MEMSIZ selects: `(DBASE>>s + offset>>s) mod (DLENGTH>>s + 1)` and `(base>>s + offset>>s)` masked. The bits below it never carry in or shorten the ring. Datasheet §3.3.1 (LS15: the low offset bits "do not contribute to the physical addresses" and are the interpolation fraction), §3.5.2 (MEMSIZ sets the address bits compared; all address registers are 20 bits wide) and §3.5.3 (the delay area runs from 0 to DLENGTH). Upstream adds full 24-bit words. The OS fills the sub-address bits with ones (DLENGTH `$xxxxFF`, ABASE/BBASE ORed with `$0F` by `$C5A9`), so upstream read wrapped delay taps one word early during the first DBASE cycle, moved fractional taps by one word at every ring-end crossing, and moved interpolated table reads (pitch shifters) one word late whenever the fraction was `$F1..$FF`. Every program's interpolators only work if the fraction never moves the address. |
 | `ES5510_SUB_OVERFLOW` | `mame/es5510.cpp`, `sub()`, used by SUB, SUBU, CMP and DIFF | Upstream subtracts by adding the negation, and the negation of $800000 is $800000, so for B = MIN the overflow flag came out inverted: `0 - MIN` gave MIN instead of saturating to MAX, and `MIN - MIN` saturated to MIN instead of giving 0. Datasheet §3.3.1 calls SUB a classical saturating subtraction; V and LT now follow the true difference. A Phaser-DDL coefficient that saturates at -1.0 hit this and turned the phaser into a full-scale Nyquist oscillator at Width ≥ 115 or Centre ≤ -99. |
+| `ES5510_ALU_FLAGS` | `mame/es5510.cpp`, ALU | ESP Specification Rev. 2.4 §§3.3.2–3.3.3: carry and zero use the 24-bit operand buses, subtraction sets C on no borrow, ABS preserves Z, ASL2/8 preserve C and LS15 takes C from the bit shifted into the sign position (source bit 8). MOV and END have no implicit flag write, so MOV to CCR takes effect. |
+| `ES5510_DOL_FIFO` | `mame/es5510.cpp`, `execute_run()` and `host_w()` | A write after the last word was consumed or dumped repeats that word. HALT empties the queue, including on forced stops. ESP Specification Rev. 2.4 §§3.5.3 and 5.1.3. |
+| `ES5510_HALT_PC` | `mame/es5510.cpp`, `execute_run()` | §5.4.1 describes a refresh counter during HALT. Exposing it as PC at one slot per clock modulo 160 is an assumption: the OS at `$C57E` times out if PC stays above `$40`. |
+| `ES5510_DELAY_CLEAR` | `mame/es5510.cpp`, `host_w()`, `execute_run()` | RAM clear writes one word per halted microinstruction, from DLENGTH through zero under MEMSIZ. Higher table words survive (§5.4.1). |
+| `ES5510_HOST_RAM_SELECT` | `mame/es5510.cpp`, `host_w()` | RAM access control bit 6 selects RAM, not external I/O (§5.1.3). The OS uses `$7F` and `$FF` for table writes and reads. |
+| `ES5510_MACL_GUARDS` | `mame/es5510.cpp`, `write_reg()` | A MACL preload replaces the low 24 bits only. Sign-extending the low 48 bits instead reverses saturation on an overflowed sum. Inferred from §§3.4 and 4.3.3, not measured on silicon. |
 | `ES5510_MAC_50_BIT_ACCUMULATOR` | `mame/es5510.cpp`, `execute_run()`, multiplier write-back | The accumulator holds 48 bits plus the two guard bits of datasheet §3.4 and wraps past them; upstream kept the sum in a 64-bit host integer, so a sum beyond the guard bits still saturated MACH like an ideal accumulator. Only extreme settings reach it (every knob at minimum or maximum with full-scale noise in the reverbs); what silicon does there is inferred from the documented width. |
 | `ES5510_END_RESTARTS_AT_ZERO` | `mame/es5510.cpp`, `execute_run()` | END resets the program counter to slot 0; upstream sets `pc = 0` inside `alu_operation_end()` and then increments it again, so a free-running program restarted at slot 1 and never executed slot 0 after the first pass. Datasheet §5.2.1. The old behaviour is what made every measured pass one instruction short. |
 
-Upstream behaviour the harness relies on and does not change includes the ESP
-host DADR mapping through MEMSIZ (PR #16705), the whole ALU/multiplier/RAM
-pipeline, MEMSIZ decoding, the DBASE step and reload, the MAC saturation rules and the CCR/CMR computation.
+The harness retains upstream's DADR mapping through MEMSIZ (PR #16705), MEMSIZ
+decoding and CCR/CMR skip mask. `copy_pipeline_from()` is a test hook for the
+interrupted-state replay check, not a change to instruction execution.
 The m6800/m6801 cores are unmodified.
 
 ## Shims
@@ -97,9 +103,10 @@ forward to `es5510_device::host_r()`/`host_w()`. The latch registers, the
 `$80`/`$A0`/`$C0`/`$E0` select writes into the 160 instruction and 192 GPR slots,
 host control `$12` (including its RAM clear), RAM select `$14`, halt enable `$1F`
 and the DADR transfer through MEMSIZ are therefore the chip's, not a stand-in.
-Two behaviours are the core's and worth knowing: host offset `$12` always reads
-back 0, so the firmware's host-access poll passes immediately, and a host DADR
-write only reaches the delay memory while the unit is halted.
+Host offset `$16` reads the program counter. `$12` reports refresh disable and
+RAM clear in progress. GPR and instruction transfers complete synchronously,
+so the firmware's access poll passes immediately. A host DADR write only
+reaches delay memory while halted.
 
 ## Timing
 
@@ -114,9 +121,10 @@ it and the two clocks cannot drift apart.
 
 `cpu_device::step()` reports the exact cycles of every CPU instruction, so
 emulated time, the free-running counter and the SCI timer stay in step with the
-core. A unit only advances when its HALT pin is low; a halted unit whose pin is
-still high consumes nothing, and the clock that releases the pin restarts the
-core at slot 0 without executing an instruction.
+core. A running unit samples HALT at END, not on changes to DBASE, which some
+programs also write mid-pass. A host `$1F` write with HALT high stops it
+immediately. The first clock with HALT low restarts it at slot 0 without
+executing an instruction.
 
 Two board-level guards keep MAME's model inside its own limits. The core indexes
 a 160-entry opcode array with an 8-bit program counter, so an image with no END
@@ -165,9 +173,9 @@ present. The lifter uses the caller's `make -j` limit; use `make -j2 check-lift`
 from `libdp4/` on memory-constrained machines. Targets that others may run
 concurrently take a private `OUT=` directory.
 
-`es5510_check` (21 checks) covers the core: host DADR through MEMSIZ and its
+`es5510_check` covers ALU flags, MACL preloads, host DADR through MEMSIZ and its
 HALT-only rule, corrected skip timing with a control case for each skip check,
-the multiplier obeying the skip decision, and floor-truncated DOL stores.
+the multiplier obeying the skip decision, DOL truncation and empty FIFO writes.
 
 `hd6303_check` runs the staged OS and observes the bus and the cores, so no
 expected value is written by the harness itself: reset vector, stack and RAM
@@ -196,17 +204,19 @@ unit tasks dispatch, load (`$C200`, `$C247`, the descriptor handler, `$C938`) an
 release. Classes dispatch as 1U → one unit, 2U → units A and B (consecutive
 algorithms, handler 0 for the first), 3U/4U → all four. The session logs every
 host-window write from reset with the HALT pin state at each write and captures the
-unit's core at the `$866E` store that releases it. `hold()`/`resume()` freeze a unit
-through the chip's own latch and `$1F` path so parameter sends land on a core that
-has run nothing, and `settle()` runs the OS until the level ramps stop;
-`settle_ramps()` is the same over the OS declick cycle's own 300 ms window, which is what
-a parameter send waits out.
+unit's core at the `$866E` store that releases it. `hold()` stops program execution
+while the OS stages parameters. It does not undo passes run during recall.
+`settle()` runs the OS until the level ramps stop.
+`settle_ramps()` requires 300 ms without a host write across all units. The recorder
+stops if it cannot confirm that quiet window within one second.
 `save()`/`restore()` put back CPU registers, both RAMs, the latch and the cycle
 phase, so a session costs a recall instead of a four-second boot.
 
-`esp_replay.{h,cpp}` replays such a log into a virgin core, releases the HALT pin and
-runs one pass per frame: `SER0L/SER0R` in, `SER3L/SER3R` out, GPRs readable, later
-logs applied between frames at pass boundaries.
+The recorder starts `esp_replay` from host writes alone. It records a cold start,
+not a preset switch with the board's previous audio and modulation history. Replay
+clocks each delay clear to completion but omits idle refresh clocks, so an empty
+delay line can start at a different address. It runs one pass per frame, from
+`SER0L/SER0R` to `SER3L/SER3R`, with later writes applied between frames.
 
 `dp4_firmware.{h,cpp}` is the recorder's device adapter for
 `tests/dp4_record.h`'s `dp4_firmware_ops`, one implementation for every algorithm,
@@ -217,24 +227,24 @@ releases; `set_knob()` writes the value bytes and runs `$CBBD` with
 one pass. Effects that span units run through `dp4_firmware_multi.cpp`, which
 replays each unit's own host-write log into a fresh core and `esp_chain` runs them
 as one frame-locked chain on the schematic's board (see EFFECTS.md, "Serial chain
-between units"). `open()` and
-every knob turn go through `recall_chain()`: no unit is held, every unit's every
-record is sent twice with the mixer records once more, and each pass ends in one
-`settle_ramps()`. `dp4_multi_unit_rest()` runs the same sequence for `rest_dump`, so a generated effect initialises from
+between units"). Multi-unit edits send each unit's parameter records twice, then
+the mixer records once more. Each pass ends in one `settle_ramps()`.
+`dp4_multi_unit_rest()` uses the same recall as `open()`, so a generated effect initialises from
 exactly the state the recorder starts it in, and `rest_dump --unit N` reports one
 unit of a class that a one-unit effect shares (Ducker/Gate and Keyed Expander);
 `multi-check` proves the 3.3 sec DDL 2U answers at the knob's own delay and
 regenerates around both memories, Pitch Shift 2U shifts an octave and the
 Vocoder's carrier is gated by the modulator, and `multi-wiring` prints the candidate
-SER2 and output-pair table. `DP4_FIRMWARE_DIR` names the firmware directory. A fresh `open()`
-costs 18 ms after the first.
+SER2 and output-pair table. `DP4_FIRMWARE_DIR` names the firmware directory.
 
 `dp4-record-fw` builds the recorder with this adapter at `-O2` without sanitizers
 (`dp4-record-fw-san` with them); `make record-fixture FIXTURE=<name>` uses it.
 `session-check` checks the Small Room Rev load and replay, one knob turn,
 determinism and the host-write schedule. `dp4_firmware_check` checks the Rumble
-Filter adapter. The optional `session-check-full` compares five families over
-12,000 passes each. It uses each program's END slot to align replay frames;
+Filter adapter. The optional `session-check-full` compares five families from the
+board's settled state over 12,000 passes each. This check also copies in-flight
+operations because a forced halt can split an instruction in the emulator. The
+chip's state after a forced halt is unspecified. Frames align at END because
 Pitch Shifter writes DBASE mid-pass. `dp4_session_probe` inspects a recall;
 `rest_dump` prints the rest state a generated effect initialises from.
 
@@ -288,9 +298,11 @@ writes it.
   read with `board::serial()`, and there is no LRCLK, serial PAL or converter model.
   `esp_chain` carries the inter-unit links for audio; the OS board keeps its four units
   independent.
-- Host RAM clear has MAME's behaviour (all 1 MiB, no timing) and `dram` masks to
-  1 MiB, not the board's 64K-word line.
-- The RAM Access Control I/O-select bit is stored but ignored, so the `Sweep I/O Test`
+- On the OS board, refresh advances DBASE every halted microinstruction unless
+  disabled or clearing RAM. Write-only replay runs the clear to completion
+  but has no idle refresh clocks between writes. The OS selects the board's
+  64K words from 1M words of backing memory with MEMSIZ.
+- External I/O reads return zero and writes have no effect, so the `Sweep I/O Test`
   and `DCR test` programs cannot be checked here.
 - The `$0400` input byte and the `$1800`/`$1801` device are stubs that read `$FF`; the
   panel, MIDI and display paths are not modelled, so recalls enter through `$8A48`.

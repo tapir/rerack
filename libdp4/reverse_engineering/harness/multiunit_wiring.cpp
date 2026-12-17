@@ -567,8 +567,8 @@ void unit_map(os_session &session, char const *name, group what, board::snapshot
       double ser1;
       double ser3;
     };
-    row rows[2];
-    row silence;
+    row rows[2]{};
+    row silence{};
     for (int which = -1; which < 2; ++which) {
       esp_replay core;
       core.load(log);
@@ -621,14 +621,9 @@ void find_writers(os_session &session, char const *name, group what,
   std::printf("### %s: the slots that write a serial register\n", name);
   for (size_t index = 0; index < effect.units().size(); ++index) {
     int const unit = effect.units()[index];
-    esp_unit core;
-    core.start();
-    std::vector<esp_host_write> const log = session.host_writes(unit);
-    for (esp_host_write const &write : log)
-      core.write(write.offset, write.data, write.halt);
-    core.set_halt(false);
-    if (core.halted())
-      core.step();
+    esp_replay replay;
+    replay.load(session.host_writes(unit));
+    esp_unit &core = replay.unit();
 
     // A tone on every input for five passes, so the delay memory and the filter
     // registers hold what a running unit holds, then the same pass slot by slot.

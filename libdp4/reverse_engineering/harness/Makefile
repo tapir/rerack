@@ -511,6 +511,10 @@ RECORDER_MAME_OBJECTS := $(RECORDER_OUT)/fw/es5510.o $(RECORDER_OUT)/fw/es5510d.
                          $(RECORDER_OUT)/fw/m6800.o $(RECORDER_OUT)/fw/m6801.o \
                          $(RECORDER_OUT)/fw/6800dasm.o
 
+# These objects embed the board or a replay core, including through other headers.
+$(SESSION_OBJECTS) $(RECORDER_CXX_OBJECTS) $(OUT)/lift_check.o $(OUT)/multiunit_check.o \
+  $(OUT)/multiunit_wiring.o: hd6303_board.h
+
 .PHONY: dp4-record-fw dp4-record-fw-san recorder-clean
 
 dp4-record-fw: $(RECORDER_OUT)/dp4_record_fw

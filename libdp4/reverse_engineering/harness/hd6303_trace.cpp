@@ -45,9 +45,9 @@ void report_units(dp4::board &board) {
   for (int unit = 0; unit < dp4::ESP_COUNT; ++unit) {
     dp4::esp_unit &esp = board.esp(unit);
     int written = 0;
-    std::printf("  unit=%d halt_bit=%d halted=%d steps=%d passes=%d last_pass=%d ", unit,
-                board.esp_halted(unit) ? 1 : 0, esp.halted() ? 1 : 0, esp.steps(), esp.ends(),
-                esp.period());
+    std::printf("  unit=%d halt_bit=%d halted=%d steps=%lld passes=%d last_pass=%d ", unit,
+                board.esp_halted(unit) ? 1 : 0, esp.halted() ? 1 : 0, (long long)esp.steps(),
+                esp.ends(), esp.period());
     for (int slot = 0; slot < dp4::ESP_INSTRUCTION_SLOTS; ++slot) {
       if (!esp.slot_written(slot))
         continue;

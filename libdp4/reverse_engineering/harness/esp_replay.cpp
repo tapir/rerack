@@ -4,14 +4,6 @@
 #include "esp_replay.h"
 
 namespace dp4 {
-namespace {
-
-// A pass is 86 microinstructions at most; the guard only stops a log that
-// never reaches an END from hanging a caller.
-constexpr int PASS_STEP_LIMIT = 4096;
-
-} // namespace
-
 esp_replay::esp_replay() { m_unit.start(); }
 
 void esp_replay::release() {
@@ -24,11 +16,7 @@ void esp_replay::release() {
     m_unit.step();
 }
 
-void esp_replay::load(std::span<const esp_host_write> writes) {
-  for (const esp_host_write &write : writes)
-    m_unit.write(write.offset, write.data, write.halt);
-  release();
-}
+void esp_replay::load(std::span<const esp_host_write> writes) { apply(writes); }
 
 void esp_replay::adopt(esp_unit &source) {
   es5510_device &from = source.device();
@@ -39,23 +27,27 @@ void esp_replay::adopt(esp_unit &source) {
     to.write_reg(u8(reg), from.read_reg(u8(reg)));
   for (int index = 0; index < 18; ++index) {
     u8 const reg = u8(0xea + index);
-    // $F4 writes MEMSIZ and reads DIL, so it cannot round-trip; a load sets it.
-    if (reg != 0xf4)
+    // MACL, MACH and DIL cannot round-trip. The host log sets MEMSIZ.
+    if (reg < 0xf2 || reg > 0xf4)
       to.write_reg(reg, from.read_reg(reg));
   }
   for (u32 addr = 0; addr < es5510_device::DRAM_SIZE; ++addr)
     to._dram(int(addr)) = from._dram(int(addr));
 
-  // Start at slot 0 with that state: the $1F halt-enable write with the pin high,
-  // then the pin released, which is the chip's own restart and runs no
-  // instruction.
   m_unit.write(0x1f, 0x7e, true);
+  to.copy_pipeline_from(from);
   release();
 }
 
 void esp_replay::apply(std::span<const esp_host_write> writes) {
-  for (const esp_host_write &write : writes)
+  for (const esp_host_write &write : writes) {
     m_unit.write(write.offset, write.data, write.halt);
+    // Write-only logs omit the OS's wait for the delay clear to finish.
+    if (write.offset == 0x12 && (write.data & 2)) {
+      while (m_unit.read(0x12) & 2)
+        m_unit.step();
+    }
+  }
   release();
 }
 
@@ -68,16 +60,8 @@ void esp_replay::frame(s16 in_left, s16 in_right) {
   m_unit.device().ser_w(SER_IN_LEFT, in_left);
   m_unit.device().ser_w(SER_IN_RIGHT, in_right);
 
-  // One pass is the image's END slot plus one instruction. esp_unit's report counts
-  // DBASE moves, which the END makes -- but a program that writes DBASE itself makes
-  // one too (algorithms 26, 37 and 48 do), so watching the report ends those frames
-  // mid-pass and every sample a fixture records is then a frame out.
-  int period = 0;
-  for (int slot = 0; (slot < ESP_INSTRUCTION_SLOTS) && (period == 0); ++slot) {
-    if (((m_unit.instruction(slot) >> 12) & 0x0f) == 0x0f)
-      period = slot + 1;
-  }
-  for (int step = 0; (step < PASS_STEP_LIMIT) && (step < period); ++step)
+  int const before = m_unit.ends();
+  for (int step = 0; step < ESP_INSTRUCTION_SLOTS && m_unit.ends() == before; ++step)
     m_unit.step();
 }
 

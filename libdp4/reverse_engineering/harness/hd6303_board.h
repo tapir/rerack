@@ -13,6 +13,7 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -99,8 +100,7 @@ public:
 
   void set_halt(bool halt_asserted) { m_device.set_HALT(halt_asserted); }
 
-  // One microinstruction clock. A halted unit whose HALT pin is still high does
-  // nothing; with the pin low the next clock restarts it at slot 0.
+  // A halted unit still clocks its refresh counter until release at slot 0.
   void step();
 
   // The core holds 160 instruction slots and indexes a 8-bit program counter
@@ -109,7 +109,7 @@ public:
   bool executable();
 
   u64 instruction(int slot) { return m_device._instr(slot); }
-  int steps() const { return m_steps; }
+  s64 steps() const { return m_steps; }
   int ends() const { return m_ends; }
   int period() const { return m_period; }
   bool halted() const { return m_halted; }
@@ -125,10 +125,11 @@ private:
   machine_config m_config;
   es5510_device m_device;
   std::array<bool, ESP_INSTRUCTION_SLOTS> m_slot_written{};
-  int m_steps = 0;
+  // A single knob sweep can execute over four billion microinstructions.
+  s64 m_steps = 0;
+  s64 m_end_step = 0;
   int m_ends = 0;
   int m_period = 0;
-  int m_end_step = 0;
   int m_halt_writes = 0;
   bool m_halted = false;
   bool m_executable = false;
@@ -198,6 +199,11 @@ struct bus_event {
   u8 halt_bits = 0;
 };
 
+struct call_args {
+  std::optional<u16> x = {};
+  std::optional<u16> d = {};
+};
+
 class board : public device_bus {
 public:
   board(std::span<const u8> os_rom, std::span<const u8> ucode_rom);
@@ -222,7 +228,7 @@ public:
   // two stack bytes the return address overwrites and the program counter. The
   // routine may yield to other firmware tasks and run for as long as the budget
   // allows; the OS keeps running around it.
-  s64 call_preserving(u16 addr, s64 cycles_budget);
+  s64 call_preserving(u16 addr, s64 cycles_budget, call_args args = {});
 
   cpu_t &cpu() { return m_cpu; }
   const cpu_t &cpu() const { return m_cpu; }

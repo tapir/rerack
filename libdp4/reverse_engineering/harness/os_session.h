@@ -205,25 +205,20 @@ public:
   // The live log, which keeps growing while the OS runs after the recall.
   std::vector<esp_host_write> host_writes(int unit) const { return collect(unit, 0); }
 
-  // The chip's own HALT path (latch bit, then the $1F halt-enable write), so the
-  // unit is frozen with no pass started and the OS's parameter code can stage
-  // everything before the first pass: that is the recorder's "at rest". resume()
-  // clears the bit again, which restarts the core at slot 0 without running an
-  // instruction. Both keep the OS's own $92 mirror in step.
+  // A forced HALT stops execution mid-pass. Resume restarts at slot 0, not
+  // at the interrupted instruction. Both must keep the OS's $92 mirror in sync.
   void hold(int unit);
   void resume(int unit);
 
-  // Runs the OS until it has made no host write to the unit for a quiet window,
+  // Runs the OS until it has made no host write to any unit for a quiet window,
   // which is how a parameter send's level ramp finishes (it slews GPR $7C by
   // $00C0 per sweep for ~90 ms, one sweep per ~1 ms, so the window has to be
   // wider than a sweep). Returns the E cycles it took, or -1 when it never went
   // quiet inside the budget.
   s64 settle(int unit, s64 quiet_cycles = (E_CLOCK_HZ * 25) / 1'000,
              s64 budget_cycles = (E_CLOCK_HZ * 600) / 1'000);
-  // The same with one whole declick sweep as the quiet window: the ramp moves the
-  // mixer gains in $00C0 steps over ~90 ms, so the default window can sample a gain
-  // still on its way.
-  s64 settle_ramps(int unit);
+  // Recording a partial mixer ramp would bake a transient into the fixture.
+  void settle_ramps(int unit);
 
   // $8948, the main loop's own mixer sweep, until every unit's mixer words stop
   // moving: the OS climbs $00C0 a sweep toward a target and stops on a bypassed

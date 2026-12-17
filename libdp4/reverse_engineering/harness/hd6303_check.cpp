@@ -231,15 +231,27 @@ void check_esp_init(dp4::board &board) {
   check(halt_ok, "every ESP receives halt enable $1F = $7E from $C8EC");
   check(control_ok, "every ESP receives the host control sequence $00,$01,$00,$02,$00,$01,$02");
 
-  // The same init writes DLENGTH and DBASE $FFFFFF through GPR select $A0, and
-  // both are readable, so the writes reaching the cores proves the host path.
+  // The final $02 leaves RAM refresh enabled, so DBASE is already counting again.
   bool registers_ok = true;
   for (int unit = 0; unit < dp4::ESP_COUNT; ++unit) {
     dp4::esp_unit &esp = board.esp(unit);
-    registers_ok = registers_ok && (esp.device().read_reg(0xf5) == 0xffffff) &&
-                   (esp.device().read_reg(0xf8) == 0xffffff);
+    s32 const address = esp.device().read_reg(0xf8) >> 8;
+    esp.step();
+    registers_ok = registers_ok && esp.halted() && esp.device().read_reg(0xf5) == 0xffffff &&
+                   (esp.device().read_reg(0xf8) >> 8) == u16(address - 1);
   }
-  check(registers_ok, "the init's DLENGTH and DBASE writes reach all four cores");
+  check(registers_ok, "all four halted cores refresh the full delay line after the clear");
+
+  // $C57E polls until the PC is at most $40, even on a halted unit.
+  auto &esp = board.esp(0);
+  for (int i = 0; i < dp4::ESP_INSTRUCTION_SLOTS && esp.read(0x16) != 0x50; ++i)
+    esp.step();
+  check(esp.halted() && esp.read(0x16) == 0x50, "internal refresh reaches slot $50 while halted");
+  auto const before = board.cpu().save();
+  s64 const took = board.call_preserving(0xc57e, 500, {.x = dp4::ESP_WINDOW_BASE});
+  check(took > 0 && took < 200, "the OS sees the refresh PC wrap before its poll times out");
+  check(board.cpu().x() == before.x && board.cpu().d() == before.d,
+        "the host poll preserves the interrupted task's X and D");
 }
 
 // ======================> output compare tick
@@ -675,12 +687,9 @@ void check_serial_tail(dp4::board &board, const std::string &dir) {
         "the tail copies the fed SER0L sample into GPR $80");
   check(board.esp(unit).device().read_reg(0x81) == 0x0fed00,
         "the tail copies the fed SER0R sample into GPR $81");
-  // MEMSIZ $0000FF, which both the init and the streams write, is a 64K-word
-  // delay line with a $100 base step, so DBASE moves $100 per pass.
-  check((dbase_before - dbase) == (passes * 0x100),
-        (std::string("every pass advances DBASE by the MEMSIZ step $100, saw ") +
-         std::to_string(dbase_before - dbase) + " over " + std::to_string(passes) + " passes")
-            .c_str());
+  // Only the upper 16 bits address RAM under MEMSIZ $0000FF.
+  check(u16((dbase_before >> 8) - (dbase >> 8)) == passes,
+        "each pass decrements the 64K-word delay address, including across zero");
   check((board.serial(unit, 6) == 0x0001) && (board.serial(unit, 7) == 0x0001),
         (std::string("the tail stores its MAC result to SER3L and SER3R, saw ") +
          std::to_string(board.serial(unit, 6)) + "/" + std::to_string(board.serial(unit, 7)))
@@ -710,7 +719,7 @@ void check_esp_execution(dp4::board &board, const std::string &dir) {
 
     dp4::esp_unit &esp = board.esp(tested.unit);
     check(esp.halted(), (label + " is halted by its latch bit").c_str());
-    int const steps_before = esp.steps();
+    s64 const steps_before = esp.steps();
     board.run(1'000);
     check(esp.steps() == steps_before, (label + " does not advance while halted").c_str());
 
@@ -734,6 +743,32 @@ void check_esp_execution(dp4::board &board, const std::string &dir) {
         "a free-running 86-slot pass is 258 clocks, 38,759.69 Hz");
   check((rate80 > 41'666.66) && (rate80 < 41'666.67),
         "a free-running 80-slot pass is 240 clocks, 41,666.67 Hz");
+}
+
+void check_esp_pass_boundary() {
+  dp4::esp_unit esp;
+  esp.start();
+  esp.device()._instr(0) = dp4::instruction_word(std::array<u8, 6>{0xff, 0xff, 3, 248, 0x90, 0});
+  esp.device()._instr(1) = dp4::instruction_word(std::array<u8, 6>{0xff, 0xff, 0, 0xff, 0x90, 0});
+  esp.device()._instr(2) =
+      dp4::instruction_word(std::array<u8, 6>{0xff, 0xff, 0xff, 0xff, 0xf0, 0});
+  esp.device().write_reg(3, 0x100);
+  esp.set_halt(true);
+  esp.step();
+  esp.step();
+  check(esp.device().read_reg(248) == 0x100, "MOV writes DBASE before END");
+  check(!esp.halted() && esp.ends() == 0, "DBASE write does not complete or halt a pass");
+  esp.step();
+  check(esp.halted() && esp.ends() == 1 && esp.period() == 3, "HALT takes effect at END");
+
+  esp.set_halt(false);
+  esp.step();
+  esp.device().write_reg(248, 0);
+  esp.device().write_reg(3, 0);
+  esp.step();
+  esp.step();
+  esp.step();
+  check(esp.ends() == 2 && esp.period() == 3, "END counts even if DBASE stays zero");
 }
 
 void check_esp_test_program(dp4::board &board) {
@@ -768,8 +803,8 @@ void check_esp_test_program(dp4::board &board) {
 
   check(period == 2, "the two-slot test program passes every two microinstructions");
   check(esp.device().read_reg(0x0a) == 0x123456, "the test program copies GPR $0B into GPR $0A");
-  check((dbase_before - esp.device().read_reg(248)) == (passes * 0x100),
-        "the test program advances DBASE by the same $100 a pass");
+  check(u16((dbase_before >> 8) - (esp.device().read_reg(248) >> 8)) == passes,
+        "the test program advances DBASE by one word per pass");
 }
 
 } // namespace
@@ -827,6 +862,7 @@ int main(int argc, char **argv) {
 
   check_program_loading(os_rom, ucode_rom, dir);
   check_canonical_rates(dir);
+  check_esp_pass_boundary();
 
   {
     // The streams are replayed into a booted board so the ESPs carry the

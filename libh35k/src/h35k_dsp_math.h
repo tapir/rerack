@@ -205,15 +205,18 @@ static inline int64_t h35k_asr64(int64_t value, unsigned shift) {
   return value >> shift;
 }
 
-/* One conditional-subtract step for restoring division (unsigned divisor at bit 15). */
-static inline int32_t h35k_div_step(int32_t acc, int16_t divisor) {
-  const uint32_t old = (uint32_t)acc;
+/* SUBC sets sticky OV on the subtraction but ignores saturation mode. */
+static inline int32_t h35k_div_step_ov(int32_t acc, int16_t divisor, uint8_t *ov) {
   const uint32_t subend = (uint32_t)(uint16_t)divisor << 15;
-  const uint32_t difference = old - subend;
-  if (h35k_s32(difference) >= 0) {
-    return h35k_s32((difference << 1) + 1u);
+  const int32_t difference = h35k_sub_bits_ov(acc, subend, 0, ov);
+  if (difference >= 0) {
+    return h35k_s32(((uint32_t)difference << 1) + 1u);
   }
-  return h35k_s32(old << 1);
+  return h35k_s32((uint32_t)acc << 1);
+}
+
+static inline int32_t h35k_div_step(int32_t acc, int16_t divisor) {
+  return h35k_div_step_ov(acc, divisor, NULL);
 }
 
 #endif /* H35K_DSP_MATH_H */

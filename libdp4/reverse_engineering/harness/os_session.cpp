@@ -297,9 +297,8 @@ bool os_session::select_algorithm(int unit, u8 algorithm) {
   if (m_board.peek(values) != algorithm)
     return false;
 
-  m_board.cpu().set_x(u16(record));
-  m_board.cpu().set_b(algorithm);
-  if (m_board.call_preserving(OS_SET_ALGORITHM, LOAD_CALL_BUDGET) < 0)
+  if (m_board.call_preserving(OS_SET_ALGORITHM, LOAD_CALL_BUDGET,
+                              {.x = u16(record), .d = algorithm}) < 0)
     return false;
   // $8BB9 takes these two from the new descriptor at $8C21..$8C2F; a selector
   // change stages no preset record, so they come from the same place here.
@@ -308,15 +307,12 @@ bool os_session::select_algorithm(int unit, u8 algorithm) {
   m_board.write_byte(record + VM_UNIT_PARAM_COUNT, m_board.peek(descriptor + VM_DESCRIPTOR_COUNT));
 
   // The stages $8878's task body runs for a unit it loads.
-  m_board.cpu().set_x(u16(record));
-  if (m_board.call_preserving(OS_LOAD_STREAM, LOAD_CALL_BUDGET) < 0)
+  if (m_board.call_preserving(OS_LOAD_STREAM, LOAD_CALL_BUDGET, {.x = u16(record)}) < 0)
     return false;
-  m_board.cpu().set_x(u16(record));
-  if (m_board.call_preserving(OS_LOAD_TAIL, LOAD_CALL_BUDGET) < 0)
+  if (m_board.call_preserving(OS_LOAD_TAIL, LOAD_CALL_BUDGET, {.x = u16(record)}) < 0)
     return false;
   apply_all(unit);
-  m_board.cpu().set_x(u16(record));
-  if (m_board.call_preserving(OS_LOAD_TABLE, LOAD_CALL_BUDGET) < 0)
+  if (m_board.call_preserving(OS_LOAD_TABLE, LOAD_CALL_BUDGET, {.x = u16(record)}) < 0)
     return false;
 
   // The unit is still held, so its core is exactly what the HALT release hands
@@ -380,7 +376,13 @@ s64 os_session::settle(int /*unit*/, s64 quiet_cycles, s64 budget_cycles) {
   }
 }
 
-s64 os_session::settle_ramps(int unit) { return settle(unit, (E_CLOCK_HZ * 300) / 1'000); }
+void os_session::settle_ramps(int unit) {
+  // The four-unit Vocoder writes for 360 ms before the 300 ms quiet window.
+  if (settle(unit, (E_CLOCK_HZ * 300) / 1'000, E_CLOCK_HZ) < 0) {
+    std::fprintf(stderr, "dp4: mixer ramps did not settle for unit %d\n", unit);
+    std::exit(1);
+  }
+}
 
 void os_session::sweep_mixers() {
   // Only a bypassed or killed unit has a word to reach: a normal unit's live words
@@ -401,7 +403,10 @@ void os_session::sweep_mixers() {
       before[size_t(2 * unit) + 1] = m_board.esp(unit).device().read_reg(0x7d);
     }
     m_board.write_byte(OS_DECLICK_MASK, mask);
-    m_board.call_preserving(OS_MIXER_SWEEP, LOAD_CALL_BUDGET);
+    if (m_board.call_preserving(OS_MIXER_SWEEP, LOAD_CALL_BUDGET) < 0) {
+      std::fprintf(stderr, "dp4: mixer sweep timed out\n");
+      std::exit(1);
+    }
     bool moved = false;
     for (int unit = 0; unit < ESP_COUNT; ++unit) {
       moved = moved || (before[size_t(2 * unit)] != m_board.esp(unit).device().read_reg(0x7c)) ||
@@ -468,8 +473,11 @@ void os_session::set_value(int unit, int offset, u16 value) {
 std::vector<esp_host_write> os_session::apply_all(int unit) {
   u8 const latch = m_board.latch();
   size_t const from = log_size();
-  m_board.cpu().set_d(u16(vm_unit_record(unit)));
-  m_board.call_preserving(OS_SEND_ALL_PARAMS, PARAM_CALL_BUDGET);
+  if (m_board.call_preserving(OS_SEND_ALL_PARAMS, PARAM_CALL_BUDGET,
+                              {.d = u16(vm_unit_record(unit))}) < 0) {
+    std::fprintf(stderr, "dp4: unit %d parameter load timed out\n", unit);
+    std::exit(1);
+  }
   restore_latch(latch);
   return collect(unit, from);
 }
@@ -485,7 +493,10 @@ std::vector<esp_host_write> os_session::send_param(int unit, int value_offset) {
 
   u8 const latch = m_board.latch();
   size_t const from = log_size();
-  m_board.call_preserving(OS_SEND_ONE_PARAM, PARAM_CALL_BUDGET);
+  if (m_board.call_preserving(OS_SEND_ONE_PARAM, PARAM_CALL_BUDGET) < 0) {
+    std::fprintf(stderr, "dp4: unit %d parameter %d timed out\n", unit, value_offset);
+    std::exit(1);
+  }
   restore_latch(latch);
   return collect(unit, from);
 }

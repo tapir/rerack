@@ -396,9 +396,11 @@ int main(int argc, char **argv) {
     recorder.add(H35K_TMS_ZALH, 0, 0, rnd32(), 0, rnd16(), 0, 0);
   }
 
-  for (const int32_t acc : k_acc_edges) {
-    for (const int16_t word : k_word_edges) {
-      recorder.add(H35K_TMS_SUBC, 0, 0, acc, 0, word, 0, 0);
+  for (int ovm = 0; ovm < 2; ovm++) {
+    for (const int32_t acc : k_acc_edges) {
+      for (const int16_t word : k_word_edges) {
+        recorder.add(H35K_TMS_SUBC, ovm, 0, acc, 0, word, 0, 0);
+      }
     }
   }
   for (int i = 0; i < 512; i++) {

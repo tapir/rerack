@@ -2,6 +2,8 @@
 
 ## Project goal
 
+NO WORKAROUND FIXES! If an effect doesn't sound right, that means the emulation was wrongly designed! You can't just put bandaid fixes over it until the problem is solved. You have to fix the emulator to be faithful to the actual hardware until the problem is gone.
+
 1. Reverse engineer DP/4 OS v1.15 and its ESP programs to recover every effect's
    algorithm, parameter setup, arithmetic and state behaviour.
 2. Reimplement each effect as a reusable native C17 library, one algorithm at a

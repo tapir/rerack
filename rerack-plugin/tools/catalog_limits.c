@@ -20,6 +20,10 @@ int main(void) {
     }
     for (int i = 0; i < d->effectCount; ++i) {
       const rr_effect *effect = &d->effects[i];
+      if (rr_family_index(effect->family) < 0) {
+        fprintf(stderr, "%s: invalid category at effect %d\n", d->name, i);
+        return EXIT_FAILURE;
+      }
       const rr_engine *engine = effect->engine;
       if (!d->channels(i, NULL, (unsigned)d->deviceRate(48000.0)) ||
           !effect->knobs || !engine || !engine->bytes || !engine->configure ||

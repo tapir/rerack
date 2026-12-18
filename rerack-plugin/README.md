@@ -32,7 +32,11 @@ Click **Linked** to split a pair. Relinking preserves the offset. Linked edits s
 side reaches its limit. Right-click the link to match one side to the other. Equal linked values
 share one knob. Link affects editor gestures only, never playback of automation.
 
-**Editor.** Click an empty cell to place a block. Drag between cells to connect or disconnect them.
+**Editor.** Click an empty cell to place a block, or right-click a block and choose **Change Effect**.
+Browse **By Device** to see a unit's categories, or **By Category** to compare effects across units.
+Each category entry starts with the device name, such as **H3500 Band Delay**.
+
+Drag between cells to connect or disconnect them.
 Placing a block on a forward cable in the same row inserts it in the path. If overlapping cables
 would connect unrelated paths, choose another cell. Deleting a block reconnects its inputs to
 its outputs. Click a block's edge socket to inspect its wires. Drag from an

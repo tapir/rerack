@@ -10,6 +10,7 @@
 #include "PresetLibrary.h"
 #include "TapTempo.h"
 
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
@@ -240,47 +241,50 @@ const IColor& familyColor (const EffectInfo& info)
         IColor (255, 116, 128, 148),
     };
 
-    const char* key = info.family != nullptr ? info.family : info.key;
-    unsigned hash = 0;
-    for (const char* c = key; *c != '\0'; ++c)
-        hash = hash * 31u + (unsigned char) *c;
-
-    return colors[hash % std::size (colors)];
+    const auto index = static_cast<std::size_t> (rr_family_index (info.family));
+    return colors[index % std::size (colors)];
 }
 
 void fillEffectMenu (IPopupMenu& menu, int currentUnit, int currentEffect)
 {
+    const auto folder = [] (IPopupMenu& parent, const char* name) {
+        return parent.AddItem (name, new IPopupMenu())->GetSubmenu();
+    };
+
+    menu.AddItem ("By Device", -1, IPopupMenu::Item::kTitle);
+    std::array<IPopupMenu*, kUnitCount> devices {};
     for (int unit = 0; unit < kUnitCount; ++unit)
+        devices[(std::size_t) unit] = folder (menu, getUnitName (unit));
+
+    menu.AddSeparator();
+    menu.AddItem ("By Category", -1, IPopupMenu::Item::kTitle);
+    // Sessions store catalog indices, so group for display without reordering the effects.
+    for (const char* family : rr_families)
     {
-        IPopupMenu* unitMenu = new IPopupMenu();
-        menu.AddItem (getUnitName (unit), unitMenu);
-
-        const char* family = nullptr;
-        IPopupMenu* familyMenu = nullptr;
-
-        for (int effect = 0; effect < getEffectCount (unit); ++effect)
+        auto* category = folder (menu, family);
+        for (int unit = 0; unit < kUnitCount; ++unit)
         {
-            const EffectInfo& info = getEffectInfo (unit, effect);
-            const int flags = unit == currentUnit && effect == currentEffect
-                                  ? IPopupMenu::Item::kChecked
-                                  : IPopupMenu::Item::kNoFlags;
-
-            if (info.family == nullptr)
+            IPopupMenu* group = nullptr;
+            for (int effect = 0; effect < getEffectCount (unit); ++effect)
             {
-                unitMenu->AddItem (new IPopupMenu::Item (info.name, flags, effectTag (unit, effect)));
-                continue;
-            }
+                const auto& info = getEffectInfo (unit, effect);
+                if (std::strcmp (info.family, family) != 0)
+                    continue;
 
-            if (family == nullptr || std::strcmp (family, info.family) != 0)
-            {
-                familyMenu = new IPopupMenu();
-                unitMenu->AddItem (info.family, familyMenu);
-                family = info.family;
-            }
+                if (! group)
+                    group = folder (*devices[(std::size_t) unit], family);
 
-            familyMenu->AddItem (new IPopupMenu::Item (info.name, flags, effectTag (unit, effect)));
+                const int flags = unit == currentUnit && effect == currentEffect
+                                      ? IPopupMenu::Item::kChecked
+                                      : IPopupMenu::Item::kNoFlags;
+                const int tag = effectTag (unit, effect);
+                group->AddItem (new IPopupMenu::Item (info.name, flags, tag));
+                const std::string label = std::string (getUnitName (unit)) + " " + info.name;
+                category->AddItem (new IPopupMenu::Item (label.c_str(), flags, tag));
+            }
         }
     }
+    menu.RemoveEmptySubmenus();
 }
 } // namespace chainui
 

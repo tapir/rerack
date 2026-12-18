@@ -1,6 +1,6 @@
 # ReRack roadmap
 
-Start with block bypass automation and browsing effects by type.
+Start with block bypass automation.
 Sizes are one developer's working time: **S** under 1 day, **M** 2 to 5 days, **L** 1 to 3 weeks.
 **Lib** marks work inside an effect library.
 
@@ -25,9 +25,7 @@ Sizes are one developer's working time: **S** under 1 day, **M** 2 to 5 days, **
 
 ## Editor: one workflow
 
-- [ ] **Effect browser by type (M).** The effect menu opens on device names. Open on the type
-  (Reverb, Delay, Modulation, Pitch, Dynamics, Filter and EQ, Amp) with the device as a tag, and add
-  a search field.
+- [ ] **Effect search (M).** Add a search field to filter effects by name, device or category.
 - [ ] **One vocabulary (L).** Each effect keeps its device's knob names, page order and
   value text, and some knobs show a raw index. Use one page order for every effect
   (time, tone, modulation, level) and physical units everywhere, with the device's own name in the

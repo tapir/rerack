@@ -65,15 +65,41 @@ drag 54 156 54 90
 wait 500
 EOF
 
+# Dual Delay exists on two devices. Type-ahead in a category must match the device prefix.
+cat > "$work/device.txt" <<'EOF'
+click 144 156
+wait 300
+type dp
+key Right
+type del
+key Right
+type dual
+key Return
+wait 400
+EOF
+
+cat > "$work/category.txt" <<'EOF'
+click 144 156
+wait 300
+type del
+key Right
+type dp
+key Down
+key Down
+key Return
+wait 400
+EOF
+
 # A block placed at B2, a knob turned and typed, its sync menu, a page, the master panel, a cable
 # dragged to an empty cell, the block bypassed and deleted, and the Presets menu.
 cat > "$work/tour.txt" <<'EOF'
 wait 300
 click 144 156
 wait 300
-click 140 248
-wait 300
-click 267 443
+type del
+key Right
+type dp
+key Return
 wait 500
 drag 243 405 243 350
 wait 200
@@ -189,9 +215,12 @@ wait 300
 EOF
 cp "$work/untouched.txt" "$work/restored.txt"
 
-for name in untouched unwire rewire backward tour channels cancel keyboard factory unbanked; do
+for name in untouched unwire rewire backward device category tour channels cancel keyboard factory unbanked; do
     run "$name"
 done
+
+cmp -s "$work/untouched.state" "$work/device.state" && fail "By Device did not place a block"
+cmp -s "$work/device.state" "$work/category.state" || fail "By Category did not select the same Dual Delay"
 
 cmp -s "$work/untouched.state" "$work/unwire.state" && fail "Delete Cable left the saved graph as it was"
 cmp -s "$work/untouched.state" "$work/rewire.state" || fail "re-cabling In to Out did not restore the saved graph"

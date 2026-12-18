@@ -396,8 +396,9 @@ int main()
         const EffectInfo& info = getEffectInfo (kUnitR4000, index);
 
         check (std::strcmp (info.key, kKeys[index]) == 0, info.key, "sits at its key");
-        check (info.name != nullptr && info.name[0] != '\0' && info.family == nullptr, info.key,
-               "has a name and no family submenu");
+        check (info.name != nullptr && info.name[0] != '\0' && info.family != nullptr
+                   && std::strcmp (info.family, RR_FAMILY_REVERB) == 0,
+               info.key, "has a name and belongs to Reverb");
         check (info.deviceLatency[0] == (int) R4K_LATENCY_FRAMES
                    && info.deviceLatency[1] == (int) R4K_LATENCY_FRAMES, info.key,
                "claims the device's eight frames of latency");

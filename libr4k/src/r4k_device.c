@@ -542,7 +542,7 @@ RR_ENGINE(r4k_vss4ts, r4k_vss4ts_setup_raw, CONFIGURE, 0, 0, 0.0, 0.1);
       .engine = &rr_r4k_##module##_engine,                                                         \
       .key = "r4k_" #module,                                                                       \
       .name = displayName,                                                                         \
-      .family = NULL,                                                                              \
+      .family = RR_FAMILY_REVERB,                                                                  \
       .knobs = table,                                                                              \
       .knobCount = KNOB_TOTAL(table),                                                              \
       .pages = pagesPtr,                                                                           \

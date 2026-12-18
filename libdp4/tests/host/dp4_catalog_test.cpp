@@ -17,6 +17,7 @@
 #include <cstring>
 #include <limits>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -429,7 +430,7 @@ int main()
 
     std::vector<std::string> keys;
     std::vector<std::string> names;
-    std::vector<std::string> families;
+    std::set<std::string> families;
 
     for (int index = 0; index < getEffectCount (kUnitDP4); ++index)
     {
@@ -442,12 +443,9 @@ int main()
         keys.emplace_back (info.key);
         names.emplace_back (info.name);
 
-        check (info.family != nullptr
-                   && (families.empty () || families.back () == info.family
-                       || std::find (families.begin(), families.end(), info.family)
-                              == families.end ()),
-               info.key, "families are contiguous runs");
-        families.emplace_back (info.family != nullptr ? info.family : "");
+        check (rr_family_index (info.family) >= 0, info.key, "has a catalog family");
+        if (info.family)
+            families.insert (info.family);
 
         const bool silent = std::strcmp (moduleOf (info), "no_effect") == 0
                             || std::strcmp (moduleOf (info), "sine_noise_gen") == 0;
@@ -509,10 +507,10 @@ int main()
                "every knob plays at both ends of its window and past them");
     }
 
-    auto grouped = families;
-    std::sort (grouped.begin (), grouped.end ());
-    grouped.erase (std::unique (grouped.begin (), grouped.end ()), grouped.end ());
-    check (grouped.size () == 8, "catalog", "eight families group the effects");
+    check (families == std::set<std::string> { RR_FAMILY_DYNAMICS, RR_FAMILY_EQ, RR_FAMILY_DRIVE,
+                                              RR_FAMILY_PITCH, RR_FAMILY_MODULATION, RR_FAMILY_DELAY,
+                                              RR_FAMILY_REVERB, RR_FAMILY_SYNTH, RR_FAMILY_UTILITY },
+           "catalog", "nine families group the effects");
 
     tempoTests (context);
 

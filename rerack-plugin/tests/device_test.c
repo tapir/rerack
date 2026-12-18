@@ -26,9 +26,14 @@ static int valid_channels(const rr_channels *c) {
 int main(void) {
   int effect_count = 0, param_count = 0;
   int routes = 0;
+  const char *key = "categories";
+  CHECK(rr_family_index(NULL) == -1 && rr_family_index("") == -1);
+  for (size_t i = 0; i < sizeof rr_families / sizeof rr_families[0]; ++i)
+    CHECK(rr_family_index(rr_families[i]) == (int)i);
+
   for (size_t i = 0; i < RR_DEVICE_COUNT; ++i) {
     const rr_device *d = rr_devices[i]();
-    const char *key = "device";
+    key = "device";
     CHECK(d && d->name && d->effects && d->effectCount > 0 && d->format && d->formatShort &&
           d->parse && d->value && d->milliseconds && d->blend && d->syncKind);
     CHECK(d->resolutionBits > 0 && d->deviceRate && d->deviceRate(48000.0) > 0);
@@ -41,6 +46,7 @@ int main(void) {
       const rr_effect *e = &d->effects[j];
       CHECK(e->key && e->name && e->knobs && e->knobCount > 0);
       key = e->key;
+      CHECK(rr_family_index(e->family) >= 0);
       ++effect_count;
       CHECK(e->bpmKnob >= -1 && e->bpmKnob < e->knobCount);
       for (int k = 0; k < e->pageCount; ++k) {
@@ -142,7 +148,7 @@ int main(void) {
       }
     }
   }
-  const char *key = "routing";
+  key = "routing";
   CHECK(routes == ((1 << RR_SPLIT_CHANNELS) | (1 << RR_SPLIT_ENGINES) | (1 << RR_GATED_DRY) |
                    (1 << RR_PANNED_DRY)));
   printf("device_test: %d effects, %d parameters\n", effect_count, param_count);

@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 #define RR_DEVICE_ABI 5
 #define RR_NO_OFFSET UINT32_MAX
@@ -68,6 +69,32 @@ typedef struct {
                   size_t frames);
   void (*align)(void *instance, double position);
 } rr_engine;
+
+#define RR_FAMILY_DYNAMICS "Dynamics"
+#define RR_FAMILY_EQ "EQ & Filter"
+#define RR_FAMILY_DRIVE "Drive, Amp & Cab"
+#define RR_FAMILY_PITCH "Pitch & Harmony"
+#define RR_FAMILY_MODULATION "Modulation"
+#define RR_FAMILY_DELAY "Delay & Repeat"
+#define RR_FAMILY_REVERB "Reverb"
+#define RR_FAMILY_SYNTH "Synth & Vocoder"
+#define RR_FAMILY_MULTI_FX "Multi-FX"
+#define RR_FAMILY_UTILITY "Utility"
+
+static const char *const rr_families[] = {
+    RR_FAMILY_DYNAMICS, RR_FAMILY_EQ,     RR_FAMILY_DRIVE, RR_FAMILY_PITCH,    RR_FAMILY_MODULATION,
+    RR_FAMILY_DELAY,    RR_FAMILY_REVERB, RR_FAMILY_SYNTH, RR_FAMILY_MULTI_FX, RR_FAMILY_UTILITY,
+};
+
+static inline int rr_family_index(const char *family) {
+  if (!family)
+    return -1;
+  for (size_t i = 0; i < sizeof rr_families / sizeof rr_families[0]; ++i) {
+    if (strcmp(family, rr_families[i]) == 0)
+      return (int)i;
+  }
+  return -1;
+}
 
 typedef struct rr_effect {
   const rr_engine *engine;

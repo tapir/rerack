@@ -506,14 +506,11 @@ void KnobPanel::Draw (IGraphics& graphics)
     const IRECT tile = tileRect();
     graphics.FillRoundRect (kTileFill, tile, 8.f);
 
-    // Without a family the unit is the block's identity, so it takes the title line instead.
-    if (selected.info->family != nullptr)
-        graphics.DrawText (IText (10.f, kDimText).WithAlign (EAlign::Center), getUnitName (selected.unit),
-                           IRECT (tile.L + 6.f, tile.T + 8.f, tile.R - 6.f, tile.T + 26.f));
+    graphics.DrawText (IText (10.f, kDimText).WithAlign (EAlign::Center), getUnitName (selected.unit),
+                       IRECT (tile.L + 6.f, tile.T + 8.f, tile.R - 6.f, tile.T + 26.f));
 
     graphics.DrawMultiLineText (IText (14.f, kText).WithAlign (EAlign::Center).WithVAlign (EVAlign::Middle),
-                                selected.info->family != nullptr ? selected.info->family
-                                                                 : getUnitName (selected.unit),
+                                selected.info->family,
                                 IRECT (tile.L + 6.f, tile.T + 24.f, tile.R - 6.f, typeRect().T - 4.f));
     drawFolder (graphics, typeRect(), selected.info->name);
 

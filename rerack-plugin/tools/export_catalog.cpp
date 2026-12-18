@@ -43,7 +43,7 @@ int main (int argc, char** argv)
             Json entry = Json::object();
             entry["key"] = info.key;
             entry["name"] = info.name;
-            entry["family"] = info.family != nullptr ? info.family : "";
+            entry["family"] = info.family;
             entry["knobs"] = knobs;
             effects.push_back (entry);
         }

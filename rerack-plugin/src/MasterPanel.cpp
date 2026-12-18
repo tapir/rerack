@@ -19,6 +19,7 @@ const IText kFieldText = IText (12.f, kText).WithTEColors (kFieldFill, kText);
 // The same measures as the knob panel's, so a master setting sits where a block knob would.
 constexpr float kTileWidth = 176.f;
 constexpr float kMeterWidth = 84.f;
+constexpr float kFooterHeight = 40.f;
 constexpr int kColumns = 6;
 constexpr int kRows = 2;
 } // namespace
@@ -42,7 +43,8 @@ IRECT MasterPanel::tileRect() const
 
 IRECT MasterPanel::slotArea() const
 {
-    return IRECT (mRECT.L + kTileWidth + 12.f, mRECT.T, mRECT.R - kMeterWidth - 12.f, mRECT.B);
+    return IRECT (mRECT.L + kTileWidth + 12.f, mRECT.T, mRECT.R - kMeterWidth - 12.f,
+                  mRECT.B - kFooterHeight);
 }
 
 IRECT MasterPanel::meterRect (int side) const

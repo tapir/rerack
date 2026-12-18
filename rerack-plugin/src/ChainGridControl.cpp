@@ -11,6 +11,20 @@ using namespace iplug;
 using namespace igraphics;
 using namespace chainui;
 
+std::string chainui::cellTitle (const ChainGraph& graph, int cell)
+{
+    std::string title = cellName (cell);
+    if (isFixedCell (cell))
+        return title + (isSourceCell (cell) ? " In" : " Out");
+    if (graph.hasEffect (cell))
+    {
+        const auto& block = graph.cells[static_cast<std::size_t> (cell)];
+        title += " ";
+        title += getEffectInfo (block.unit, block.effect).name;
+    }
+    return title;
+}
+
 namespace
 {
 const IColor kCellFill (255, 33, 37, 42);
@@ -21,6 +35,9 @@ const IColor kTileText (255, 240, 243, 246);
 const IColor kSelect (255, 238, 196, 62);
 const IColor kCable (215, 176, 184, 194);
 const IColor kCableDrag (255, 238, 196, 62);
+const IColor kFocusCable (255, 93, 197, 234);
+const IColor kDisconnect (255, 255, 110, 106);
+const IColor kSocket (255, 18, 24, 31);
 // A backward cable crosses rows, so it runs over them in its own colour.
 const IColor kBackwardCable (215, 214, 160, 226);
 const IColor kBadgeFill (212, 16, 18, 22);
@@ -31,7 +48,7 @@ const IColor kClipFill (255, 226, 52, 52);
 
 constexpr float kCorner = 8.f;
 constexpr float kGap = 6.f;
-constexpr float kHitDistance = 7.f;
+constexpr float kHitDistance = 5.f;
 constexpr int kCableTag = 1 << 20; // a cable entry in a cell menu, above every effect tag
 constexpr int kDeleteTag = -1;
 constexpr int kBypassTag = -2;
@@ -77,26 +94,16 @@ struct PatchLayout
     IRECT panel;
 };
 
-std::string cellTitle (const ChainGraph& graph, int cell)
+const char* modeName (WireMask mask)
 {
-    std::string title = cellName (cell);
-    if (isFixedCell (cell))
-        return title + (isSourceCell (cell) ? " In" : " Out");
-    if (graph.hasEffect (cell))
-    {
-        const auto& block = graph.cells[static_cast<std::size_t> (cell)];
-        title += " ";
-        title += getEffectInfo (block.unit, block.effect).name;
-    }
-    return title;
+    const auto* mode = inputMode (mask);
+    return mode ? mode->name : "Custom";
 }
 
 std::string routeLabel (WireMask mask)
 {
-    if (mask == kWireStereo)
-        return "Stereo";
-    if (mask == (kWireLR | kWireRL))
-        return "Swap";
+    if (const auto* mode = inputMode (mask))
+        return mode->name;
 
     std::string label;
     for (int src = 0; src < 2; ++src)
@@ -169,7 +176,7 @@ CableShape shapeBetween (const IRECT& from, const IRECT& to, bool backward)
         return shape;
     }
 
-    const float bend = std::clamp (std::abs (to.L - from.R) * 0.5f, 12.f, 120.f);
+    const float bend = std::clamp (std::abs (to.L - from.R) * 0.5f, 4.f, 120.f);
     shape.x1 = from.R;
     shape.y1 = from.MH();
     shape.c1x = from.R + bend;
@@ -264,8 +271,15 @@ int ChainGridControl::cellAt (float x, float y) const
 
     const float left = mRECT.L + (float) col * (width + kGap);
     const float top = mRECT.T + (float) row * (height + kGap);
-    if (x > left + width || y > top + height)
+    if (y > top + height)
         return -1;
+    if (x > left + width)
+    {
+        if (! connection.active() || col + 1 >= kGridCols)
+            return -1;
+        const int target = cellIndex (row, connection.output ? col + 1 : col);
+        return socketRect (target, ! connection.output).Contains (x, y) ? target : -1;
+    }
 
     return cellIndex (row, col);
 }
@@ -292,50 +306,25 @@ void ChainGridControl::Draw (IGraphics& graphics)
         graphics.DrawRoundRect (kCellEdge, rect.GetPadded (-0.5f), kCorner, nullptr, 1.f);
     }
 
-    const auto drawBundle = [&] (int from, int to, const IColor& color) {
-        const auto mask = graph.route (from, to);
-        const auto shape = cableShape (from, to);
-        if (mask == kWireStereo)
-        {
-            drawCable (graphics, shape, color);
-            return;
-        }
-
-        for (int src = 0; src < 2; ++src)
-            for (int dest = 0; dest < 2; ++dest)
+    const int selected = handlers.selected();
+    if (connection.picking && (selected != connection.anchor || GetUI()->GetKeyboardFocus() != this))
+        finishConnection (-1, false);
+    const int source = inputSource (selected);
+    const auto drawConnections = [&] (bool backward) {
+        for (int from = 0; from < kGridCells; ++from)
+            for (int to = 0; to < kGridCells; ++to)
             {
-                if (! (mask & wireBit (src, dest)))
+                if (! graph.connected (from, to) || isBackward (from, to) != backward)
                     continue;
-                auto pin = shape;
-                const float start = src ? 4.f : -4.f;
-                const float end = dest ? 4.f : -4.f;
-                if (isBackward (from, to))
-                {
-                    pin.x1 += start;
-                    pin.x2 += end;
-                }
-                else
-                {
-                    pin.y1 += start;
-                    pin.y2 += end;
-                }
-                pin.c1y += start;
-                pin.c2y += end;
-                drawCable (graphics, pin, src ? kLevelFill : kDryText);
+                const bool highlight = (from == hoverFrom && to == hoverTo)
+                                       || (from == source && to == selected);
+                const bool removing = connection.active() && ! connection.advanced
+                                      && connection.from (hoverCell) == from && connection.to (hoverCell) == to;
+                drawCable (graphics, cableShape (from, to), removing ? kDisconnect : highlight ? kFocusCable
+                                                           : backward ? kBackwardCable : kCable);
             }
     };
-
-    // A forward cable runs under the tiles; a backward one crosses rows, so it runs over them.
-    for (int from = 0; from < kGridCells; ++from)
-    {
-        for (int to = 0; to < kGridCells; ++to)
-        {
-            if (! graph.connected (from, to) || isBackward (from, to))
-                continue;
-
-            drawBundle (from, to, kCable);
-        }
-    }
+    drawConnections (false);
 
     std::array<int, kGridCells> order {};
     const auto live = graph.validateAndOrder (order) ? graph.liveRoutes (order) : WireTable {};
@@ -345,50 +334,24 @@ void ChainGridControl::Draw (IGraphics& graphics)
         drawCell (graphics, graph, cell, std::any_of (outputs.begin(), outputs.end(),
                                                      [] (WireMask mask) { return mask != 0; }));
     }
+    drawConnections (true);
 
-    for (int from = 0; from < kGridCells; ++from)
+    if (connection.active() && hoverCell != connection.anchor)
     {
-        for (int to = 0; to < kGridCells; ++to)
+        const int from = connection.from (hoverCell);
+        const int to = connection.to (hoverCell);
+        if (hoverCell >= 0 && graph.canConnect (from, to) && ! graph.connected (from, to))
+            drawCable (graphics, cableShape (from, to), kLevelFill);
+        else if (connection.dragging && hoverCell < 0)
         {
-            if (! graph.connected (from, to) || ! isBackward (from, to))
-                continue;
-
-            drawBundle (from, to, kBackwardCable);
+            const IRECT end (dragX, dragY, dragX, dragY);
+            const auto start = cellRect (connection.anchor);
+            drawCable (graphics, connection.output ? shapeBetween (start, end, false)
+                                                   : shapeBetween (end, start, false), kCableDrag);
         }
     }
-
-    for (int from = 0; from < kGridCells; ++from)
-    {
-        for (int to = 0; to < kGridCells; ++to)
-        {
-            const WireMask mask = graph.route (from, to);
-            if (! mask || mask == kWireStereo)
-                continue;
-            const IRECT tag = routeLabelRect (from, to);
-            graphics.FillRoundRect (kBadgeFill, tag, 3.f);
-            graphics.DrawText (IText (11.f, kSelect), routeLabel (mask).c_str(), tag);
-        }
-    }
-
-    if (dragging && dragSource >= 0)
-    {
-        const int target = cellAt (dragX, dragY);
-        const bool backward = target >= 0 && isBackward (dragSource, target);
-        drawCable (graphics,
-                   shapeBetween (cellRect (dragSource), IRECT (dragX, dragY, dragX, dragY), backward),
-                   kCableDrag);
-        if (target >= 0 && target != dragSource)
-        {
-            const char* problem = graph.cableProblem (dragSource, target);
-            const auto mask = graph.route (dragSource, target);
-            const std::string action = problem ? problem : choosePins ? "Choose channels"
-                                       : mask ? "Disconnect: " + routeLabel (mask) : "Connect: L > L, R > R";
-            const IRECT area = mRECT.GetCentredInside (290.f, 26.f)
-                                    .GetTranslated (0.f, dragY < mRECT.MH() ? 94.f : -94.f);
-            graphics.FillRoundRect (kCellFill, area, kCorner);
-            graphics.DrawText (IText (14.f, kSelect), action.c_str(), area);
-        }
-    }
+    for (int cell = 0; cell < kGridCells; ++cell)
+        drawSockets (graphics, graph, cell);
 }
 
 void ChainGridControl::openPatch (int from, int to)
@@ -399,6 +362,8 @@ void ChainGridControl::openPatch (int from, int to)
         reportProblem (from, to, problem);
         return;
     }
+    if (connection.active())
+        finishConnection (-1, false);
     patch = { from, to, graph.route (from, to), graph };
     GetUI()->SetModalControl (this);
     GetUI()->SetKeyboardFocus (this, kPair, false);
@@ -539,14 +504,17 @@ bool ChainGridControl::OnKeyDown (float, float, const IKeyPress& key)
             return true;
         }
     }
-    if (key.VK != kVK_ESCAPE || (patch.from < 0 && dragSource < 0))
+    if (key.VK != kVK_ESCAPE || (patch.from < 0 && connection.anchor < 0))
         return false;
-    const int origin = patch.from >= 0 ? patch.from : dragSource;
+    const int origin = patch.from >= 0 ? patch.from : connection.anchor;
     if (patch.from >= 0)
+    {
         GetUI()->SetModalControl (nullptr);
-    patch.from = dragSource = -1;
+        patch.from = -1;
+    }
+    else
+        finishConnection (-1, false);
     GetUI()->SetKeyboardFocus (this, origin + 1, false);
-    dragging = false;
     SetDirty (false);
     return true;
 }
@@ -555,126 +523,112 @@ void ChainGridControl::drawCell (IGraphics& graphics, const ChainGraph& graph, i
 {
     const IRECT rect = cellRect (cell);
 
-    if (graph.occupied (cell))
+    if (isFixedCell (cell))
     {
-        if (isFixedCell (cell))
-        {
-            graphics.FillRoundRect (cell == kInputCell ? kInputFill : kOutputFill, rect, kCorner);
-            graphics.DrawText (IText (13.f, kTileText), cell == kInputCell ? "In" : "Out",
-                               rect.GetTranslated (0.f, -6.f));
-            graphics.DrawText (IText (10.f, kTileText), "L / R", rect.GetTranslated (0.f, 9.f));
-        }
-        else
-        {
-            const GridBlock& block = graph.cells[(std::size_t) cell];
-            const EffectInfo& info = getEffectInfo (block.unit, block.effect);
-            // Off the signal path the block is silent; a bypassed one still passes its input along.
-            float alpha = live ? 1.f : 0.35f;
-            if (block.bypass)
-                alpha = std::min (alpha, 0.5f);
-
-            graphics.FillRoundRect (familyColor (info).WithOpacity (alpha), rect, kCorner);
-            const bool clip = clipped (cell);
-            const IRECT title (rect.L + 4.f, rect.T + 3.f, rect.R - (clip ? 16.f : 4.f), rect.B - 30.f);
-            const auto name = tileText (info).WithFGColor (kTileText.WithOpacity (std::max (alpha, 0.75f)));
-            // NanoVG centers multiline text half a line above the supplied midpoint.
-            graphics.DrawMultiLineText (name, info.name, title.GetTranslated (0.f, name.mSize * 0.5f));
-
-            const IRECT tag (rect.L + 4.f, rect.B - 29.f, rect.R - 4.f, rect.B - 16.f);
-            const rr_channels* wet = handlers.wetChannels ? handlers.wetChannels (cell) : nullptr;
-            if (wet)
-            {
-                const std::string badge = "WET " + channelBadge (*wet);
-                const IText text (9.f, kTileText);
-                IRECT measured;
-                const float width = graphics.MeasureText (text, badge.c_str(), measured);
-                const float scale = std::min (1.f, (tag.W() - 3.f) / std::max (width, 1.f));
-                graphics.FillRoundRect (kBadgeFill, tag, 3.f);
-                graphics.DrawText (text.WithSize (text.mSize * scale), badge.c_str(), tag);
-            }
-
-            const IRECT footer (tag.L, tag.B + 1.f, tag.R, rect.B - 3.f);
-            graphics.FillRoundRect (kBadgeFill, footer, 3.f);
-            if (block.bypass)
-                graphics.DrawText (IText (9.f, kSelect), "BYPASS L/R", footer);
-            else
-            {
-                const WireMask wires = incomingWires (graph, cell);
-                const bool left = wires & kToLeft;
-                const bool right = wires & kToRight;
-                const bool dryLeft = left && wet && wet->left == RR_CH_UNUSED;
-                const bool dryRight = right && wet && wet->right == RR_CH_UNUSED;
-                const char* dry = "DRY L/R";
-                if (! wires)
-                    dry = "Unwired";
-                else if (dryLeft != dryRight)
-                    dry = dryLeft ? "L dry only" : "R dry only";
-                else if (! left || ! right)
-                    dry = left ? "DRY L/-" : "DRY -/R";
-                const IColor& color = dryLeft || dryRight ? kSelect : kDryText;
-                graphics.DrawText (IText (8.5f, color), dry, footer.GetFromLeft (39.f));
-            }
-
-            if (handlers.meterView && ! block.bypass)
-            {
-                const BlockView& view = handlers.meterView (block.slot);
-                const float level = std::max (view.out.traces[0].levelDb, view.out.traces[1].levelDb);
-                const IRECT track (footer.L + 40.f, footer.MH() - 2.f, footer.R - 3.f, footer.MH() + 2.f);
-                graphics.FillRoundRect (kLevelTrack, track, 2.f);
-
-                const float fraction = meterFraction (level, block.unit);
-                if (fraction > 0.f)
-                    graphics.FillRoundRect (level >= 0.f ? kClipFill : kLevelFill,
-                                            track.FracRect (EDirection::Horizontal, fraction), 2.f);
-            }
-            if (clip)
-                graphics.FillRoundRect (kClipFill, clipMarkerRect (cell), 3.f);
-        }
+        graphics.FillRoundRect (cell == kInputCell ? kInputFill : kOutputFill, rect, kCorner);
+        graphics.DrawText (IText (16.f, kTileText), cell == kInputCell ? "In" : "Out", rect);
     }
+    else if (graph.hasEffect (cell))
+    {
+        const GridBlock& block = graph.cells[(std::size_t) cell];
+        const EffectInfo& info = getEffectInfo (block.unit, block.effect);
+        const float alpha = ! live ? 0.35f : block.bypass ? 0.5f : 1.f;
+        graphics.FillRoundRect (familyColor (info).WithOpacity (alpha), rect, kCorner);
+        const bool clip = clipped (cell);
+        const IRECT title (rect.L + 7.f, rect.T + 1.f, rect.R - (clip ? 16.f : 7.f), rect.B - 22.f);
+        const auto name = tileText (info).WithFGColor (kTileText.WithOpacity (std::max (alpha, 0.75f)));
+        // NanoVG centers multiline text half a line above the supplied midpoint.
+        graphics.DrawMultiLineText (name, info.name, title.GetTranslated (0.f, name.mSize * 0.5f));
 
+        const auto mask = graph.route (inputSource (cell), cell);
+        const char* label = block.bypass ? "Bypassed" : ! mask ? "No input"
+                            : modeName (mask);
+        if (! block.bypass && mask)
+            for (int from = 0; from < kGridCells; ++from)
+                if (graph.connected (from, cell) && graph.route (from, cell) != mask)
+                    label = "Mixed";
+        const IRECT tag (rect.L + 7.f, rect.B - 24.f, rect.R - 7.f, rect.B - 10.f);
+        graphics.FillRoundRect (kBadgeFill, tag, 4.f);
+        graphics.DrawText (IText (11.f, block.bypass || ! mask ? kSelect : kTileText), label, tag);
+        if (handlers.meterView && ! block.bypass)
+        {
+            const BlockView& view = handlers.meterView (block.slot);
+            const float level = std::max (view.out.traces[0].levelDb, view.out.traces[1].levelDb);
+            const IRECT track (tag.L, rect.B - 8.f, tag.R, rect.B - 5.f);
+            graphics.FillRoundRect (kLevelTrack, track, 1.5f);
+            const float fraction = meterFraction (level, block.unit);
+            if (fraction > 0.f)
+                graphics.FillRoundRect (level >= 0.f ? kClipFill : kLevelFill,
+                                        track.FracRect (EDirection::Horizontal, fraction), 1.5f);
+        }
+        if (clip)
+            graphics.FillRoundRect (kClipFill, clipMarkerRect (cell), 3.f);
+    }
+    else if (hasCables (cell))
+    {
+        graphics.DrawLine (kCable, rect.L, rect.MH(), rect.R, rect.MH(), nullptr, 2.f);
+        graphics.FillCircle (kCable, rect.MW(), rect.MH(), 4.f);
+    }
+    else if (! connection.active() && hoverCell == cell && hoverFrom < 0)
+    {
+        graphics.DrawRoundRect (kFocusCable, rect.GetPadded (-0.5f), kCorner);
+        graphics.DrawText (IText (21.f, kFocusCable), "+", rect.GetTranslated (0.f, -14.f));
+    }
     if (cell == handlers.selected())
         graphics.DrawRoundRect (kSelect, rect.GetPadded (-1.5f), kCorner, nullptr, 2.5f);
-
-    if (graph.occupied (cell))
-        for (const bool output : { false, true })
-        {
-            if (output ? isSinkCell (cell) : isSourceCell (cell))
-                continue;
-            const auto port = socketRect (cell, output);
-            graphics.FillRoundRect (kBadgeFill, port, 4.f);
-            graphics.FillCircle (kDryText, port.MW(), port.MH() - 4.f, 2.f);
-            graphics.FillCircle (kLevelFill, port.MW(), port.MH() + 4.f, 2.f);
-        }
 }
 
 IRECT ChainGridControl::socketRect (int cell, bool output) const
 {
     const IRECT rect = cellRect (cell);
-    const float x = output ? rect.R - 4.f : rect.L + 4.f;
-    return { x - 4.f, rect.MH() - 9.f, x + 4.f, rect.MH() + 9.f };
+    const float x = output ? rect.R - 5.f : rect.L + 5.f;
+    return { x - 8.f, rect.MH() - 12.f, x + 8.f, rect.MH() + 12.f };
 }
 
-void ChainGridControl::openSocket (int cell, bool output)
+void ChainGridControl::drawSockets (IGraphics& graphics, const ChainGraph& graph, int cell) const
 {
-    int peer = -1;
-    const auto& graph = handlers.graph();
-    for (int other = 0; other < kGridCells; ++other)
+    const bool target = connection.active() && connection.anchor != cell;
+    const bool hover = hoverCell == cell;
+    if (! graph.occupied (cell) && ! hasCables (cell) && ! (target && hover))
+        return;
+
+    if (target)
     {
-        if (! (output ? graph.connected (cell, other) : graph.connected (other, cell)))
-            continue;
-        if (peer >= 0)
-        {
-            showCableListMenu (cell);
+        const int from = connection.from (cell);
+        const int to = connection.to (cell);
+        if (! graph.canConnect (from, to))
             return;
+        const bool remove = graph.connected (from, to) && ! connection.advanced;
+        const IColor color = remove ? kDisconnect : kLevelFill;
+        if (hover)
+            graphics.DrawRoundRect (color, cellRect (cell).GetPadded (-1.f), kCorner, nullptr, 2.f);
+        const auto port = socketRect (cell, ! connection.output);
+        const float x = port.MW(), y = port.MH();
+        graphics.FillCircle (kSocket, x, y, 9.f);
+        graphics.FillCircle (color, x, y, 7.f);
+        if (remove)
+        {
+            graphics.DrawLine (kSocket, x - 3.f, y - 3.f, x + 3.f, y + 3.f, nullptr, 2.f);
+            graphics.DrawLine (kSocket, x - 3.f, y + 3.f, x + 3.f, y - 3.f, nullptr, 2.f);
         }
-        peer = other;
+        else
+        {
+            graphics.DrawLine (kSocket, x - 4.f, y, x + 4.f, y, nullptr, 2.f);
+            graphics.DrawLine (kSocket, x, y - 4.f, x, y + 4.f, nullptr, 2.f);
+        }
+        return;
     }
-    if (peer < 0)
-        showCableListMenu (cell);
-    else if (output)
-        openPatch (cell, peer);
-    else
-        openPatch (peer, cell);
+    for (const bool output : { false, true })
+    {
+        if (output ? isSinkCell (cell) : isSourceCell (cell))
+            continue;
+        const auto port = socketRect (cell, output);
+        const bool anchor = connection.active() && connection.output == output;
+        const bool focus = hover || cell == handlers.selected();
+        graphics.FillCircle (kSocket, port.MW(), port.MH(), focus ? 7.f : 5.f);
+        graphics.FillCircle (anchor ? kSelect : focus ? kFocusCable : kDryText,
+                             port.MW(), port.MH(), focus ? 4.5f : 2.8f);
+    }
 }
 
 void ChainGridControl::drawCable (IGraphics& graphics, const CableShape& shape, const IColor& color) const
@@ -688,33 +642,6 @@ void ChainGridControl::drawCable (IGraphics& graphics, const CableShape& shape, 
     graphics.PathStroke (IPattern (color), 3.f, options);
 }
 
-IRECT ChainGridControl::routeLabelRect (int from, int to) const
-{
-    float x = 0.f;
-    float y = 0.f;
-    pointOn (cableShape (from, to), 0.5f, x, y);
-    constexpr float half = 26.f;
-    constexpr float edge = 7.f;
-    const auto& graph = handlers.graph();
-    if (graph.occupied (cellAt (x - half, y)) || graph.occupied (cellAt (x + half, y)))
-    {
-        const IRECT start = cellRect (from);
-        if (! isBackward (from, to))
-        {
-            x = start.R + kGap / 2.f;
-            y = start.T - kGap / 2.f;
-        }
-        else
-        {
-            x = start.MW();
-            y = start.B + kGap / 2.f;
-        }
-    }
-    x = std::clamp (x, mRECT.L + half, mRECT.R - half);
-    y = std::clamp (y, mRECT.T + edge, mRECT.B - edge);
-    return IRECT (x - half, y - edge, x + half, y + edge);
-}
-
 bool ChainGridControl::cableAt (float x, float y, int& from, int& to) const
 {
     const ChainGraph& graph = handlers.graph();
@@ -724,15 +651,8 @@ bool ChainGridControl::cableAt (float x, float y, int& from, int& to) const
     {
         for (int target = 0; target < kGridCells; ++target)
         {
-            const WireMask mask = graph.route (source, target);
-            if (! mask)
+            if (! graph.connected (source, target))
                 continue;
-            if (mask != kWireStereo && routeLabelRect (source, target).Contains (x, y))
-            {
-                from = source;
-                to = target;
-                return true;
-            }
 
             const float distance = distanceToCable (cableShape (source, target), x, y);
             if (distance > nearest)
@@ -776,7 +696,7 @@ void ChainGridControl::addCableItems (IPopupMenu& parent, int cell) const
         if (! graph.connected (cell, to))
             continue;
 
-        const std::string text = "To " + cellTitle (graph, to) + ": " + routeLabel (graph.route (cell, to));
+        const std::string text = "To " + cellTitle (graph, to) + ": " + modeName (graph.route (cell, to));
         parent.AddItem (new IPopupMenu::Item (text.c_str(), IPopupMenu::Item::kNoFlags,
                                              kCableTag + cell * kGridCells + to));
     }
@@ -786,7 +706,7 @@ void ChainGridControl::addCableItems (IPopupMenu& parent, int cell) const
         if (! graph.connected (from, cell))
             continue;
 
-        const std::string text = "From " + cellTitle (graph, from) + ": " + routeLabel (graph.route (from, cell));
+        const std::string text = "From " + cellTitle (graph, from) + ": " + modeName (graph.route (from, cell));
         parent.AddItem (new IPopupMenu::Item (text.c_str(), IPopupMenu::Item::kNoFlags,
                                              kCableTag + from * kGridCells + cell));
     }
@@ -796,7 +716,7 @@ void ChainGridControl::addRouteTargets (int cell)
 {
     const ChainGraph& graph = handlers.graph();
     auto* targets = new IPopupMenu();
-    menu.AddItem (isSinkCell (cell) ? "Route L/R from" : "Route L/R to", targets);
+    menu.AddItem (isSinkCell (cell) ? "Connect from" : "Connect to", targets);
     for (int row = 0; row < kGridRows; ++row)
     {
         auto* choices = new IPopupMenu();
@@ -816,6 +736,26 @@ void ChainGridControl::addRouteTargets (int cell)
     }
 }
 
+int ChainGridControl::inputSource (int to) const
+{
+    const auto& graph = handlers.graph();
+    if (to < 0 || isSourceCell (to))
+        return -1;
+    if (selectedTarget == to && graph.connected (selectedSource, to))
+        return selectedSource;
+    for (int from = 0; from < kGridCells; ++from)
+        if (graph.connected (from, to))
+            return from;
+    return -1;
+}
+
+void ChainGridControl::selectInput (int from, int to)
+{
+    selectedSource = from;
+    selectedTarget = to;
+    handlers.select (to);
+}
+
 void ChainGridControl::setRoute (int from, int to, WireMask mask)
 {
     ChainGraph next = handlers.graph();
@@ -826,8 +766,12 @@ void ChainGridControl::setRoute (int from, int to, WireMask mask)
         reportProblem (from, to, next.cableProblem (from, to));
         return;
     }
-    if (handlers.commit (next) && next.hasEffect (to))
-        handlers.select (to);
+    if (! handlers.commit (next))
+        return;
+    if (next.occupied (to) || mask)
+        selectInput (from, to);
+    else if (handlers.selected() == to && ! hasCables (to))
+        handlers.select (-1);
 }
 
 std::string ChainGridControl::channelHint (int cell) const
@@ -845,9 +789,13 @@ std::string ChainGridControl::channelHint (int cell) const
         if (wet->input == RR_IN_RIGHT && ! (feeds & kToRight))
             return cellName (cell) + ": L feeds dry only. Route to R for wet audio.";
     }
-    const std::string prefix = bypass ? "Bypassed. Wet: " : "Wet: ";
-    return prefix + (wet->detail ? wet->detail : channelBadge (*wet))
-           + " Dry and bypass keep the wired channels separate.";
+    if (! feeds)
+        return cellName (cell) + ": No input. Click the left socket to choose a source.";
+    if (bypass)
+        return cellName (cell) + ": Bypassed. Input routing still applies.";
+    const std::string prefix = graph.route (inputSource (cell), cell) == kWireAll
+                                   ? "Sum L+R adds both channels at unity. " : "";
+    return prefix + "Wet: " + (wet->detail ? wet->detail : channelBadge (*wet));
 }
 
 void ChainGridControl::reportProblem (int from, int to, const char* problem) const
@@ -862,13 +810,13 @@ std::string ChainGridControl::cellDescription (int cell) const
 {
     const auto& graph = handlers.graph();
     if (isSourceCell (cell))
-        return "Stereo L/R. Drag for stereo or Shift-drag to choose pins.";
+        return "Stereo input. Click the output socket or drag to a block.";
 
     const bool effect = graph.hasEffect (cell);
     const rr_channels* wet = effect && handlers.wetChannels ? handlers.wetChannels (cell) : nullptr;
     std::string text = inputStatus (wet, incomingWires (graph, cell)) + ". ";
     if (! effect)
-        return text + "Right-click to route L/R.";
+        return text + "Right-click for connections.";
     if (graph.cells[static_cast<std::size_t> (cell)].bypass)
         text += "Bypassed. ";
     if (wet)
@@ -877,7 +825,7 @@ std::string ChainGridControl::cellDescription (int cell) const
         if (wet->detail)
             text += wet->detail;
     }
-    return text + " Dry and bypass keep L/R separate.";
+    return text + " Input routing also applies to dry and bypass audio.";
 }
 
 void ChainGridControl::OnMouseOver (float x, float y, const IMouseMod& mod)
@@ -890,24 +838,47 @@ void ChainGridControl::OnMouseOver (float x, float y, const IMouseMod& mod)
     }
     const int cell = cellAt (x, y);
     const auto& graph = handlers.graph();
-    if (graph.occupied (cell))
+    hoverCell = cell;
+    hoverFrom = hoverTo = -1;
+    SetDirty (false);
+    if (connection.active())
+    {
+        const int from = connection.from (cell), to = connection.to (cell);
+        if (cell < 0 || cell == connection.anchor)
+            SetTooltip ("Click to cancel.");
+        else if (const char* problem = graph.cableProblem (from, to))
+            SetTooltip (problem);
+        else
+        {
+            const std::string action = graph.connected (from, to) ? "Disconnect " : "Connect ";
+            SetTooltip ((action + cellTitle (graph, from) + " to " + cellTitle (graph, to)).c_str());
+        }
+        return;
+    }
+    if (graph.occupied (cell) || (cell >= 0 && hasCables (cell)))
     {
         const bool output = ! isSinkCell (cell) && socketRect (cell, true).Contains (x, y);
         const bool input = ! isSourceCell (cell) && socketRect (cell, false).Contains (x, y);
-        SetTooltip (output ? "Click to inspect the output wires or drag to choose channels."
-                           : input ? "Click to inspect the input wires." : cellDescription (cell).c_str());
+        SetTooltip (output ? "Click to choose a destination. Drag to connect directly."
+                    : input ? "Click to choose a source. Drag to connect directly."
+                    : graph.occupied (cell) ? cellDescription (cell).c_str() : "Junction. Click to insert an effect.");
         return;
     }
-    int from = -1;
-    int to = -1;
-    if (cableAt (x, y, from, to))
+    if (cableAt (x, y, hoverFrom, hoverTo))
     {
-        const std::string text = cellTitle (graph, from) + " to " + cellTitle (graph, to) + ": "
-                                 + routeLabel (graph.route (from, to)) + ". Right-click to edit L/R.";
+        const std::string text = cellTitle (graph, hoverFrom) + " to " + cellTitle (graph, hoverTo) + ": "
+                                 + modeName (graph.route (hoverFrom, hoverTo))
+                                 + ". Click to select. Double-click to disconnect. Right-click for options.";
         SetTooltip (text.c_str());
     }
     else
-        SetTooltip ("Click to add an effect. Right-click for L/R routing.");
+        SetTooltip ("Click to add an effect.");
+}
+
+void ChainGridControl::OnMouseOut()
+{
+    hoverCell = hoverFrom = hoverTo = -1;
+    IControl::OnMouseOut();
 }
 
 void ChainGridControl::GetAccessibleNodes (IAccessibleNodeList& nodes)
@@ -954,7 +925,9 @@ bool ChainGridControl::OnAccessibleAction (EAccessibleAction action, int nodeIdx
     if (patch.from >= 0 || nodeIdx < 1 || nodeIdx > kGridCells)
         return false;
     const int cell = nodeIdx - 1;
-    if (handlers.graph().hasEffect (cell))
+    if (connection.picking)
+        finishConnection (cell, false);
+    else if (handlers.graph().hasEffect (cell))
     {
         handlers.select (cell);
         showBlockMenu (cell);
@@ -969,22 +942,52 @@ bool ChainGridControl::OnAccessibleAction (EAccessibleAction action, int nodeIdx
     return true;
 }
 
+void ChainGridControl::startConnection (int cell, bool output)
+{
+    connection = {};
+    connection.anchor = cell;
+    connection.output = output;
+    connection.picking = true;
+    GetUI()->SetKeyboardFocus (this, cell + 1, false);
+    const auto title = cellTitle (handlers.graph(), cell);
+    handlers.report ((output ? "Connect from " : "Connect to ") + title
+                     + "    |    Click + to connect, x to disconnect, or Esc to cancel.");
+    SetDirty (false);
+}
+
+void ChainGridControl::finishConnection (int target, bool advanced)
+{
+    const int from = connection.from (target), to = connection.to (target);
+    connection = {};
+    handlers.report ("");
+    SetDirty (false);
+    if (target < 0 || from == to)
+        return;
+    if (advanced)
+        openPatch (from, to);
+    else if (const char* problem = handlers.graph().cableProblem (from, to))
+        reportProblem (from, to, problem);
+    else
+        setRoute (from, to, handlers.graph().connected (from, to) ? 0 : kWireStereo);
+}
+
 void ChainGridControl::OnMouseDown (float x, float y, const IMouseMod& mod)
 {
     const int cell = cellAt (x, y);
     const ChainGraph& graph = handlers.graph();
-    dragging = false;
-    dragSource = -1;
-
     if (patch.from >= 0)
     {
         pressPatch (x, y);
         return;
     }
+    if (connection.picking)
+    {
+        finishConnection (mod.R ? -1 : cell, mod.S);
+        return;
+    }
+    connection = {};
     if (cell >= 0)
         GetUI()->SetKeyboardFocus (this, cell + 1, false);
-    fromSocket = false;
-    choosePins = mod.S;
     if (! mod.R && cell >= 0 && clipped (cell) && clipMarkerRect (cell).Contains (x, y))
     {
         const int slot = graph.cells[(std::size_t) cell].slot;
@@ -993,82 +996,80 @@ void ChainGridControl::OnMouseDown (float x, float y, const IMouseMod& mod)
         return;
     }
 
+    const bool junction = cell >= 0 && ! graph.occupied (cell) && hasCables (cell);
+    int from = -1, to = -1;
+    if (! graph.occupied (cell) && ! junction && ! mod.S && cableAt (x, y, from, to))
+    {
+        if (mod.R)
+            showCableMenu (from, to);
+        else
+            selectInput (from, to);
+        return;
+    }
     if (mod.R)
     {
-        if (cell >= 0 && graph.hasEffect (cell))
+        if (graph.hasEffect (cell))
         {
             handlers.select (cell);
             showBlockMenu (cell);
-            return;
         }
-
-        if (cell >= 0 && (isFixedCell (cell) || hasCables (cell)))
-        {
-            showCableListMenu (cell);
-            return;
-        }
-
-        int from = -1;
-        int to = -1;
-        if (cableAt (x, y, from, to))
-            showCableMenu (from, to);
         else if (cell >= 0)
             showCableListMenu (cell);
-
         return;
     }
-
     if (cell < 0)
     {
         handlers.select (-1);
         return;
     }
 
-    if (graph.occupied (cell) && ! isSourceCell (cell) && socketRect (cell, false).Contains (x, y))
-    {
-        openSocket (cell, false);
-        return;
-    }
-    if (isSinkCell (cell))
-    {
-        handlers.select (cell);
-    }
-    else if (mod.S || isSourceCell (cell) || graph.hasEffect (cell))
-    {
-        handlers.select (cell);
-        fromSocket = graph.occupied (cell) && socketRect (cell, true).Contains (x, y);
-        dragSource = cell;
-        downX = x;
-        downY = y;
-        dragX = x;
-        dragY = y;
-    }
-    else if (! graph.occupied (cell))
+    const bool input = ! isSourceCell (cell) && socketRect (cell, false).Contains (x, y);
+    const bool output = ! isSinkCell (cell) && socketRect (cell, true).Contains (x, y);
+    if (! graph.occupied (cell) && ! mod.S && ! (junction && (input || output)))
     {
         handlers.select (-1);
         showPlaceMenu (cell);
+        return;
     }
+    handlers.select (cell);
+    connection.anchor = cell;
+    connection.output = ! input && ! isSinkCell (cell);
+    connection.socket = input || output;
+    connection.advanced = mod.S;
+    downX = dragX = x;
+    downY = dragY = y;
+}
+
+void ChainGridControl::OnMouseDblClick (float x, float y, const IMouseMod& mod)
+{
+    const int cell = cellAt (x, y);
+    int from = -1, to = -1;
+    if (patch.from < 0 && ! connection.active() && ! handlers.graph().occupied (cell)
+        && ! (cell >= 0 && hasCables (cell)) && cableAt (x, y, from, to))
+    {
+        setRoute (from, to, 0);
+        hoverFrom = hoverTo = -1;
+    }
+    else if (connection.picking || patch.from >= 0)
+        OnMouseDown (x, y, mod);
 }
 
 void ChainGridControl::OnMouseDrag (float x, float y, float, float, const IMouseMod& mod)
 {
+    dragX = x;
+    dragY = y;
     if (patch.from >= 0)
     {
-        dragX = x;
-        dragY = y;
         SetDirty (false);
         return;
     }
-    choosePins = choosePins || fromSocket || mod.S;
-    if (dragSource < 0)
+    if (connection.anchor < 0 || connection.picking)
         return;
-
-    if (! dragging && std::abs (x - downX) + std::abs (y - downY) < 5.f)
+    if (! connection.dragging && std::abs (x - downX) + std::abs (y - downY) < 5.f)
         return;
-
-    dragX = x;
-    dragY = y;
-    dragging = true;
+    connection.advanced |= mod.S;
+    connection.dragging = true;
+    hoverCell = cellAt (x, y);
     SetDirty (false);
 }
 
@@ -1092,23 +1093,12 @@ void ChainGridControl::OnMouseUp (float x, float y, const IMouseMod& mod)
         return;
     }
 
-    if (! dragging && fromSocket && dragSource >= 0)
-        openSocket (dragSource, true);
-    if (dragging && dragSource >= 0)
-    {
-        const int target = cellAt (x, y);
-        if (target >= 0 && target != dragSource)
-        {
-            if (choosePins || mod.S)
-                openPatch (dragSource, target);
-            else
-                setRoute (dragSource, target, handlers.graph().connected (dragSource, target) ? 0 : kWireStereo);
-        }
-    }
-
-    dragging = false;
-    dragSource = -1;
-    SetDirty (false);
+    if (connection.dragging)
+        finishConnection (cellAt (x, y), connection.advanced || mod.S);
+    else if (connection.socket)
+        startConnection (connection.anchor, connection.output);
+    else if (! connection.picking)
+        connection = {};
 }
 
 void ChainGridControl::showPlaceMenu (int cell)
@@ -1197,7 +1187,7 @@ void ChainGridControl::showBlockMenu (int cell)
     if (hasCables (cell))
     {
         IPopupMenu* cables = new IPopupMenu();
-        menu.AddItem ("Cables (L/R)", cables);
+        menu.AddItem ("Connections", cables);
         addCableItems (*cables, cell);
     }
 
@@ -1252,41 +1242,10 @@ void ChainGridControl::showCableMenu (int from, int to)
         choice ("Delete Cable", 0, false);
         menu.AddSeparator();
     }
-    const rr_channels* wet = handlers.wetChannels && ! graph.cells[(std::size_t) to].bypass
-                                 ? handlers.wetChannels (to) : nullptr;
-    menu.AddItem (new IPopupMenu::Item ("Channels...", IPopupMenu::Item::kNoFlags, kChannelsTag));
+    menu.AddItem (new IPopupMenu::Item ("Advanced routing...", IPopupMenu::Item::kNoFlags, kChannelsTag));
     const auto title = cellTitle (graph, from) + " to " + cellTitle (graph, to);
     menu.AddItem (title.c_str(), -1, IPopupMenu::Item::kTitle);
-    const auto status = cellName (to) + " inputs: " + inputStatus (wet, incomingWires (graph, to));
-    menu.AddItem (status.c_str(), -1, IPopupMenu::Item::kTitle);
-
-    const auto preset = [&] (std::string label, WireMask next) {
-        if (wet && next == recommendedRoute (*wet, 0))
-            label += " (recommended for L alone)";
-        if (wet && next == recommendedRoute (*wet, 1))
-            label += " (recommended for R alone)";
-        choice (label, next, mask == next);
-    };
-    preset ("Stereo: L to L, R to R", kWireStereo);
-    preset ("Crossed: L to R, R to L", kWireLR | kWireRL);
-    preset ("Copy left to both", kWireLL | kWireLR);
-    preset ("Copy right to both", kWireRL | kWireRR);
-
-    const auto addPins = [&] (bool edit) {
-        menu.AddSeparator();
-        for (int src = 0; src < 2; ++src)
-            for (int dest = 0; dest < 2; ++dest)
-            {
-                const WireMask bit = wireBit (src, dest);
-                const std::string pins = (src == 0 ? "L to " : "R to ") + inputPin (wet, dest);
-                if (edit)
-                    choice ((mask & bit ? "Remove " : "Add ") + pins, mask ^ bit, mask & bit);
-                else
-                    preset ("Only " + pins, bit);
-            }
-    };
-    addPins (false);
-    if (mask)
-        addPins (true);
+    for (const auto& mode : kInputModes)
+        choice (mode.name, mode.mask, mask == mode.mask);
     GetUI()->CreatePopupMenu (*this, menu, cableEntryRect (from, to));
 }

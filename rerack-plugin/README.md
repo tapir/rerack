@@ -6,9 +6,8 @@ to see the effects and controls in a build.
 
 The **4 x 10 grid** has **In** at B1 and **Out** at B10. Place up to **36 blocks** in the
 38 remaining cells. Each copy of an effect has independent settings.
-Drag between cells for a stereo pair (L to L and R to R). Each output can feed
-several inputs. Wires into the same pin sum at unity, even at an empty cell. An unwired pin
-receives silence.
+Each cable carries stereo by default. An output can feed several inputs. Signals arriving at
+the same input channel sum at unity, even at an empty junction. An unconnected channel receives silence.
 Connections can run backwards but cannot close a loop. A bypassed block passes its input
 through. The plugin skips cells that have no path from In to Out. Every block knob is an
 automatable parameter of its slot, named after its cell,
@@ -36,17 +35,21 @@ share one knob. Link affects editor gestures only, never playback of automation.
 Browse **By Device** to see a unit's categories, or **By Category** to compare effects across units.
 Each category entry starts with the device name, such as **H3500 Band Delay**.
 
-Drag between cells to connect or disconnect them.
-Placing a block on a forward cable in the same row inserts it in the path. If overlapping cables
-would connect unrelated paths, choose another cell. Deleting a block reconnects its inputs to
-its outputs. Click a block's edge socket to inspect its wires. Drag from an
-output socket, Shift-drag or right-click a cable and choose **Channels** to edit individual wires. Drag between pins to add or remove a wire. **Apply** commits the preview;
-**Cancel** or Escape discards it. The cable menu also offers direct routes and **Delete Cable**.
+Click a socket on either side of a block. Choose a green **+** to connect or a red **x** to
+disconnect. Escape cancels. You can also drag between blocks or double-click a cable to remove it.
+To insert an effect, click an empty cell just above or below a forward cable in the same row.
+If overlapping cables would connect unrelated paths, choose another cell. Deleting a block
+reconnects its inputs to its outputs.
 
-**Wet labels.** Select a block to see which inputs its effect uses. For an effect that averages
-its inputs, **Mono: feed both** connects one output to both inputs, including both dry lanes.
-For a left-only effect, route a source to L for wet sound. Special inputs such as a key or
-modulator are labelled separately. Changes to the effect or its settings never rewire a cable.
+**Input mode.** Select a block, **Out** or a cable. If several cables feed the block, choose one
+under **Input from**. **Stereo** keeps the channels separate. **Left** or **Right** sends that channel to
+both inputs. **Sum L+R** sends the sum to both inputs at unity gain, which can increase the level.
+**Swap** exchanges the channels. The mode applies to that cable, including dry and bypass audio.
+
+**Advanced routing.** Use **Advanced** or Shift-drag between cells to edit individual wires.
+Drag between pins to add or remove a wire. **Apply** commits the preview. **Cancel** or Escape
+discards it. Special inputs such as a key or modulator are labelled separately. Select a block
+to see which inputs the wet effect uses. Changing the effect or its settings never rewires a cable.
 Use the block and master strips to adjust levels. For echoes, add a delay effect.
 The top bar holds the **Presets** menu, the loaded preset's name and notes as a tooltip,
 De-pop, a **DAW** toggle, one **BPM** field and a **Tap** button.

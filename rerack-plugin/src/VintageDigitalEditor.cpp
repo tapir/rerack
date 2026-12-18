@@ -3,6 +3,7 @@
 #include "ChainEditor.h"
 #include "ChainGridControl.h"
 #include "IControls.h"
+#include "InputModeControl.h"
 #include "KnobPanel.h"
 #include "MasterPanel.h"
 #include "NumberText.h"
@@ -63,14 +64,15 @@ enum ETags
     kPresetNameTag,
     kTapTag,
     kGridTag,
-    kPanelTag
+    kPanelTag,
+    kInputModeTag
 };
 
 // Nonnegative tags index the factory presets.
 constexpr int kLoadPresetTag = -2;
 constexpr int kSavePresetTag = -3;
 
-const char* const kHint = "Drag between cells for stereo. Shift-drag or right-click a cable for Channels. Block labels describe the wet signal.";
+const char* const kHint = "Click a socket or drag between blocks to connect. Click a cable to edit its input mode. Double-click to disconnect.";
 
 const IColor kBackground (255, 20, 23, 27);
 const IColor kFieldColor (255, 32, 40, 44);
@@ -79,7 +81,7 @@ const IColor kDimTextColor (255, 150, 160, 165);
 const IColor kAccentColor (255, 66, 162, 200);
 
 const IText kLabelText (14.f, kTextColor, nullptr, EAlign::Near);
-const IText kHintText (11.f, kDimTextColor, nullptr, EAlign::Near);
+const IText kHintText (12.f, kDimTextColor, nullptr, EAlign::Near);
 const IText kPresetNameText (12.f, kTextColor, nullptr, EAlign::Near);
 const IText kFieldText = IText (14.f, kTextColor).WithTEColors (kFieldColor, kTextColor);
 
@@ -477,6 +479,9 @@ void VintageDigital::layoutEditor (IGraphics& graphics)
     graphics.AttachControl (masterPanel);
     editor->master = masterPanel;
 
+    const float bottom = bounds.B - kMargin;
+    graphics.AttachControl (new InputModeControl (IRECT (kMargin + 8.f, bottom - 34.f, right - 244.f, bottom - 6.f),
+                                                  *grid), kInputModeTag);
     refreshEditor();
     reportUnplayable();
 }
@@ -530,6 +535,14 @@ void VintageDigital::refreshEditor()
     }
 
     const bool showMaster = editor->cell >= 0 && isFixedCell (editor->cell);
+    if (auto* modes = GetUI()->GetControlWithTag (kInputModeTag))
+    {
+        const bool show = editor->cell >= 0 && ! isSourceCell (editor->cell);
+        if (modes->IsHidden() == show)
+            modes->Hide (! show);
+        if (show)
+            modes->SetDirty (false);
+    }
 
     if (editor->panel != nullptr)
     {

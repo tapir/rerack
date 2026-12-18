@@ -58,6 +58,56 @@ drag 54 156 865 156
 wait 500
 EOF
 
+cat > "$work/disconnect.txt" <<'EOF'
+click 91 156
+wait 200
+click 829 156
+wait 300
+EOF
+
+cat > "$work/connect.txt" <<'EOF'
+click 829 156
+wait 200
+click 91 156
+wait 300
+EOF
+
+cat > "$work/double.txt" <<'EOF'
+dblclick 460 156
+wait 300
+EOF
+
+cat > "$work/escape.txt" <<'EOF'
+click 91 156
+wait 200
+key Escape
+click 865 156
+wait 300
+EOF
+
+cat > "$work/left.txt" <<'EOF'
+click 460 156
+click 317 628
+wait 300
+EOF
+
+cat > "$work/pins.txt" <<'EOF'
+click 865 156
+click 600 628
+wait 250
+click 400 285
+drag 225 145 692 145
+drag 225 145 692 190
+click 714 284
+wait 300
+EOF
+
+cat > "$work/stereo.txt" <<'EOF'
+click 865 156
+click 258 628
+wait 300
+EOF
+
 # An acyclic backwards cable from In to the empty cell above it.
 cat > "$work/backward.txt" <<'EOF'
 wait 300
@@ -67,7 +117,7 @@ EOF
 
 # Dual Delay exists on two devices. Type-ahead in a category must match the device prefix.
 cat > "$work/device.txt" <<'EOF'
-click 144 156
+click 144 140
 wait 300
 type dp
 key Right
@@ -79,7 +129,7 @@ wait 400
 EOF
 
 cat > "$work/category.txt" <<'EOF'
-click 144 156
+click 144 140
 wait 300
 type del
 key Right
@@ -94,7 +144,7 @@ EOF
 # dragged to an empty cell, the block bypassed and deleted, and the Presets menu.
 cat > "$work/tour.txt" <<'EOF'
 wait 300
-click 144 156
+click 144 140
 wait 300
 type del
 key Right
@@ -215,9 +265,20 @@ wait 300
 EOF
 cp "$work/untouched.txt" "$work/restored.txt"
 
-for name in untouched unwire rewire backward device category tour channels cancel keyboard factory unbanked; do
+for name in untouched unwire rewire disconnect double escape left pins backward device category tour channels cancel keyboard factory unbanked; do
     run "$name"
 done
+
+run stereo left
+cmp -s "$work/left.state" "$work/untouched.state" && fail "Left did not change the stereo pair"
+cmp -s "$work/left.state" "$work/pins.state" || fail "Left did not feed both inputs from the left channel"
+cmp -s "$work/stereo.state" "$work/untouched.state" || fail "Stereo did not restore the stereo pair"
+
+run connect disconnect
+cmp -s "$work/unwire.state" "$work/disconnect.state" || fail "clicking the connected socket did not disconnect"
+cmp -s "$work/untouched.state" "$work/connect.state" || fail "connecting from the input did not restore stereo"
+cmp -s "$work/unwire.state" "$work/double.state" || fail "double-click did not disconnect the cable"
+cmp -s "$work/untouched.state" "$work/escape.state" || fail "Escape did not cancel the pending connection"
 
 cmp -s "$work/untouched.state" "$work/device.state" && fail "By Device did not place a block"
 cmp -s "$work/device.state" "$work/category.state" || fail "By Category did not select the same Dual Delay"

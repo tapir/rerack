@@ -149,7 +149,7 @@ CHAIN_SOURCES := src/BlockStrip.cpp src/ChainGraph.cpp src/ChainPlan.cpp \
                  src/OutputStage.cpp src/PresetFile.cpp src/TempoReport.cpp src/TimeSync.cpp
 PRESET_SOURCES := src/PresetLibrary.cpp
 OUR_SOURCES := src/VintageDigital.cpp src/VintageDigitalEditor.cpp \
-               src/ChainGridControl.cpp src/KnobPanel.cpp src/MasterPanel.cpp $(CHAIN_SOURCES) \
+               src/ChainGridControl.cpp src/InputModeControl.cpp src/KnobPanel.cpp src/MasterPanel.cpp $(CHAIN_SOURCES) \
                $(PRESET_SOURCES) $(CATALOG_SOURCES)
 
 IPLUG2_SOURCES := $(addprefix $(IPLUG2)/, \

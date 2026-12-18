@@ -1,5 +1,5 @@
 # Grid cell B2 (row 1, col 1): x 102..186, y 125..187 in the 920 x 660 editor.
 wait 300
-click 144 156
+click 144 140
 wait 400
 shot build/b2-menu.png

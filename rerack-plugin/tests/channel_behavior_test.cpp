@@ -35,21 +35,22 @@ bool verify (int unit, int index, double hostRate, int variant, const Signal& x,
     for (int ch = 0; ch < 2; ++ch)
     {
         const WireMask suggested = recommendedRoute (info, ch);
-        if (info.input == RR_IN_AVERAGE)
+        if (info.input == RR_IN_AVERAGE || info.input == RR_IN_MONO)
             ok = ok && suggested == (ch == 0 ? kWireLL | kWireLR : kWireRL | kWireRR);
         else if (info.input == RR_IN_LEFT || info.input == RR_IN_RIGHT)
             ok = ok && suggested == wireBit (ch, info.input == RR_IN_RIGHT ? 1 : 0);
         else
             ok = ok && suggested == 0;
     }
-    const auto render = [&] (const Signal& l, const Signal& r) {
+    const auto render = [&] (const Signal& l, const Signal& r,
+                             rr_input_mode mode = RR_MODE_NONE) {
         Pair result { Signal (frames), Signal (frames) };
         auto engine = createEffectEngine (unit, index);
         engine->prepare (context, values.data(), 500.0);
         ok = ok && engine->isValid();
         for (int i = 0; i < frames; i += 256)
             engine->process (l.data() + i, r.data() + i, result.left.data() + i,
-                             result.right.data() + i, 256);
+                             result.right.data() + i, 256, mode);
         if (info.output == RR_OUT_MONO)
             ok = ok && result.left == result.right;
         if (info.output == RR_OUT_LEFT)
@@ -64,8 +65,8 @@ bool verify (int unit, int index, double hostRate, int variant, const Signal& x,
     };
     switch (info.input)
     {
-        case RR_IN_LEFT: ok = ok && same (render (x, silence)); break;
-        case RR_IN_RIGHT: ok = ok && same (render (silence, y)); break;
+        case RR_IN_LEFT: ok = ok && same (render (x, silence, RR_MODE_LEFT)); break;
+        case RR_IN_RIGHT: ok = ok && same (render (silence, y, RR_MODE_RIGHT)); break;
         case RR_IN_DUAL:
             ok = ok && pair.left == render (x, silence).left
                     && pair.right == render (silence, y).right;
@@ -74,7 +75,29 @@ bool verify (int unit, int index, double hostRate, int variant, const Signal& x,
         case RR_IN_SUM:
             ok = ok && same (render (mean, mean)) && same (render (y, x));
             break;
-        default: break;
+        case RR_IN_MONO: break;
+        case RR_IN_FOLD:
+        case RR_IN_STEREO:
+        case RR_IN_ROLES:
+        case RR_IN_HYBRID:
+            if (info.layout == RR_INPUT_GENERATOR)
+                ok = ok && same (render (silence, silence));
+            else if (pair.left != silence || pair.right != silence)
+                ok = ok && ! same (render (x, silence)) && ! same (render (silence, y));
+            break;
+    }
+    if (info.layout == RR_INPUT_MONO)
+    {
+        ok = ok && same (render (x, y, info.defaultMode));
+        for (auto mode : { RR_MODE_AVERAGE, RR_MODE_LEFT, RR_MODE_RIGHT })
+        {
+            if (! (info.supportedModes & mode))
+                continue;
+            const auto& mono = mode == RR_MODE_LEFT ? x : mode == RR_MODE_RIGHT ? y : mean;
+            const auto selected = render (x, y, mode);
+            const auto reference = render (mono, mono);
+            ok = ok && selected.left == reference.left && selected.right == reference.right;
+        }
     }
     if (! ok)
         std::fprintf (stderr, "%s at %u: wet path contradicts %s\n", effect.key, rate, info.detail);

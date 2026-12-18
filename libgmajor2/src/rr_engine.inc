@@ -17,6 +17,11 @@ static int rr_sleep_frames(size_t state_bytes, double rate) {
 #define RR_CALLBACK_0(module) NULL
 #define RR_CALLBACK_1(module) rr_##module##_move
 
+#ifndef RR_PROCESS_F32
+#define RR_PROCESS_F32(module, state, config, l, r, out_l, out_r, frames)                          \
+  module##_process_f32(state, config, l, r, out_l, out_r, frames)
+#endif
+
 #define RR_ENGINE(module, raw_type, setup, beat, alignable, glide, fade)                           \
   typedef struct {                                                                                 \
     module##_config config;                                                                        \
@@ -45,7 +50,7 @@ static int rr_sleep_frames(size_t state_bytes, double rate) {
   static void rr_##module##_render(void *p, const float *l, const float *r, float *out_l,          \
                                    float *out_r, size_t frames) {                                  \
     rr_##module##_instance *x = p;                                                                 \
-    module##_process_f32(&x->state, &x->config, l, r, out_l, out_r, frames);                       \
+    RR_PROCESS_F32(module, &x->state, &x->config, l, r, out_l, out_r, frames);                     \
   }                                                                                                \
   static int rr_##module##_sleep(double rate) {                                                    \
     return rr_sleep_frames(sizeof(module##_state), rate);                                          \

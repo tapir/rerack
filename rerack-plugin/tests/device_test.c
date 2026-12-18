@@ -15,12 +15,27 @@
   } while (0)
 
 static int valid_channels(const rr_channels *c) {
-  return c && c->detail && *c->detail && c->input >= RR_IN_AVERAGE && c->input <= RR_IN_HYBRID &&
-         c->output >= RR_OUT_MONO && c->output <= RR_OUT_RIGHT &&
-         c->left >= RR_CH_AUDIO && c->left <= RR_CH_CONTROL &&
-         c->right >= RR_CH_AUDIO && c->right <= RR_CH_CONTROL &&
-         (c->input != RR_IN_LEFT || c->right == RR_CH_UNUSED) &&
-         (c->input != RR_IN_RIGHT || c->left == RR_CH_UNUSED);
+  if (!c || !c->detail || !*c->detail || c->input < RR_IN_AVERAGE || c->input > RR_IN_MONO ||
+      c->output < RR_OUT_MONO || c->output > RR_OUT_RIGHT || c->left < RR_CH_AUDIO ||
+      c->left > RR_CH_CONTROL || c->right < RR_CH_AUDIO || c->right > RR_CH_CONTROL)
+    return 0;
+  if (c->layout == RR_INPUT_GENERATOR)
+    return c->left == RR_CH_UNUSED && c->right == RR_CH_UNUSED && !c->supportedModes &&
+           c->defaultMode == RR_MODE_NONE;
+  if (!(c->supportedModes & c->defaultMode) || (c->defaultMode & (c->defaultMode - 1)) ||
+      (c->supportedModes & ~(uint32_t)(RR_MODE_STEREO | RR_MODE_SWAP | RR_SINGLE_MODES)))
+    return 0;
+  if (c->layout == RR_INPUT_MONO)
+    return !(c->supportedModes & ~(uint32_t)RR_SINGLE_MODES) &&
+           ((c->input == RR_IN_RIGHT && c->left == RR_CH_UNUSED && c->right == RR_CH_AUDIO) ||
+            ((c->input == RR_IN_LEFT || c->input == RR_IN_MONO) && c->left == RR_CH_AUDIO &&
+             c->right == RR_CH_UNUSED));
+  if (c->layout == RR_INPUT_SPECIALIZED)
+    return c->input == RR_IN_ROLES && c->left != RR_CH_UNUSED && c->right != RR_CH_UNUSED &&
+           c->left != c->right && (c->supportedModes & RR_SINGLE_MODES);
+  return c->layout == RR_INPUT_STEREO && c->left == RR_CH_AUDIO && c->right == RR_CH_AUDIO &&
+         c->input != RR_IN_ROLES && c->input != RR_IN_MONO && c->input != RR_IN_LEFT &&
+         c->input != RR_IN_RIGHT;
 }
 
 int main(void) {
@@ -94,7 +109,8 @@ int main(void) {
       CHECK(valid_channels(defaults) && valid_channels(active));
       CHECK(defaults->input == active->input && defaults->output == active->output &&
             defaults->left == active->left && defaults->right == active->right &&
-            !strcmp(defaults->detail, active->detail));
+            defaults->layout == active->layout && defaults->defaultMode == active->defaultMode &&
+            defaults->supportedModes == active->supportedModes && !strcmp(defaults->detail, active->detail));
       for (int k = 0; k < e->knobCount; ++k) {
         const rr_param *p = e->knobs + k;
         if (p->fixed) continue;

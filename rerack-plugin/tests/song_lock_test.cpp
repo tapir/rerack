@@ -65,7 +65,8 @@ public:
     void reset() noexcept override { positions.clear(); }
     void snapshotTo (IEngine&) const override {}
 
-    void process (const float* inL, const float* inR, float* outL, float* outR, int frames) override
+    void process (const float* inL, const float* inR, float* outL, float* outR, int frames,
+                  rr_input_mode) override
     {
         std::copy_n (inL, frames, outL);
         std::copy_n (inR, frames, outR);

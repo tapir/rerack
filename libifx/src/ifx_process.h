@@ -63,9 +63,7 @@ static inline void ifx_process_block_init(ifx_process_block *block) {
   }                                                                                                \
                                                                                                    \
   void ifx_##name##_process_f32(ifx_##name##_state *state, const ifx_##name##_config *config,      \
-                                const float *in_l, const float *in_r, float *out_l, float *out_r,  \
-                                size_t frames) {                                                   \
-    float mono_f32[IFX_PROCESS_F32_FRAMES];                                                        \
+                                const float *in, float *out_l, float *out_r, size_t frames) {      \
     int32_t mono[IFX_PROCESS_F32_FRAMES];                                                          \
     int32_t left[IFX_PROCESS_F32_FRAMES];                                                          \
     int32_t right[IFX_PROCESS_F32_FRAMES];                                                         \
@@ -74,12 +72,8 @@ static inline void ifx_process_block_init(ifx_process_block *block) {
       if (count > IFX_PROCESS_F32_FRAMES) {                                                        \
         count = IFX_PROCESS_F32_FRAMES;                                                            \
       }                                                                                            \
-      /* The whole chunk reads both inputs before either output writes, so in place and one        \
-       * buffer on both inputs work. The mean is exact for equal inputs: 0.5f * (x + x) is x. */   \
-      for (size_t i = 0; i < count; i++) {                                                         \
-        mono_f32[i] = 0.5f * (in_l[done + i] + in_r[done + i]);                                    \
-      }                                                                                            \
-      ifx_f32_to_q23(mono, mono_f32, count);                                                       \
+      /* Reads the whole chunk before either output writes, so either output may be `in`. */       \
+      ifx_f32_to_q23(mono, in + done, count);                                                      \
       ifx_##name##_process_split(state, config, mono, left, right, count);                         \
       ifx_q23_to_f32(out_l + done, left, count);                                                   \
       ifx_q23_to_f32(out_r + done, right, count);                                                  \

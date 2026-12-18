@@ -24,9 +24,10 @@ for gains relative to the fixed controls and any routing differences.
 When the routes include `RR_SPLIT_CHANNELS`, use `blend.channels[0]` and
 `blend.channels[1]` instead of the averaged gains.
 
-`device->channels(i, values, deviceRate)` describes the wet input, pin roles
-and output. Use the engine's raw values after applying fixed controls, or
-`NULL` for defaults. This describes processing, not a request to downmix.
+`device->channels(i, values, deviceRate)` reports the wet input layout, pin roles,
+supported and default modes, and output. Pass engine values after applying fixed
+controls, or `NULL` for defaults. Route by `layout`, not by the internal mix in `input`.
+All six effects take one mono buffer. A stereo host defaults to `(L+R)/2`.
 
 Use `deviceRate` to select the processing rate. Each effect supplies its own
 `engine`: allocate `bytes` of zeroed storage before playback, configure it,
@@ -35,16 +36,17 @@ Use `copy` for snapshots and `align`, when available, for transport jumps.
 `syncKind` identifies controls that can follow a note. `formatShort` supplies
 compact labels without the extra raw rate index.
 
-The DSP receives the mean of the two inputs and adds 32 frames of latency.
+The DSP receives one mono input and adds 32 frames of latency.
 The native direct path has inverted polarity. Factory presets with an analog
-direct path feed the same mono mean to both the dry and wet paths.
+direct path feed the same mono input to both the dry and wet paths.
 
 - Run the library at the device's own sample rate, `IFX_DEVICE_RATE` (39 kHz), and resample to and
   from the host's rate. The library takes no rate: every time in the firmware is a fixed number of
   samples, so audio fed at another rate plays as if the device's clock ran at that rate.
-- Feed the float entry point the device's two input channels, which it sums to the one the DSP
-  sees, and take its stereo output, one 32-frame block later. The integer entry points take that one
-  word, as the A/D delivers it. `src/ifx.h` states the contract every effect follows.
+- Feed the float entry point one mono input buffer and take its stereo output, one 32-frame block
+  later. The integer entry points take that same one word, as the A/D delivers it. A host with
+  stereo input combines its two channels before the call. `src/ifx.h` states the contract every
+  effect follows.
 - Direct Post, the dry signal after the digital Hush, is part of each effect, bit-exact. Direct Pre
   is the device's analog dry path and is modelled, not bit-exact: with the raw `analog_direct` on
   and DIRECT HUSH at PRE, the effect adds its input at L/R DIR LVL through the MCU's latch curve.

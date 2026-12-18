@@ -13,22 +13,28 @@ namespace ig = iplug::igraphics;
 
 struct InputMode
 {
+    rr_input_mode id;
     const char* name;
-    WireMask mask;
+    const char* description;
+
+    const char* label (bool single) const
+    {
+        return single && id == RR_MODE_AVERAGE ? "Avg L+R" : name;
+    }
 };
 
 inline constexpr InputMode kInputModes[] = {
-    { "Stereo", kWireStereo },
-    { "Left", kWireLL | kWireLR },
-    { "Right", kWireRL | kWireRR },
-    { "Sum L+R", kWireAll },
-    { "Swap", kWireLR | kWireRL },
+    { RR_MODE_STEREO, "Stereo", "L to L, R to R." },
+    { RR_MODE_AVERAGE, "Mono", "Average left and right: (L + R) / 2." },
+    { RR_MODE_LEFT, "Left", "Use the left channel." },
+    { RR_MODE_RIGHT, "Right", "Use the right channel." },
+    { RR_MODE_SWAP, "Swap", "L to R, R to L." },
 };
 
 inline const InputMode* inputMode (WireMask mask)
 {
     for (const auto& mode : kInputModes)
-        if (mode.mask == mask)
+        if (modePins (mode.id) == mask)
             return &mode;
     return nullptr;
 }
@@ -80,6 +86,8 @@ public:
 
 private:
     friend class InputModeControl;
+    const rr_channels& inputs (int to) const;
+    void setMode (int from, int to, rr_input_mode mode);
     int inputSource (int to) const;
     void selectInput (int from, int to);
     ig::IRECT cellRect (int cell) const;

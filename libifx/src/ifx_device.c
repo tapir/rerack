@@ -671,6 +671,8 @@ static double device_rate(double host_rate) {
 }
 
 #define RR_BEAT_CLOCK 0
+#define RR_PROCESS_F32(module, state, config, l, r, out_l, out_r, frames)                          \
+  ((void)(r), module##_process_f32(state, config, l, out_l, out_r, frames))
 #include "rr_engine.inc"
 
 #define CONFIGURE(module, hz, controls, cfg)                                                       \
@@ -801,8 +803,13 @@ static int device_blend(int effect, const int *values, rr_blend *out) {
 static const rr_channels *device_channels(int effect, const int *values, unsigned device_rate_hz) {
   (void)values;
   (void)device_rate_hz;
-  static const rr_channels channels = {RR_IN_AVERAGE, RR_OUT_STEREO, RR_CH_AUDIO, RR_CH_AUDIO,
-                                       "L and R are averaged before the wet effects."};
+  static const rr_channels channels = {
+      RR_IN_MONO,
+      RR_OUT_STEREO,
+      RR_CH_AUDIO,
+      RR_CH_UNUSED,
+      "The wet effects take one mono input; the host averages L and R by default.",
+      RR_MONO_INPUT(RR_MODE_AVERAGE)};
   return effect >= 0 && effect < device.effectCount ? &channels : NULL;
 }
 

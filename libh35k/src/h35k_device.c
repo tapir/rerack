@@ -1818,24 +1818,52 @@ static int device_blend(int effect, const int *values, rr_blend *out) {
 
 static const rr_channels *device_channels(int effect, const int *values, unsigned rate) {
   static const rr_channels left = {
-      RR_IN_LEFT, RR_OUT_STEREO, RR_CH_AUDIO, RR_CH_UNUSED,
-      "Only L feeds the wet effect. R remains available to the dry path."};
-  static const rr_channels single = {RR_IN_LEFT, RR_OUT_MONO, RR_CH_AUDIO, RR_CH_UNUSED,
-                                     "Only L feeds the delay. Both outputs carry its signal."};
+      RR_IN_LEFT,
+      RR_OUT_STEREO,
+      RR_CH_AUDIO,
+      RR_CH_UNUSED,
+      "Only L feeds the wet effect. R remains available to the dry path.",
+      RR_MONO_INPUT(RR_MODE_LEFT)};
+  static const rr_channels single = {RR_IN_LEFT,
+                                     RR_OUT_MONO,
+                                     RR_CH_AUDIO,
+                                     RR_CH_UNUSED,
+                                     "Only L feeds the delay. Both outputs carry its signal.",
+                                     RR_MONO_INPUT(RR_MODE_LEFT)};
   static const rr_channels taps = {
-      RR_IN_FOLD, RR_OUT_STEREO, RR_CH_AUDIO, RR_CH_AUDIO,
-      "The taps average the previous L sample with the current R sample."};
+      RR_IN_FOLD,
+      RR_OUT_STEREO,
+      RR_CH_AUDIO,
+      RR_CH_AUDIO,
+      "The taps average the previous L sample with the current R sample.",
+      RR_STEREO_INPUT};
   static const rr_channels voice = {
-      RR_IN_ROLES, RR_OUT_STEREO, RR_CH_CARRIER, RR_CH_MODULATOR,
-      "L is the carrier. R shapes it as the modulator. Depth adds stereo width."};
+      RR_IN_ROLES,
+      RR_OUT_STEREO,
+      RR_CH_CARRIER,
+      RR_CH_MODULATOR,
+      "L is the carrier. R shapes it as the modulator. Depth adds stereo width.",
+      RR_SPECIALIZED_INPUT};
   static const rr_channels voice_mono = {
-      RR_IN_ROLES, RR_OUT_MONO, RR_CH_CARRIER, RR_CH_MODULATOR,
-      "R modulates the L carrier. At zero Depth both wet outputs are identical."};
+      RR_IN_ROLES,
+      RR_OUT_MONO,
+      RR_CH_CARRIER,
+      RR_CH_MODULATOR,
+      "R modulates the L carrier. At zero Depth both wet outputs are identical.",
+      RR_SPECIALIZED_INPUT};
   static const rr_channels patch = {
-      RR_IN_HYBRID, RR_OUT_STEREO, RR_CH_AUDIO, RR_CH_AUDIO,
-      "L and R are separate patch sources. The patch controls how they combine."};
-  static const rr_channels stereo = {RR_IN_STEREO, RR_OUT_STEREO, RR_CH_AUDIO, RR_CH_AUDIO,
-                                     "L and R enter the effect separately."};
+      RR_IN_HYBRID,
+      RR_OUT_STEREO,
+      RR_CH_AUDIO,
+      RR_CH_AUDIO,
+      "L and R are separate patch sources. The patch controls how they combine.",
+      RR_STEREO_INPUT};
+  static const rr_channels stereo = {RR_IN_STEREO,
+                                     RR_OUT_STEREO,
+                                     RR_CH_AUDIO,
+                                     RR_CH_AUDIO,
+                                     "L and R enter the effect separately.",
+                                     RR_STEREO_INPUT};
   if (effect < 0 || effect >= device.effectCount)
     return NULL;
   const rr_effect *e = &device.effects[effect];

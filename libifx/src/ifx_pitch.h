@@ -53,9 +53,8 @@ void ifx_pitch_state_init(ifx_pitch_state *state, const ifx_pitch_config *config
 void ifx_pitch_process_split(ifx_pitch_state *state, const ifx_pitch_config *config,
                              const int32_t *in, int32_t *out_l, int32_t *out_r, size_t frames);
 
-void ifx_pitch_process_f32(ifx_pitch_state *state, const ifx_pitch_config *config,
-                           const float *in_l, const float *in_r, float *out_l, float *out_r,
-                           size_t frames);
+void ifx_pitch_process_f32(ifx_pitch_state *state, const ifx_pitch_config *config, const float *in,
+                           float *out_l, float *out_r, size_t frames);
 
 void ifx_pitch_process_interleaved(ifx_pitch_state *state, const ifx_pitch_config *config,
                                    const int32_t *in, int32_t *out, size_t frames);

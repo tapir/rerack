@@ -70,9 +70,9 @@ for gains relative to the fixed controls and any routing differences.
 When the routes include `RR_SPLIT_CHANNELS`, use `blend.channels[0]` and
 `blend.channels[1]` instead of the averaged gains.
 
-`device->channels(i, values, deviceRate)` describes the wet input, pin roles
-and output. Use the engine's raw values after applying fixed controls, or
-`NULL` for defaults. This describes processing, not a request to downmix.
+`device->channels(i, values, deviceRate)` reports the wet input layout, pin roles,
+supported and default modes, and output. Pass engine values after applying fixed
+controls, or `NULL` for defaults. Route by `layout`, not by the internal mix in `input`.
 
 Use `deviceRate` to select the processing rate. Each effect supplies its own
 `engine`: allocate `bytes` of zeroed storage before playback, configure it,

@@ -71,7 +71,7 @@ void testIntellifexVoice()
         double last = state->chorus.phase[0][2] + (state->chorus.phase[0][3] & 0xFFFFFF) / 16777216.0;
         for (int chunk = 0; chunk < kChunks; ++chunk)
         {
-            ifx_chorus8_process_f32 (state.get(), &config, in.data(), in.data(), left.data(), right.data(),
+            ifx_chorus8_process_f32 (state.get(), &config, in.data(), left.data(), right.data(),
                                      kChunkFrames);
             const double now = state->chorus.phase[0][2] + (state->chorus.phase[0][3] & 0xFFFFFF) / 16777216.0;
             advanced += std::fmod (now - last + 32.0, 32.0);

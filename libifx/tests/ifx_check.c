@@ -279,8 +279,8 @@ static void host_block(ifx_host_state *state, const ifx_host_config *config,
 
 void ifx_host_process_split(ifx_host_state *state, const ifx_host_config *config, const int32_t *in,
                             int32_t *out_l, int32_t *out_r, size_t frames);
-void ifx_host_process_f32(ifx_host_state *state, const ifx_host_config *config, const float *in_l,
-                          const float *in_r, float *out_l, float *out_r, size_t frames);
+void ifx_host_process_f32(ifx_host_state *state, const ifx_host_config *config, const float *in,
+                          float *out_l, float *out_r, size_t frames);
 void ifx_host_process_interleaved(ifx_host_state *state, const ifx_host_config *config,
                                   const int32_t *in, int32_t *out, size_t frames);
 void ifx_host_process_frame(ifx_host_state *state, const ifx_host_config *config, int32_t in,
@@ -329,7 +329,7 @@ static int host_render(host_mode mode, const int32_t *in, size_t frames,
     unsigned index = 0;
     while (pos < frames) {
       size_t count = next_chunk(&seed, frames - pos, &index);
-      ifx_host_process_f32(&state, config, fin + pos, fin + pos, fl + pos, fr + pos, count);
+      ifx_host_process_f32(&state, config, fin + pos, fl + pos, fr + pos, count);
       pos += count;
     }
     ifx_f32_to_q23(left, fl, frames);
@@ -375,21 +375,6 @@ static int host_render(host_mode mode, const int32_t *in, size_t frames,
     pos += count;
   }
   return 0;
-}
-
-/* The float entry point with two independent inputs, in random chunks. */
-static void host_render_stereo(const float *in_l, const float *in_r, size_t frames,
-                               const ifx_host_config *config, float *out_l, float *out_r,
-                               uint32_t seed) {
-  ifx_host_state state;
-  host_state_init(&state, config);
-  size_t pos = 0;
-  unsigned index = 0;
-  while (pos < frames) {
-    size_t count = next_chunk(&seed, frames - pos, &index);
-    ifx_host_process_f32(&state, config, in_l + pos, in_r + pos, out_l + pos, out_r + pos, count);
-    pos += count;
-  }
 }
 
 /* Exactly 32 frames of zero rest output, then the block's answer; the config of
@@ -492,92 +477,7 @@ done:
   free(want_r);
   free(got_l);
   free(got_r);
-  printf("%-17s %s  %u frames through four entry points, both float inputs equal\n", "host/entries",
-         item_failures == 0 ? "PASS" : "FAIL", HOST_FRAMES);
-  return item_failures == 0 ? 0 : 1;
-}
-
-/* The float entry point's front end: the one word the DSP sees is the mean of
- * the two channels, so either channel alone reaches the effect and the two act
- * alike. */
-static unsigned check_stereo(void) {
-  item_failures = 0;
-  item_shown = 0;
-  float *left = malloc(HOST_FRAMES * sizeof *left);
-  float *right = malloc(HOST_FRAMES * sizeof *right);
-  float *mixed = malloc(HOST_FRAMES * sizeof *mixed);
-  float *out_l = malloc(HOST_FRAMES * sizeof *out_l);
-  float *out_r = malloc(HOST_FRAMES * sizeof *out_r);
-  int32_t *mean_word = malloc(HOST_FRAMES * sizeof *mean_word);
-  int32_t *want_l = malloc(HOST_FRAMES * sizeof *want_l);
-  int32_t *want_r = malloc(HOST_FRAMES * sizeof *want_r);
-  int32_t *got_l = malloc(HOST_FRAMES * sizeof *got_l);
-  int32_t *got_r = malloc(HOST_FRAMES * sizeof *got_r);
-  if (left == NULL || right == NULL || mixed == NULL || out_l == NULL || out_r == NULL ||
-      mean_word == NULL || want_l == NULL || want_r == NULL || got_l == NULL || got_r == NULL) {
-    detail("out of memory");
-    failed();
-    goto done;
-  }
-  const ifx_host_config config = {-777, 3};
-  uint32_t state = 0x51ED270Bu;
-  for (size_t i = 0; i < HOST_FRAMES; i++) {
-    left[i] = (float)((int32_t)(next_random(&state) & 0xFFFFFFu) - 0x800000) * 0x1p-23f;
-    right[i] = (float)((int32_t)(next_random(&state) & 0xFFFFFFu) - 0x800000) * 0x1p-23f;
-    mixed[i] = 0.5f * (left[i] + right[i]);
-  }
-  ifx_f32_to_q23(mean_word, mixed, HOST_FRAMES);
-  if (host_render(HOST_SPLIT, mean_word, HOST_FRAMES, &config, want_l, want_r, 0x77u) != 0) {
-    detail("out of memory");
-    failed();
-    goto done;
-  }
-  host_render_stereo(left, right, HOST_FRAMES, &config, out_l, out_r, 0x77u);
-  ifx_f32_to_q23(got_l, out_l, HOST_FRAMES);
-  ifx_f32_to_q23(got_r, out_r, HOST_FRAMES);
-  for (size_t i = 0; i < HOST_FRAMES; i++) {
-    if (got_l[i] != want_l[i] || got_r[i] != want_r[i]) {
-      detail("frame %zu is L %d R %d, the mean of both channels L %d R %d", i, (int)got_l[i],
-             (int)got_r[i], (int)want_l[i], (int)want_r[i]);
-      failed();
-      break;
-    }
-  }
-  memset(left, 0, HOST_FRAMES * sizeof *left);
-  host_render_stereo(left, right, HOST_FRAMES, &config, out_l, out_r, 0x77u);
-  int silent = 1;
-  for (size_t i = IFX_BLOCK_FRAMES; i < HOST_FRAMES; i++) {
-    if (out_l[i] != 0.0f || out_r[i] != 0.0f) {
-      silent = 0;
-      break;
-    }
-  }
-  if (silent != 0) {
-    detail("a signal on the right input alone does not reach the effect");
-    failed();
-  }
-  ifx_f32_to_q23(got_l, out_l, HOST_FRAMES);
-  ifx_f32_to_q23(got_r, out_r, HOST_FRAMES);
-  host_render_stereo(right, left, HOST_FRAMES, &config, out_l, out_r, 0x77u);
-  ifx_f32_to_q23(want_l, out_l, HOST_FRAMES);
-  ifx_f32_to_q23(want_r, out_r, HOST_FRAMES);
-  if (memcmp(got_l, want_l, HOST_FRAMES * sizeof *want_l) != 0 ||
-      memcmp(got_r, want_r, HOST_FRAMES * sizeof *want_r) != 0) {
-    detail("the left and right inputs do not act alike");
-    failed();
-  }
-done:
-  free(left);
-  free(right);
-  free(mixed);
-  free(out_l);
-  free(out_r);
-  free(mean_word);
-  free(want_l);
-  free(want_r);
-  free(got_l);
-  free(got_r);
-  printf("%-17s %s  %u frames, the mean of two channels\n", "host/stereo",
+  printf("%-17s %s  %u frames through four entry points, one mono input\n", "host/entries",
          item_failures == 0 ? "PASS" : "FAIL", HOST_FRAMES);
   return item_failures == 0 ? 0 : 1;
 }
@@ -637,7 +537,7 @@ static unsigned check_in_place(void) {
     fin[i] = (float)in[i] * 0x1p-23f;
   }
   host_state_init(&state, &config);
-  ifx_host_process_f32(&state, &config, fin, fin, fin, fout, HOST_FRAMES);
+  ifx_host_process_f32(&state, &config, fin, fin, fout, HOST_FRAMES);
   ifx_f32_to_q23(got_l, fin, HOST_FRAMES);
   ifx_f32_to_q23(got_r, fout, HOST_FRAMES);
   if (memcmp(got_l, want_l, HOST_FRAMES * sizeof *want_l) != 0 ||
@@ -649,7 +549,7 @@ static unsigned check_in_place(void) {
     fin[i] = (float)in[i] * 0x1p-23f;
   }
   host_state_init(&state, &config);
-  ifx_host_process_f32(&state, &config, fin, fin, fout, fin, HOST_FRAMES);
+  ifx_host_process_f32(&state, &config, fin, fout, fin, HOST_FRAMES);
   ifx_f32_to_q23(got_l, fout, HOST_FRAMES);
   ifx_f32_to_q23(got_r, fin, HOST_FRAMES);
   if (memcmp(got_l, want_l, HOST_FRAMES * sizeof *want_l) != 0 ||
@@ -1494,7 +1394,6 @@ static unsigned check_host(void) {
   unsigned failures = 0;
   failures += check_latency();
   failures += check_entry_points();
-  failures += check_stereo();
   failures += check_in_place();
   failures += check_junk();
   failures += check_analog();
@@ -1688,7 +1587,7 @@ static unsigned effect_audio_run(const effect_job *job, audio_mode mode, uint32_
         effect->split(instance, mono, scratch_left, scratch_right, chunk);
         break;
       case AUDIO_FLOAT:
-        effect->f32(instance, job->f32 + position, job->f32 + position, fl, fr, chunk);
+        effect->f32(instance, job->f32 + position, fl, fr, chunk);
         ifx_f32_to_q23(scratch_left, fl, chunk);
         ifx_f32_to_q23(scratch_right, fr, chunk);
         break;

@@ -600,15 +600,31 @@ static int device_blend(int effect, const int *values, rr_blend *out) {
 
 static const rr_channels *device_channels(int effect, const int *values, unsigned rate) {
   static const rr_channels mid = {
-      RR_IN_FOLD, RR_OUT_STEREO, RR_CH_AUDIO, RR_CH_AUDIO,
-      "L and R are averaged at the device precision before the wet network."};
+      RR_IN_FOLD,
+      RR_OUT_STEREO,
+      RR_CH_AUDIO,
+      RR_CH_AUDIO,
+      "L and R are averaged at the device precision before the wet network.",
+      RR_STEREO_INPUT};
   static const rr_channels dynamic = {
-      RR_IN_HYBRID, RR_OUT_STEREO, RR_CH_AUDIO, RR_CH_AUDIO,
-      "The wet network averages L and R. An internal return also uses L."};
-  static const rr_channels partial = {RR_IN_HYBRID, RR_OUT_STEREO, RR_CH_AUDIO, RR_CH_AUDIO,
-                                      "One tank input averages L and R. The other receives R."};
-  static const rr_channels stereo = {RR_IN_STEREO, RR_OUT_STEREO, RR_CH_AUDIO, RR_CH_AUDIO,
-                                     "L and R feed separate inputs to the stereo reverb."};
+      RR_IN_HYBRID,
+      RR_OUT_STEREO,
+      RR_CH_AUDIO,
+      RR_CH_AUDIO,
+      "The wet network averages L and R. An internal return also uses L.",
+      RR_STEREO_INPUT};
+  static const rr_channels partial = {RR_IN_HYBRID,
+                                      RR_OUT_STEREO,
+                                      RR_CH_AUDIO,
+                                      RR_CH_AUDIO,
+                                      "One tank input averages L and R. The other receives R.",
+                                      RR_STEREO_INPUT};
+  static const rr_channels stereo = {RR_IN_STEREO,
+                                     RR_OUT_STEREO,
+                                     RR_CH_AUDIO,
+                                     RR_CH_AUDIO,
+                                     "L and R feed separate inputs to the stereo reverb.",
+                                     RR_STEREO_INPUT};
   if (effect < 0 || effect >= device.effectCount)
     return NULL;
   const rr_effect *e = &device.effects[effect];

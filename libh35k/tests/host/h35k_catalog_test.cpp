@@ -124,6 +124,11 @@ int main()
 
     check (getEffectCount (kUnitH3500) == 21, "catalog", "twenty-one effects");
 
+    const auto* pins = getDevice (kUnitH3500).channels (findEffect (kUnitH3500, "h35k_vocoder"),
+                                                       nullptr, context.sample_rate);
+    check (pins && pins->layout == RR_INPUT_SPECIALIZED && pins->left == RR_CH_CARRIER
+               && pins->right == RR_CH_MODULATOR, "h35k_vocoder", "carrier on L and modulator on R");
+
     for (int index = 0; index < getEffectCount (kUnitH3500); ++index)
     {
         const auto& info = getEffectInfo (kUnitH3500, index);

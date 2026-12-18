@@ -87,7 +87,22 @@ EOF
 
 cat > "$work/left.txt" <<'EOF'
 click 460 156
-click 317 628
+click 389 628
+wait 300
+EOF
+
+cat > "$work/mono.txt" <<'EOF'
+click 865 156
+click 320 628
+wait 300
+EOF
+
+cat > "$work/sum.txt" <<'EOF'
+click 865 156
+click 600 628
+wait 250
+click 368 285
+click 714 284
 wait 300
 EOF
 
@@ -95,7 +110,7 @@ cat > "$work/pins.txt" <<'EOF'
 click 865 156
 click 600 628
 wait 250
-click 400 285
+click 540 285
 drag 225 145 692 145
 drag 225 145 692 190
 click 714 284
@@ -190,7 +205,7 @@ rclick 460 156
 wait 350
 click 440 216
 wait 350
-click 400 285
+click 540 285
 drag 225 190 692 145
 wait 250
 click 714 284
@@ -203,7 +218,7 @@ rclick 460 156
 wait 350
 click 440 216
 wait 350
-click 400 285
+click 540 285
 wait 250
 click 615 284
 wait 300
@@ -216,6 +231,8 @@ rclick 460 156
 wait 350
 click 440 216
 wait 350
+key Tab
+key Tab
 key Tab
 key Tab
 key Return
@@ -274,6 +291,14 @@ cmp -s "$work/left.state" "$work/untouched.state" && fail "Left did not change t
 cmp -s "$work/left.state" "$work/pins.state" || fail "Left did not feed both inputs from the left channel"
 cmp -s "$work/stereo.state" "$work/untouched.state" || fail "Stereo did not restore the stereo pair"
 
+run mono
+run sum
+run restored mono
+cmp -s "$work/mono.state" "$work/untouched.state" && fail "Mono did not change the stereo pair"
+cmp -s "$work/sum.state" "$work/untouched.state" && fail "Advanced Sum did not change the stereo pair"
+cmp -s "$work/mono.state" "$work/sum.state" && fail "Mono and unattenuated Sum saved the same route"
+cmp -s "$work/mono.state" "$work/restored.state" || fail "Mono changed on restore"
+
 run connect disconnect
 cmp -s "$work/unwire.state" "$work/disconnect.state" || fail "clicking the connected socket did not disconnect"
 cmp -s "$work/untouched.state" "$work/connect.state" || fail "connecting from the input did not restore stereo"
@@ -295,6 +320,51 @@ cmp -s "$work/unwire.state" "$work/channels.state" && fail "Channel drag left th
 cmp -s "$work/untouched.state" "$work/factory.state" && fail "The last banked preset did not load"
 cmp -s "$work/untouched.state" "$work/unbanked.state" && fail "The unbanked preset did not load"
 cmp -s "$work/factory.state" "$work/unbanked.state" && fail "Both menu paths loaded the same preset"
+
+presets="$bundle/Contents/Resources/presets"
+cp "$presets/DP4 4U - 061 - Vocoder Preset.json" "$work/roles.json"
+cp "$presets/Intellifex LTD - 081 - Chorus Pan Reverb.json" "$work/wet.json"
+for name in roles wet; do
+    cat > "$work/$name.txt" <<EOF
+click 54 18
+wait 500
+key Home
+key Return
+wait 300
+key ctrl+a
+type $work/$name.json
+key Return
+wait 500
+EOF
+    run "$name"
+    cmp -s "$work/$name.state" "$work/untouched.state" && fail "Could not load $name"
+done
+
+# The carrier takes Left while the modulator keeps Left: LL and LR on the same cable.
+cat > "$work/carrier.txt" <<'EOF'
+click 144 156
+click 498 628
+wait 300
+key Home
+key Down
+key Return
+wait 300
+EOF
+sed 's/click 865 156/click 144 156/' "$work/pins.txt" > "$work/feed.txt"
+run carrier roles
+run feed roles
+cmp -s "$work/carrier.state" "$work/roles.state" && fail "The carrier channel did not change"
+cmp -s "$work/carrier.state" "$work/feed.state" || fail "The carrier edit changed the modulator feed"
+
+cat > "$work/wetleft.txt" <<'EOF'
+click 144 156
+click 390 628
+wait 300
+EOF
+run wetleft wet
+run restored wetleft
+cmp -s "$work/wetleft.state" "$work/wet.state" && fail "The mono wet selector had no effect"
+cmp -s "$work/wetleft.state" "$work/restored.state" || fail "The mono wet input changed on restore"
 
 cat > "$work/replace.txt" <<'EOF'
 click 54 18

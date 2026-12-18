@@ -329,6 +329,7 @@ bool readCable (const Json& entry, ChainGraph& graph, Parse& parse, const std::s
 
     for (const auto& item : entry.items())
         if (item.key() != "from" && item.key() != "to" && item.key() != "pins"
+            && item.key() != "average"
             && ! parse.complained (prefix + "the cable has no " + quoted (item.key())))
             return false;
 
@@ -363,6 +364,32 @@ bool readCable (const Json& entry, ChainGraph& graph, Parse& parse, const std::s
                 return parse.complained (prefix + name + ": duplicate pin " + found->name);
 
             mask |= found->bit;
+        }
+    }
+
+    const auto average = entry.find ("average");
+    if (average != entry.end())
+    {
+        if (! average->is_array() || average->empty())
+            return parse.complained (prefix + name + ": average must be a nonempty array of L or R");
+
+        for (const Json& item : *average)
+        {
+            const std::string label = item.is_string() ? item.get<std::string>() : std::string {};
+            if (label != "L" && label != "R")
+                return parse.complained (prefix + name + ": average expects destination L or R");
+
+            const int dest = label == "L" ? 0 : 1;
+            const WireMask half = wireHalf (dest);
+            if ((mask & half) != 0)
+                return parse.complained (prefix + name + ": duplicate average destination " + label);
+
+            const WireMask fed = wirePins (dest);
+            if ((mask & fed) != fed)
+                return parse.complained (prefix + name + ": average " + label
+                                         + " needs both L and R source pins feeding it");
+
+            mask |= half;
         }
     }
 
@@ -531,6 +558,30 @@ bool readPreset (const std::string& text, bool strict, Preset& preset,
         if (bypass != block.end() && ! bypass->is_boolean())
             return parse.error (prefix + "\"bypass\" is not true or false");
 
+        rr_input_mode monoMode = RR_MODE_NONE;
+        const auto mono = block.find ("mono_input");
+        if (mono != block.end())
+        {
+            if (! mono->is_string())
+            {
+                if (! parse.complained (prefix + "\"mono_input\" is not a string"))
+                    return false;
+            }
+            else
+            {
+                const std::string monoName = mono->get<std::string>();
+                if (monoName == "average")
+                    monoMode = RR_MODE_AVERAGE;
+                else if (monoName == "left")
+                    monoMode = RR_MODE_LEFT;
+                else if (monoName == "right")
+                    monoMode = RR_MODE_RIGHT;
+                else if (! parse.complained (prefix + "\"mono_input\" is " + quoted (monoName)
+                                             + ", neither \"average\", \"left\" nor \"right\""))
+                    return false;
+            }
+        }
+
         const EffectInfo& info = getEffectInfo (unit, effect);
         std::array<int, kBlockKnobs>& knobs = result.knobs[(std::size_t) slot];
         if (! readKnobs (block, info, knobs, knobsOnly, parse, prefix))
@@ -586,6 +637,9 @@ bool readPreset (const std::string& text, bool strict, Preset& preset,
 
         if (! result.graph.place (cell, unit, effect, slot))
             return parse.error (prefix + "cannot be placed at " + cellName (cell));
+
+        if (monoMode != RR_MODE_NONE && ! result.graph.setMonoMode (cell, monoMode))
+            return parse.error (prefix + "cannot set its mono input");
 
         if (bypass != block.end() && bypass->get<bool>())
             result.graph.setBypass (cell, true);
@@ -719,6 +773,15 @@ std::string writePreset (const Preset& preset)
         entry["effect"] = info.key;
         entry["bypass"] = block.bypass;
 
+        if (block.monoMode != RR_MODE_NONE)
+        {
+            const char* mono = block.monoMode == RR_MODE_AVERAGE ? "average"
+                             : block.monoMode == RR_MODE_LEFT ? "left"
+                             : block.monoMode == RR_MODE_RIGHT ? "right" : nullptr;
+            if (mono != nullptr)
+                entry["mono_input"] = mono;
+        }
+
         writeStrip (entry["strip"], preset.strips[(std::size_t) slot]);
 
         Json knobs = Json::object();
@@ -755,10 +818,19 @@ std::string writePreset (const Preset& preset)
             Json entry = Json::object();
             entry["from"] = cellName (from);
             entry["to"] = cellName (to);
-            if (mask != kWireStereo)
+            const WireMask pins = mask & kWireAll;
+            if (pins != kWireStereo)
                 for (const auto& pin : kPins)
-                    if ((mask & pin.bit) != 0)
+                    if ((pins & pin.bit) != 0)
                         entry["pins"].push_back (pin.name);
+
+            Json average = Json::array();
+            if ((mask & wireHalf (0)) != 0)
+                average.push_back ("L");
+            if ((mask & wireHalf (1)) != 0)
+                average.push_back ("R");
+            if (! average.empty())
+                entry["average"] = average;
 
             cables.push_back (entry);
         }

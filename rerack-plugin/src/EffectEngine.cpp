@@ -12,8 +12,9 @@ namespace
 class Engine final : public IEngine
 {
 public:
-    explicit Engine (const EffectInfo& effect)
-        : info (effect), api (*effect.engine), instance (std::calloc (1, api.bytes), std::free)
+    Engine (const rr_device& device, int index)
+        : unit (device), effect (index), info (unit.effects[effect]), api (*info.engine),
+          instance (std::calloc (1, api.bytes), std::free)
     {
     }
 
@@ -55,14 +56,43 @@ public:
         api.copy (copy.instance.get(), instance.get());
         copy.valid = valid;
         copy.rate = rate;
+        copy.channels = channels;
         copy.snapshot = snapshot;
         copy.lastBeat = lastBeat;
     }
 
-    void process (const float* inL, const float* inR, float* outL, float* outR, int frames) override
+    void process (const float* inL, const float* inR, float* outL, float* outR, int frames,
+                  rr_input_mode monoMode) override
     {
-        if (valid && frames > 0)
+        if (! valid || frames <= 0)
+            return;
+
+        if (channels->layout != RR_INPUT_MONO)
+        {
             api.process (instance.get(), inL, inR, outL, outR, static_cast<std::size_t> (frames));
+            return;
+        }
+
+        const auto mode = effectiveMonoMode (*channels, monoMode);
+        const auto render = [&] (const float* mono, int offset, int count) {
+            api.process (instance.get(), channels->left == RR_CH_UNUSED ? inL + offset : mono,
+                         channels->right == RR_CH_UNUSED ? inR + offset : mono,
+                         outL + offset, outR + offset, static_cast<std::size_t> (count));
+        };
+        if (mode != RR_MODE_AVERAGE)
+        {
+            render (mode == RR_MODE_RIGHT ? inR : inL, 0, frames);
+            return;
+        }
+
+        float mono[256];
+        for (int offset = 0; offset < frames; offset += 256)
+        {
+            const int count = std::min (frames - offset, 256);
+            for (int i = 0; i < count; ++i)
+                mono[i] = 0.5f * (inL[offset + i] + inR[offset + i]);
+            render (mono, offset, count);
+        }
     }
 
     void align (double position) override
@@ -81,11 +111,15 @@ private:
         if (! api.configure (instance.get(), &info, rate, values, beatMs))
             return;
 
-        valid = true;
+        channels = unit.channels (effect, values, rate);
+        valid = channels != nullptr;
         std::copy_n (values, info.knobCount, snapshot.begin());
         lastBeat = beatMs;
     }
 
+    const rr_device& unit;
+    int effect;
+    const rr_channels* channels = nullptr;
     const EffectInfo& info;
     const rr_engine& api;
     std::unique_ptr<void, decltype (&std::free)> instance;
@@ -103,7 +137,7 @@ std::unique_ptr<IEngine> createEffectEngine (int unit, int index)
     const auto& info = getEffectInfo (unit, index);
     if (! info.engine || info.knobCount < 0 || info.knobCount > kMaxKnobs)
         return {};
-    auto engine = std::make_unique<Engine> (info);
+    auto engine = std::make_unique<Engine> (getDevice (unit), index);
     if (! engine->allocated())
         return {};
     return engine;

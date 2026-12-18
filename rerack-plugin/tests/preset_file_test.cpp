@@ -918,6 +918,94 @@ void testPins()
            "a lenient read keeps just the first route");
 }
 
+void testMonoAndAveragedCables()
+{
+    using Json = nlohmann::ordered_json;
+    const int cells[] { cellIndex (1, 1), cellIndex (1, 2), cellIndex (2, 4) };
+    ChainGraph graph = sampleGraph();
+    check (graph.setMonoMode (cells[0], RR_MODE_AVERAGE)
+               && graph.setMonoMode (cells[1], RR_MODE_LEFT)
+               && graph.setMonoMode (cells[2], RR_MODE_RIGHT),
+           "each mono input mode sets on a stereo block");
+
+    Preset preset = presetFromGraph (
+        graph, [&graph] (int slot, int knob) { return rawKnob (graph, slot, knob); },
+        sampleStrip);
+    const std::string monoText = writePreset (preset);
+    const Json monoRoot = Json::parse (monoText);
+    Preset restored;
+    PresetDiagnostics diagnostics;
+    check (monoRoot["blocks"].size() == 3 && monoRoot["blocks"][0]["mono_input"] == "average"
+               && monoRoot["blocks"][1]["mono_input"] == "left"
+               && monoRoot["blocks"][2]["mono_input"] == "right"
+               && readPreset (monoText, true, restored, diagnostics)
+               && restored.graph == graph && writePreset (restored) == monoText,
+           "mono input modes round-trip on stereo blocks");
+    for (const auto& bad : { Json ("middle"), Json (1) })
+    {
+        auto altered = monoRoot;
+        altered["blocks"][0]["mono_input"] = bad;
+        check (! readPreset (altered.dump(), true, restored, diagnostics)
+                   && diagnostics.error.find ("mono_input") != std::string::npos
+                   && readPreset (altered.dump(), false, restored, diagnostics)
+                   && restored.graph.cells[(std::size_t) cells[0]].monoMode == RR_MODE_NONE
+                   && diagnostics.warnings.size() == 1,
+               "invalid mono_input fails strictly and drops leniently");
+    }
+    const WireMask masks[] { wireLane (0), wireLane (1), kWireAverage,
+        static_cast<WireMask> (wireLane (0) | kWireRR),
+        static_cast<WireMask> (wireLane (1) | kWireLL) };
+    for (WireMask mask : masks)
+    {
+        Preset cable;
+        cable.graph.setRoute (kInputCell, kOutputCell, mask);
+        check (readPreset (writePreset (cable), true, restored, diagnostics)
+                   && restored.graph.route (kInputCell, kOutputCell) == mask
+                   && writePreset (restored) == writePreset (cable),
+               "an averaged cable survives a strict round trip");
+    }
+
+    Preset all;
+    all.graph.setRoute (kInputCell, kOutputCell, kWireAverage);
+    const Json root = Json::parse (writePreset (all));
+    check (root["cables"][0]["pins"] == Json::array ({ "LL", "LR", "RL", "RR" })
+               && root["cables"][0]["average"] == Json::array ({ "L", "R" }),
+           "an averaged cable writes its four pins and both destinations");
+
+    const auto oneCable = [] (const std::string& fields) {
+        return "{\"format\":\"rerack-preset\",\"version\":3,\"name\":\"T\",\"blocks\":[],"
+               "\"cables\":[{\"from\":\"B1\",\"to\":\"B10\"" + fields + "}]}";
+    };
+    const std::string averagePins = ",\"pins\":[\"LL\",\"RL\"],\"average\":";
+    const std::string bad[] {
+        averagePins + "\"L\"", averagePins + "[]", averagePins + "[1]", averagePins + "[\"X\"]",
+        averagePins + "[\"L\",\"L\"]", averagePins + "[\"R\"]",
+        ",\"pins\":[\"LL\"],\"average\":[\"L\"]", ",\"average\":[\"L\"]",
+    };
+    for (const std::string& fields : bad)
+    {
+        const std::string file = oneCable (fields);
+        check (! readPreset (file, true, restored, diagnostics)
+                   && diagnostics.error.find ("average") != std::string::npos
+                   && readPreset (file, false, restored, diagnostics)
+                   && restored.graph.route (kInputCell, kOutputCell) == 0
+                   && diagnostics.warnings.size() == 1,
+               "an invalid average fails strictly and drops leniently");
+    }
+
+    const std::string unknown = oneCable (",\"average_left\":true");
+    check (! readPreset (unknown, true, restored, diagnostics)
+               && diagnostics.error.find ("average_left") != std::string::npos,
+           "an unknown cable key is a strict error");
+    const std::string old = writePreset (samplePreset());
+    check (old.find ("\"average\"") == std::string::npos
+               && old.find ("\"mono_input\"") == std::string::npos
+               && readPreset (old, true, restored, diagnostics)
+               && restored.graph.cells[(std::size_t) cells[0]].monoMode == RR_MODE_NONE
+               && writePreset (restored) == old,
+           "an old preset file gains no new keys and round-trips identically");
+}
+
 void testOrdinaryCells()
 {
     // C1 and C10 take a block like any other cell.
@@ -1269,6 +1357,7 @@ int main()
     testLenientDrops();
     testCables();
     testPins();
+    testMonoAndAveragedCables();
     testOrdinaryCells();
     testMissingParts();
     testStripFromKnobs();

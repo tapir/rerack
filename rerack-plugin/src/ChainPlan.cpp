@@ -64,14 +64,8 @@ void delayThrough (std::vector<float>& line, int& position, float* signal, int f
 void sumWires (WireMask mask, const float* left, const float* right, float* outLeft,
                float* outRight, int frames) noexcept
 {
-    const auto add = [frames] (const float* in, float* out) {
-        for (int i = 0; i < frames; ++i)
-            out[i] += in[i];
-    };
-    if (mask & kWireLL) add (left, outLeft);
-    if (mask & kWireLR) add (left, outRight);
-    if (mask & kWireRL) add (right, outLeft);
-    if (mask & kWireRR) add (right, outRight);
+    for (int i = 0; i < frames; ++i)
+        addWires (mask, left[i], right[i], outLeft[i], outRight[i]);
 }
 
 // The frames at the end of a call in which both input channels are under `inFloor` and both output
@@ -378,7 +372,7 @@ void ChainPlan::Block::processEngine (const float* inLeft, const float* inRight,
 {
     if (! fade.active())
     {
-        engine->process (inLeft, inRight, outLeft, outRight, frames);
+        engine->process (inLeft, inRight, outLeft, outRight, frames, monoMode);
         return;
     }
 
@@ -387,10 +381,10 @@ void ChainPlan::Block::processEngine (const float* inLeft, const float* inRight,
     fade.render (
         outLeft, outRight, frames,
         [&] (float* left, float* right, int count) {
-            engine->process (inLeft, inRight, left, right, count);
+            engine->process (inLeft, inRight, left, right, count, monoMode);
         },
         [&] (float* left, float* right, int count) {
-            shadow->process (inLeft, inRight, left, right, count);
+            shadow->process (inLeft, inRight, left, right, count, monoMode);
         });
 }
 
@@ -1098,6 +1092,7 @@ bool ChainPlan::Build::placeBlocks()
         planOfCell[(std::size_t) cell] = (int) planBlocks.size();
         auto& block = planBlocks.emplace_back (specs[(std::size_t) spec]);
         block.bypass = graph.cells[(std::size_t) cell].bypass;
+        block.monoMode = graph.cells[(std::size_t) cell].monoMode;
     }
 
     return true;
@@ -1109,6 +1104,9 @@ bool ChainPlan::Build::prepareIslands()
     {
         Island& island = islands[index];
 
+        // An island driven solely by generators still needs a converter clock, but no feed.
+        if (island.inputs.empty())
+            island.inputs.emplace_back();
         for (IslandInput& input : island.inputs)
             input.resampler.prepare (hostRate, island.rate, frames, island.deviceLatency,
                                      converters);
@@ -1117,7 +1115,7 @@ bool ChainPlan::Build::prepareIslands()
             output.resampler.prepare (hostRate, island.rate, frames, island.deviceLatency,
                                       converters);
 
-        if (island.inputs.empty() || island.outputs.empty())
+        if (island.outputs.empty())
             return false;
 
         const int maxDeviceFrames = island.inputs[0].resampler.getMaxDeviceFrames();
@@ -1138,7 +1136,8 @@ bool ChainPlan::Build::prepareIslands()
             block.deviceRate = island.rate;
             block.sleepFloor = getUnitSilence (block.unit);
             block.idleFloor = kIdleFloor;
-            block.sleepAfter = getBlockSleepFrames (block.unit, block.effect, island.rate);
+            block.sleepAfter = isGenerator (block.unit, block.effect) ? 0
+                              : getBlockSleepFrames (block.unit, block.effect, island.rate);
             block.alignPolicy = getAlignPolicy (block.unit, block.effect);
             block.fade.prepare (island.rate, maxDeviceFrames,
                                 (std::size_t) std::lround (block.alignPolicy.fadeSeconds * island.rate));
@@ -1552,10 +1551,7 @@ void ChainPlan::Feed::add (const float* left, const float* right, float* outLeft
         if (++position == delay.size())
             position = 0;
 
-        if (mask & kWireLL) outLeft[i] += pair[0];
-        if (mask & kWireLR) outRight[i] += pair[0];
-        if (mask & kWireRL) outLeft[i] += pair[1];
-        if (mask & kWireRR) outRight[i] += pair[1];
+        addWires (mask, pair[0], pair[1], outLeft[i], outRight[i]);
     }
 }
 

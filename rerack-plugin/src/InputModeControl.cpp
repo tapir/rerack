@@ -1,6 +1,6 @@
 #include "InputModeControl.h"
 
-#include <iterator>
+#include <algorithm>
 #include <string>
 
 using namespace iplug;
@@ -22,19 +22,14 @@ const IColor kConnectFill (255, 28, 46, 58);
 const IColor kConnectHover (255, 36, 65, 82);
 const IColor kPlus (255, 18, 30, 38);
 
-constexpr int kSource = 1;
-constexpr int kFirstMode = 2;
-constexpr int kAdvanced = kFirstMode + std::size (kInputModes);
-constexpr float kModeWidths[] = { 64.f, 50.f, 56.f, 80.f, 54.f };
-constexpr const char* kModeTips[] = {
-    "Stereo: L to L, R to R. Includes dry and bypass.",
-    "Left: copy L to both inputs. Includes dry and bypass.",
-    "Right: copy R to both inputs. Includes dry and bypass.",
-    "Sum L+R: both channels sum at unity into both inputs; can be louder. Includes dry and bypass.",
-    "Swap: L to R, R to L. Includes dry and bypass.",
-};
-static_assert (std::size (kModeTips) == std::size (kInputModes));
-static_assert (std::size (kModeWidths) == std::size (kInputModes));
+rr_input_mode roleMode (const rr_channels& info, WireMask mask, int dest)
+{
+    const auto pins = mask & wireLane (dest);
+    for (const auto& mode : kInputModes)
+        if ((info.supportedModes & mode.id) && pins && rolePins (mode.id, dest) == pins)
+            return mode.id;
+    return RR_MODE_NONE;
+}
 
 std::string fitText (IGraphics& graphics, const IText& text, const std::string& str, float width)
 {
@@ -117,85 +112,219 @@ InputModeControl::InputModeControl (const IRECT& bounds, ChainGridControl& contr
 {
 }
 
-IRECT InputModeControl::buttonRect (int index) const
+std::vector<InputModeControl::Field> InputModeControl::fields() const
 {
-    const auto row = mRECT.GetPadded (0.f, -2.f, 0.f, -2.f);
-    if (index == kSource)
-        return { row.L + 66.f, row.T, row.L + 196.f, row.B };
-    if (index == kAdvanced)
-        return row.GetFromRight (114.f);
-    float x = row.L + 206.f;
-    for (int i = kFirstMode; i < index; ++i)
-        x += kModeWidths[i - kFirstMode] + 2.f;
-    return { x, row.T, x + kModeWidths[index - kFirstMode], row.B };
-}
+    const int to = grid.handlers.selected();
+    const auto& info = grid.inputs (to);
+    if (to < 0 || isSourceCell (to) || info.layout == RR_INPUT_GENERATOR)
+        return {};
 
-int InputModeControl::hit (float x, float y) const
-{
-    if (grid.inputSource (grid.handlers.selected()) < 0)
-        return kSource;
-    for (int i = kSource; i <= kAdvanced; ++i)
-        if (buttonRect (i).Contains (x, y))
-            return i;
-    return -1;
-}
-
-bool InputModeControl::multipleSources (int from, int to) const
-{
-    for (int cell = 0; cell < kGridCells; ++cell)
-        if (cell != from && grid.handlers.graph().connected (cell, to))
-            return true;
-    return false;
-}
-
-void InputModeControl::showSourceMenu (int from, int to)
-{
     const auto& graph = grid.handlers.graph();
-    menu.Clear();
-    menu.SetFunction ([this, to] (IPopupMenu* chosen) {
-        const auto* item = chosen ? chosen->GetChosenItem() : nullptr;
-        if (item && grid.handlers.graph().connected (item->GetTag(), to))
-            grid.selectInput (item->GetTag(), to);
-    });
+    const auto row = mRECT.GetPadded (0.f, -2.f, 0.f, -2.f);
+    const int from = grid.inputSource (to);
+    const bool roles = info.layout == RR_INPUT_SPECIALIZED;
+    if (from < 0 && ! roles)
+        return { { Action::connect, row, "Connect input", "Choose a source for " + cellTitle (graph, to) } };
+
+    std::vector<Field> result;
+    result.reserve (7);
+    bool custom = false;
+    int count = 0;
     for (int cell = 0; cell < kGridCells; ++cell)
+        if (graph.connected (cell, to))
+        {
+            ++count;
+            if (info.layout == RR_INPUT_MONO && graph.route (cell, to) != kWireStereo)
+                custom = true;
+        }
+
+    if (roles)
     {
-        if (! graph.connected (cell, to))
-            continue;
-        const int flags = cell == from ? IPopupMenu::Item::kChecked : IPopupMenu::Item::kNoFlags;
-        menu.AddItem (new IPopupMenu::Item (cellTitle (graph, cell).c_str(), flags, cell));
+        for (int dest = 0; dest < 2; ++dest)
+        {
+            const std::string role = channelRole (dest ? info.right : info.left);
+            const int src = graph.roleSource (to, dest);
+            const auto mask = graph.route (src, to);
+            const auto mode = roleMode (info, mask, dest);
+            const auto* selected = inputMode (modePins (mode));
+            const auto title = src == -2 ? "Multiple" : src < 0 ? "Choose..." : cellTitle (graph, src);
+            const char* channel = selected ? selected->label (true) : src == -1 ? "None"
+                                  : (mask & wireLane (dest)) == wirePins (dest) ? "Sum L+R" : "Custom";
+            custom |= src == -2 || (src >= 0 && ! selected);
+            const float x = row.L + (dest ? 268.f : 0.f);
+            result.push_back ({ Action::roleSource, { x + 64.f, row.T, x + 178.f, row.B }, role,
+                                "Replace the " + role + " feed without changing the other input.", title, dest });
+            result.push_back ({ Action::roleMode, { x + 182.f, row.T, x + 256.f, row.B }, role + " channel",
+                                src >= 0 ? "Select the source channel for " + role + "."
+                                         : "Choose one source first.", channel, dest, mode, false, src >= 0 });
+        }
     }
-    GetUI()->CreatePopupMenu (*this, menu, buttonRect (kSource));
+    else
+    {
+        const bool mono = info.layout == RR_INPUT_MONO;
+        const auto mask = graph.route (from, to);
+        const auto current = mono ? effectiveMonoMode (info, graph.cells[(std::size_t) to].monoMode)
+                                  : inputMode (mask) ? inputMode (mask)->id : RR_MODE_NONE;
+        if (! mono)
+            custom = ! (info.supportedModes & current);
+        const bool multi = count > 1;
+        const auto title = mono && multi ? std::to_string (count) + " cables" : cellTitle (graph, from);
+        result.push_back ({ Action::source, { row.L + 66.f, row.T, row.L + 196.f, row.B },
+                            mono ? "Wet from" : "Input from",
+                            mono ? "Select the wet channel after all incoming cables are mixed."
+                                 : multi ? "Choose which incoming cable to edit." : title,
+                            title, -1, RR_MODE_NONE, false, ! mono && multi });
+        int modes = 0;
+        for (const auto& mode : kInputModes)
+            modes += (info.supportedModes & mode.id) != 0;
+        float x = row.L + 206.f;
+        const float width = (row.W() - 318.f) / static_cast<float> (std::max (1, modes));
+        for (const auto& mode : kInputModes)
+        {
+            if (! (info.supportedModes & mode.id)) continue;
+            const auto help = std::string (mode.description)
+                              + (mono ? " Wet only. Dry and bypass are unchanged."
+                                      : " Applies to both inputs, including dry and bypass.");
+            result.push_back ({ Action::mode, { x, row.T, x + width - 3.f, row.B }, mode.label (mono),
+                                help, {}, -1, mode.id, current == mode.id });
+            x += width;
+        }
+    }
+    if (count)
+        result.push_back ({ Action::advanced, row.GetFromRight (104.f), custom ? "Custom..." : "Advanced...",
+                            "Edit individual cable pins, including dry and bypass.", {}, -1, RR_MODE_NONE, custom });
+    return result;
 }
 
 void InputModeControl::Draw (IGraphics& graphics)
 {
-    const auto& graph = grid.handlers.graph();
-    const int to = grid.handlers.selected();
-    const int from = grid.inputSource (to);
-    if (from < 0)
+    int index = 0;
+    for (const auto& field : fields())
     {
-        drawConnect (graphics, mRECT.GetPadded (0.f, -2.f, 0.f, -2.f), cellTitle (graph, to), hover == kSource);
+        const bool hovered = ++index == hover && field.interactive;
+        const auto& rect = field.rect;
+        if (field.action == Action::connect)
+            drawConnect (graphics, rect, cellTitle (grid.handlers.graph(), grid.handlers.selected()), hovered);
+        else if (field.value.empty())
+            drawButton (graphics, rect, field.label.c_str(), field.selected, hovered);
+        else
+        {
+            if (field.action != Action::roleMode)
+            {
+                const IRECT label (rect.L - 64.f, rect.T, rect.L - 2.f, rect.B);
+                graphics.DrawText (IText (12.f, kLabelText).WithAlign (EAlign::Near), field.label.c_str(), label);
+            }
+            drawSource (graphics, rect, field.value, field.interactive, hovered);
+        }
+    }
+}
+
+void InputModeControl::choose (const Field& field, int to, int step)
+{
+    const auto& graph = grid.handlers.graph();
+    const auto& info = grid.inputs (to);
+    const int dest = field.dest;
+    const bool channel = field.action == Action::roleMode;
+    const int src = dest < 0 ? grid.inputSource (to) : graph.roleSource (to, dest);
+    const auto apply = [this, to, dest, src, action = field.action] (int tag) {
+        if (to != grid.handlers.selected()) return;
+        ChainGraph next = grid.handlers.graph();
+        if (dest < 0)
+        {
+            if (! next.connected (tag, to)) return;
+            if (action == Action::advanced)
+                grid.openPatch (tag, to);
+            else
+                grid.selectInput (tag, to);
+            return;
+        }
+        const auto& current = grid.inputs (to);
+        if (current.layout != RR_INPUT_SPECIALIZED || next.roleSource (to, dest) != src) return;
+        int source = src;
+        auto mode = RR_MODE_NONE;
+        if (action == Action::roleMode)
+            mode = static_cast<rr_input_mode> (tag);
+        else
+        {
+            source = tag == kGridCells ? -1 : tag;
+            if (source == src) return;
+            if (source >= 0)
+            {
+                mode = roleMode (current, next.route (src, to), dest);
+                if (mode == RR_MODE_NONE)
+                    mode = roleMode (current, modePins (current.defaultMode), dest);
+            }
+        }
+        if (source >= 0 && ! (current.supportedModes & mode)) return;
+        if (next.setRoleInput (to, dest, source, mode) && next != grid.handlers.graph()
+            && grid.handlers.commit (next))
+            grid.selectInput (source, to);
+    };
+
+    menu.Clear();
+    std::vector<int> choices;
+    int selected = -1;
+    const auto add = [&] (const std::string& title, int tag, bool checked) {
+        if (checked) selected = static_cast<int> (choices.size());
+        choices.push_back (tag);
+        const int flags = checked ? IPopupMenu::Item::kChecked : IPopupMenu::Item::kNoFlags;
+        menu.AddItem (new IPopupMenu::Item (title.c_str(), flags, tag));
+    };
+    if (channel)
+    {
+        for (const auto& mode : kInputModes)
+            if ((info.supportedModes & mode.id) && rolePins (mode.id, dest))
+                add (mode.label (true), mode.id, mode.id == field.mode);
+    }
+    else
+    {
+        for (int cell = 0; cell < kGridCells; ++cell)
+        {
+            if (dest < 0 ? ! graph.connected (cell, to)
+                         : (! graph.occupied (cell) && ! grid.hasCables (cell)) || ! graph.canConnect (cell, to))
+                continue;
+            add (cellTitle (graph, cell), cell, cell == src);
+        }
+        if (dest >= 0)
+        {
+            menu.AddSeparator();
+            add ("Disconnect", kGridCells, src == -1);
+        }
+    }
+    if (choices.empty()) return;
+    if (step)
+    {
+        const int count = static_cast<int> (choices.size());
+        apply (choices[(std::size_t) ((std::max (selected, step > 0 ? -1 : 0) + step + count) % count)]);
         return;
     }
-
-    graphics.DrawText (IText (13.f, kLabelText).WithAlign (EAlign::Near), "Input from", mRECT.GetFromLeft (64.f));
-    const bool multi = multipleSources (from, to);
-    drawSource (graphics, buttonRect (kSource), cellTitle (graph, from), multi, multi && hover == kSource);
-    const auto mask = graph.route (from, to);
-    for (int i = kFirstMode; i < kAdvanced; ++i)
+    if (field.action == Action::advanced && choices.size() == 1)
     {
-        const auto& mode = kInputModes[i - kFirstMode];
-        drawButton (graphics, buttonRect (i), mode.name, mode.mask == mask, hover == i);
+        apply (choices.front());
+        return;
     }
-    const bool custom = ! inputMode (mask);
-    drawButton (graphics, buttonRect (kAdvanced), custom ? "Custom..." : "Advanced...", custom, hover == kAdvanced);
+    menu.SetFunction ([apply] (IPopupMenu* chosen) {
+        if (const auto* item = chosen ? chosen->GetChosenItem() : nullptr)
+            apply (item->GetTag());
+    });
+    GetUI()->CreatePopupMenu (*this, menu, field.rect);
+}
+
+int InputModeControl::hit (float x, float y) const
+{
+    int index = 0;
+    for (const auto& field : fields())
+    {
+        ++index;
+        if (field.rect.Contains (x, y)) return index;
+    }
+    return -1;
 }
 
 void InputModeControl::OnMouseDown (float x, float y, const IMouseMod& mod)
 {
     const int index = hit (x, y);
-    if (mod.R || index < 0)
-        return;
+    if (mod.R || index < 0) return;
     GetUI()->SetKeyboardFocus (this, index, false);
     OnAccessibleAction (EAccessibleAction::Click, index, 0.);
 }
@@ -204,12 +333,9 @@ void InputModeControl::OnMouseOver (float x, float y, const IMouseMod& mod)
 {
     IControl::OnMouseOver (x, y, mod);
     const int index = hit (x, y);
-    if (index == hover)
-        return;
+    if (index == hover) return;
     hover = index;
-    IAccessibleNodeList nodes;
-    GetAccessibleNodes (nodes);
-    SetTooltip (index >= 0 ? nodes[static_cast<std::size_t> (index)].description.Get() : "");
+    SetTooltip (index >= 1 ? fields()[(std::size_t) index - 1].help.c_str() : "");
     SetDirty (false);
 }
 
@@ -221,81 +347,45 @@ void InputModeControl::OnMouseOut()
 
 void InputModeControl::GetAccessibleNodes (IAccessibleNodeList& nodes)
 {
-    const auto& graph = grid.handlers.graph();
-    const int to = grid.handlers.selected();
-    const int from = grid.inputSource (to);
     auto& group = nodes.emplace_back();
     group.role = EAccessibleRole::Group;
     group.bounds = mRECT;
     group.label.Set ("Input routing");
-
-    auto& source = nodes.emplace_back();
-    if (from < 0)
+    for (const auto& field : fields())
     {
-        source.role = EAccessibleRole::Button;
-        source.bounds = mRECT;
-        source.label.Set ("Connect input");
-        source.description.Set (("Choose a source for " + cellTitle (graph, to)).c_str());
-        source.focusable = true;
-        return;
-    }
-    const bool multi = multipleSources (from, to);
-    source.role = multi ? EAccessibleRole::ComboBox : EAccessibleRole::Label;
-    source.bounds = buttonRect (kSource);
-    source.label.Set ("Input source");
-    source.valueText.Set (cellTitle (graph, from).c_str());
-    source.description.Set (multi ? "Choose which incoming cable to edit." : source.valueText.Get());
-    source.focusable = multi;
-
-    const auto mask = graph.route (from, to);
-    for (int i = kFirstMode; i < kAdvanced; ++i)
-    {
-        const auto& mode = kInputModes[i - kFirstMode];
         auto& node = nodes.emplace_back();
-        node.role = EAccessibleRole::RadioButton;
-        node.bounds = buttonRect (i);
-        node.label.Set (mode.name);
-        node.description.Set (kModeTips[i - kFirstMode]);
-        node.selected = mode.mask == mask;
-        node.focusable = true;
+        node.role = ! field.interactive ? EAccessibleRole::Label
+                    : ! field.value.empty() ? EAccessibleRole::ComboBox
+                    : field.action == Action::mode ? EAccessibleRole::RadioButton : EAccessibleRole::Button;
+        node.bounds = field.rect;
+        node.label.Set (field.label.c_str());
+        node.valueText.Set (field.value.c_str());
+        node.description.Set (field.help.c_str());
+        node.selected = field.selected;
+        node.focusable = field.interactive;
     }
-    auto& advanced = nodes.emplace_back();
-    advanced.role = EAccessibleRole::Button;
-    advanced.bounds = buttonRect (kAdvanced);
-    advanced.label.Set (! inputMode (mask) ? "Custom routing" : "Advanced routing");
-    advanced.description.Set ("Edit individual channels and pins.");
-    advanced.focusable = true;
 }
 
 bool InputModeControl::OnAccessibleAction (EAccessibleAction action, int nodeIdx, double)
 {
-    const int to = grid.handlers.selected();
-    const int from = grid.inputSource (to);
-    if (nodeIdx == kSource && from >= 0 && multipleSources (from, to))
+    const auto controls = fields();
+    if (nodeIdx < 1 || nodeIdx > static_cast<int> (controls.size())) return false;
+    const auto& field = controls[(std::size_t) nodeIdx - 1];
+    if (! field.interactive) return false;
+    int step = 0;
+    if (action != EAccessibleAction::Click)
     {
-        if (action == EAccessibleAction::Click)
-            showSourceMenu (from, to);
-        else if (action == EAccessibleAction::Increment || action == EAccessibleAction::Decrement)
-        {
-            const int step = action == EAccessibleAction::Increment ? 1 : -1;
-            int next = from;
-            do
-                next = (next + step + kGridCells) % kGridCells;
-            while (! grid.handlers.graph().connected (next, to));
-            grid.selectInput (next, to);
-        }
-        else
-            return false;
+        if (field.value.empty()) return false;
+        if (action == EAccessibleAction::Increment) step = 1;
+        else if (action == EAccessibleAction::Decrement) step = -1;
+        else return false;
     }
-    else if (action != EAccessibleAction::Click)
-        return false;
-    else if (nodeIdx == kSource && from < 0)
+    const int to = grid.handlers.selected();
+    if (field.action == Action::connect)
         grid.startConnection (to, false);
-    else if (from >= 0 && nodeIdx >= kFirstMode && nodeIdx < kAdvanced)
-        grid.setRoute (from, to, kInputModes[nodeIdx - kFirstMode].mask);
-    else if (from >= 0 && nodeIdx == kAdvanced)
-        grid.openPatch (from, to);
+    else if (field.action == Action::mode)
+        grid.setMode (grid.inputSource (to), to, field.mode);
     else
-        return false;
+        choose (field, to, step);
     return true;
 }

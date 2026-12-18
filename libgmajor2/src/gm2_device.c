@@ -1115,26 +1115,57 @@ static int device_blend(int effect, const int *values, rr_blend *out) {
 }
 
 static const rr_channels *device_channels(int effect, const int *values, unsigned rate) {
-  static const rr_channels mono = {RR_IN_AVERAGE, RR_OUT_STEREO, RR_CH_AUDIO, RR_CH_AUDIO,
-                                   "L and R are averaged before the wet voices."};
-  static const rr_channels one = {
-      RR_IN_AVERAGE, RR_OUT_MONO, RR_CH_AUDIO, RR_CH_AUDIO,
-      "L and R are averaged. The same wet signal goes to both outputs."};
-  static const rr_channels tank = {RR_IN_FOLD, RR_OUT_STEREO, RR_CH_AUDIO, RR_CH_AUDIO,
-                                   "A scaled sum of L and R feeds one reverb tank."};
+  static const rr_channels mono = {RR_IN_AVERAGE,
+                                   RR_OUT_STEREO,
+                                   RR_CH_AUDIO,
+                                   RR_CH_AUDIO,
+                                   "L and R are averaged before the wet voices.",
+                                   RR_STEREO_INPUT};
+  static const rr_channels one = {RR_IN_AVERAGE,
+                                  RR_OUT_MONO,
+                                  RR_CH_AUDIO,
+                                  RR_CH_AUDIO,
+                                  "L and R are averaged. The same wet signal goes to both outputs.",
+                                  RR_STEREO_INPUT};
+  static const rr_channels tank = {RR_IN_FOLD,
+                                   RR_OUT_STEREO,
+                                   RR_CH_AUDIO,
+                                   RR_CH_AUDIO,
+                                   "A scaled sum of L and R feeds one reverb tank.",
+                                   RR_STEREO_INPUT};
   static const rr_channels vibe = {
-      RR_IN_HYBRID, RR_OUT_STEREO, RR_CH_AUDIO, RR_CH_AUDIO,
-      "The shared all-pass path uses (L + R) / 8 alongside separate L and R signals."};
+      RR_IN_HYBRID,
+      RR_OUT_STEREO,
+      RR_CH_AUDIO,
+      RR_CH_AUDIO,
+      "The shared all-pass path uses (L + R) / 8 alongside separate L and R signals.",
+      RR_STEREO_INPUT};
   static const rr_channels dynamic = {
-      RR_IN_HYBRID, RR_OUT_STEREO, RR_CH_AUDIO, RR_CH_AUDIO,
-      "The delay averages L and R. Ducking also follows the louder input."};
-  static const rr_channels linked = {RR_IN_STEREO, RR_OUT_STEREO, RR_CH_AUDIO, RR_CH_AUDIO,
-                                     "L and R keep their audio paths but share a level detector."};
-  static const rr_channels dual = {RR_IN_DUAL, RR_OUT_STEREO, RR_CH_AUDIO, RR_CH_AUDIO,
-                                   "Each channel processes its own input."};
+      RR_IN_HYBRID,
+      RR_OUT_STEREO,
+      RR_CH_AUDIO,
+      RR_CH_AUDIO,
+      "The delay averages L and R. Ducking also follows the louder input.",
+      RR_STEREO_INPUT};
+  static const rr_channels linked = {RR_IN_STEREO,
+                                     RR_OUT_STEREO,
+                                     RR_CH_AUDIO,
+                                     RR_CH_AUDIO,
+                                     "L and R keep their audio paths but share a level detector.",
+                                     RR_STEREO_INPUT};
+  static const rr_channels dual = {RR_IN_DUAL,
+                                   RR_OUT_STEREO,
+                                   RR_CH_AUDIO,
+                                   RR_CH_AUDIO,
+                                   "Each channel processes its own input.",
+                                   RR_STEREO_INPUT};
   static const rr_channels stereo = {
-      RR_IN_STEREO, RR_OUT_STEREO, RR_CH_AUDIO, RR_CH_AUDIO,
-      "L and R feed separate delay inputs. The output depends on the delay routing."};
+      RR_IN_STEREO,
+      RR_OUT_STEREO,
+      RR_CH_AUDIO,
+      RR_CH_AUDIO,
+      "L and R feed separate delay inputs. The output depends on the delay routing.",
+      RR_STEREO_INPUT};
   if (effect < 0 || effect >= device.effectCount)
     return NULL;
   const rr_effect *e = &device.effects[effect];

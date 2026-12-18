@@ -3,10 +3,10 @@
  *
  * The DSP sees one mono input and writes a left and a right word: one Q23 input
  * word per sample period (a signed 24-bit value in an int32_t; higher bits are
- * ignored). The split, interleaved and frame entry points take that one word.
- * The float entry point takes the device's two input channels and sums them to
- * the one word the DSP sees: the analog front end is modelled as the mean,
- * 0.5 * (in_l + in_r), an assumed law. Every effect adds one block of latency:
+ * ignored). The split, interleaved and frame entry points take that one word;
+ * the float entry point takes one mono float input. The device's two input jacks
+ * sum to that one word before the A/D; a host with stereo input combines them.
+ * Every effect adds one block of latency:
  * output frame m is the device's output for input frame m - 32, and the first
  * 32 frames are the zero rest output. Effects run at the device's rate,
  * IFX_DEVICE_RATE, with every time a fixed sample count: a host at another
@@ -14,12 +14,10 @@
  * a new config passed with the next process call; it applies from the next
  * frame.
  *
- * In the split entry point either output may be the input buffer, and in the
- * float entry point the left output may be in_l and the right output may be
- * in_r, as hosts process in place; in the float entry point in_l may also be
- * in_r, and both inputs are read before either output is written. No other
- * overlap is allowed. The interleaved entry point writes L,R pairs and allows no
- * overlap because its output is twice its input. Nothing allocates. The library
+ * In the split and float entry points either output may be the input buffer, as
+ * hosts process in place. No other overlap is allowed. The interleaved entry
+ * point writes L,R pairs and allows no overlap because its output is twice its
+ * input. Nothing allocates. The library
  * keeps no global state: different objects may be used from different threads,
  * but one object must not be written while another thread uses it.
  *

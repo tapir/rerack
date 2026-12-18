@@ -537,7 +537,9 @@ void VintageDigital::refreshEditor()
     const bool showMaster = editor->cell >= 0 && isFixedCell (editor->cell);
     if (auto* modes = GetUI()->GetControlWithTag (kInputModeTag))
     {
-        const bool show = editor->cell >= 0 && ! isSourceCell (editor->cell);
+        const auto* info = wetChannels (editor->cell);
+        const bool show = editor->cell >= 0 && ! isSourceCell (editor->cell)
+                          && (! info || info->layout != RR_INPUT_GENERATOR);
         if (modes->IsHidden() == show)
             modes->Hide (! show);
         if (show)

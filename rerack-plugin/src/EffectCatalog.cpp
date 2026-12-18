@@ -44,6 +44,13 @@ bool validEffect (int unit, int effect)
     return unit >= 0 && unit < kUnitCount && effect >= 0 && effect < getEffectCount (unit);
 }
 
+bool isGenerator (int unit, int effect)
+{
+    const auto& device = getDevice (unit);
+    const auto* channels = device.channels (effect, nullptr, getEngineContext (unit, 0).sample_rate);
+    return channels && channels->layout == RR_INPUT_GENERATOR;
+}
+
 int findEffect (int unit, std::string_view key)
 {
     if (unit < 0 || unit >= kUnitCount)
@@ -69,47 +76,44 @@ WireMask recommendedRoute (const rr_channels& info, int sourceCh)
     {
         case RR_IN_LEFT: return wireBit (sourceCh, 0);
         case RR_IN_RIGHT: return wireBit (sourceCh, 1);
+        case RR_IN_MONO:
         case RR_IN_AVERAGE: return wireBit (sourceCh, 0) | wireBit (sourceCh, 1);
         default: return 0;
     }
 }
 
-const char* channelRole (rr_channel_role role, int channel)
+const char* channelRole (rr_channel_role role, bool compact)
 {
     switch (role)
     {
-        case RR_CH_KEY: return "Key";
-        case RR_CH_CARRIER: return "Carrier";
-        case RR_CH_MODULATOR: return "Mod";
+        case RR_CH_KEY: return compact ? "Key" : "Sidechain";
+        case RR_CH_CARRIER: return compact ? "Carr" : "Carrier";
+        case RR_CH_MODULATOR: return compact ? "Mod" : "Modulator";
         case RR_CH_CONTROL: return "Control";
         case RR_CH_UNUSED: return "Dry only";
-        case RR_CH_AUDIO: return channel == 0 ? "L" : "R";
+        case RR_CH_AUDIO: return "Audio";
     }
     return "";
 }
 
 std::string channelBadge (const rr_channels& info)
 {
+    if (info.layout == RR_INPUT_GENERATOR)
+        return "Generator";
     const char* input = "";
     switch (info.input)
     {
+        case RR_IN_MONO:
         case RR_IN_AVERAGE:
         case RR_IN_SUM:
         case RR_IN_FOLD: input = "MONO"; break;
         case RR_IN_LEFT: input = "L ONLY"; break;
         case RR_IN_RIGHT: input = "R ONLY"; break;
         case RR_IN_DUAL: return "DUAL MONO";
-        case RR_IN_HYBRID:
-            return info.left == RR_CH_UNUSED && info.right == RR_CH_UNUSED ? "GENERATOR" : "HYBRID";
+        case RR_IN_HYBRID: return "HYBRID";
         case RR_IN_STEREO: input = "L/R"; break;
         case RR_IN_ROLES:
-            if (info.left == RR_CH_CARRIER && info.right == RR_CH_MODULATOR)
-                return "CARR / MOD";
-            if (info.left == RR_CH_MODULATOR && info.right == RR_CH_CARRIER)
-                return "MOD / CARR";
-            if (info.left == RR_CH_AUDIO && info.right == RR_CH_KEY)
-                return "AUDIO / KEY";
-            return std::string (channelRole (info.left, 0)) + " / " + channelRole (info.right, 1);
+            return std::string (channelRole (info.left, true)) + " / " + channelRole (info.right, true);
     }
     const char* output = info.output == RR_OUT_MONO ? "MONO"
                          : info.output == RR_OUT_LEFT ? "L"

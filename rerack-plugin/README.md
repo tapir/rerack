@@ -6,10 +6,10 @@ to see the effects and controls in a build.
 
 The **4 x 10 grid** has **In** at B1 and **Out** at B10. Place up to **36 blocks** in the
 38 remaining cells. Each copy of an effect has independent settings.
-Each cable carries stereo by default. An output can feed several inputs. Signals arriving at
-the same input channel sum at unity, even at an empty junction. An unconnected channel receives silence.
-Connections can run backwards but cannot close a loop. A bypassed block passes its input
-through. The plugin skips cells that have no path from In to Out. Every block knob is an
+Each cable carries stereo by default. An output can feed several inputs. Cable signals arriving
+at the same input channel add together, even at an empty junction. An unconnected channel receives
+silence. Connections can run backwards but cannot close a loop. A bypassed block passes its input
+through. Only paths from **In** or a generator to **Out** play. Every block knob is an
 automatable parameter of its slot, named after its cell,
 effect and knob (`B3 EQ: Gain`), so placing a block moves no other parameter's ID.
 
@@ -39,17 +39,24 @@ Click a socket on either side of a block. Choose a green **+** to connect or a r
 disconnect. Escape cancels. You can also drag between blocks or double-click a cable to remove it.
 To insert an effect, click an empty cell just above or below a forward cable in the same row.
 If overlapping cables would connect unrelated paths, choose another cell. Deleting a block
-reconnects its inputs to its outputs.
+reconnects its inputs to its outputs, keeping an empty junction if needed to preserve levels.
 
-**Input mode.** Select a block, **Out** or a cable. If several cables feed the block, choose one
-under **Input from**. **Stereo** keeps the channels separate. **Left** or **Right** sends that channel to
-both inputs. **Sum L+R** sends the sum to both inputs at unity gain, which can increase the level.
-**Swap** exchanges the channels. The mode applies to that cable, including dry and bypass audio.
+**Input mode.** Select a block, **Out** or a cable. The effect's current settings determine
+which controls appear. Changing effects or settings never rewires the cables.
 
-**Advanced routing.** Use **Advanced** or Shift-drag between cells to edit individual wires.
-Drag between pins to add or remove a wire. **Apply** commits the preview. **Cancel** or Escape
-discards it. Special inputs such as a key or modulator are labelled separately. Select a block
-to see which inputs the wet effect uses. Changing the effect or its settings never rewires a cable.
+- **Stereo:** choose a cable under **Input from**. **Stereo** keeps L and R separate. **Mono**
+  sends `(L+R)/2` to both inputs. **Left** or **Right** duplicates one channel. **Swap**
+  exchanges them. These edits also affect dry and bypass.
+- **Mono:** **Avg L+R**, **Left** and **Right** select the wet input after the incoming cables
+  are mixed. Dry and bypass keep the wired channels. Some factory presets wire both sides alike.
+- **Named inputs:** choose a source and channel for each role independently. A carrier and
+  modulator can come from different blocks or share a single cable.
+- **Generator:** connect its output. Incoming cables only feed dry and bypass.
+
+**Advanced routing.** Use **Advanced** or **Custom**, or Shift-drag between cells. Drag between
+pins to add or remove a wire. **Sum L+R** adds both channels at unity, 6 dB louder than **Mono**.
+**Apply** commits the preview. **Cancel** or Escape discards it.
+
 Use the block and master strips to adjust levels. For echoes, add a delay effect.
 The top bar holds the **Presets** menu, the loaded preset's name and notes as a tooltip,
 De-pop, a **DAW** toggle, one **BPM** field and a **Tap** button.
@@ -173,10 +180,9 @@ engines and output stage keep their tails, which carry on from where they were w
 resumes. Only the output guard clears the plan. A new rate or block size builds the plan again and
 starts every engine over.
 
-**State.** Projects store the graph, parameter banks, sync notes and block tempos.
-The plugin accepts only its current project format and parameter count. Project
-state uses catalog indices, so a build with reordered devices or effects is not
-interchangeable with the original build.
+**State.** Projects store the graph, input modes, parameter banks, sync notes and block tempos.
+Projects without explicit mono choices use each effect's default. Saved cable sums stay at unity
+unless averaging is selected. Project state requires matching parameter counts and catalog order.
 
 **Presets.** User presets store the wires, block knobs, strip values and links, including
 Master Mix. A plain connection without pins is stereo. A single level applies to both sides.

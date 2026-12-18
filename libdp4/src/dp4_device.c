@@ -2799,34 +2799,82 @@ static int device_blend(int effect, const int *values, rr_blend *out) {
 
 static const rr_channels *device_channels(int effect, const int *values, unsigned rate) {
   static const rr_channels amp = {
-      RR_IN_AVERAGE, RR_OUT_MONO, RR_CH_AUDIO, RR_CH_AUDIO,
-      "The two half-level inputs feed one processor. Both wet outputs are identical."};
-  static const rr_channels cab = {RR_IN_FOLD, RR_OUT_MONO, RR_CH_AUDIO, RR_CH_AUDIO,
-                                  "A weighted sum of L and R drives one filter on both outputs."};
-  static const rr_channels rotor = {RR_IN_AVERAGE, RR_OUT_STEREO, RR_CH_AUDIO, RR_CH_AUDIO,
-                                    "The rotor receives the two inputs at half level."};
-  static const rr_channels taps = {RR_IN_FOLD, RR_OUT_STEREO, RR_CH_AUDIO, RR_CH_AUDIO,
-                                   "L and R are combined before the shared delay taps."};
+      RR_IN_AVERAGE,
+      RR_OUT_MONO,
+      RR_CH_AUDIO,
+      RR_CH_AUDIO,
+      "The two half-level inputs feed one processor. Both wet outputs are identical.",
+      RR_STEREO_INPUT};
+  static const rr_channels cab = {RR_IN_FOLD,
+                                  RR_OUT_MONO,
+                                  RR_CH_AUDIO,
+                                  RR_CH_AUDIO,
+                                  "A weighted sum of L and R drives one filter on both outputs.",
+                                  RR_STEREO_INPUT};
+  static const rr_channels rotor = {RR_IN_AVERAGE,
+                                    RR_OUT_STEREO,
+                                    RR_CH_AUDIO,
+                                    RR_CH_AUDIO,
+                                    "The rotor receives the two inputs at half level.",
+                                    RR_STEREO_INPUT};
+  static const rr_channels taps = {RR_IN_FOLD,
+                                   RR_OUT_STEREO,
+                                   RR_CH_AUDIO,
+                                   RR_CH_AUDIO,
+                                   "L and R are combined before the shared delay taps.",
+                                   RR_STEREO_INPUT};
   static const rr_channels feedback = {
-      RR_IN_HYBRID, RR_OUT_STEREO, RR_CH_AUDIO, RR_CH_AUDIO,
-      "The delay stages combine L and R with the return from the other unit."};
+      RR_IN_HYBRID,
+      RR_OUT_STEREO,
+      RR_CH_AUDIO,
+      RR_CH_AUDIO,
+      "The delay stages combine L and R with the return from the other unit.",
+      RR_STEREO_INPUT};
   static const rr_channels hybrid = {
-      RR_IN_HYBRID, RR_OUT_STEREO, RR_CH_AUDIO, RR_CH_AUDIO,
-      "The tank uses a summed input alongside separate L and R paths."};
-  static const rr_channels keyed = {RR_IN_ROLES, RR_OUT_MONO, RR_CH_AUDIO, RR_CH_KEY,
-                                    "L carries audio. R is the key for the dynamics detector."};
-  static const rr_channels voice = {RR_IN_ROLES, RR_OUT_STEREO, RR_CH_MODULATOR, RR_CH_CARRIER,
-                                    "L is the modulator. R supplies the carrier."};
+      RR_IN_HYBRID,
+      RR_OUT_STEREO,
+      RR_CH_AUDIO,
+      RR_CH_AUDIO,
+      "The tank uses a summed input alongside separate L and R paths.",
+      RR_STEREO_INPUT};
+  static const rr_channels keyed = {RR_IN_ROLES,
+                                    RR_OUT_MONO,
+                                    RR_CH_AUDIO,
+                                    RR_CH_KEY,
+                                    "L carries audio. R is the key for the dynamics detector.",
+                                    RR_SPECIALIZED_INPUT};
+  static const rr_channels voice = {RR_IN_ROLES,
+                                    RR_OUT_STEREO,
+                                    RR_CH_MODULATOR,
+                                    RR_CH_CARRIER,
+                                    "L is the modulator. R supplies the carrier.",
+                                    RR_SPECIALIZED_INPUT};
   static const rr_channels ring = {
-      RR_IN_ROLES, RR_OUT_MONO, RR_CH_CARRIER, RR_CH_MODULATOR,
-      "L and R multiply each other. Supply both inputs for a wet signal."};
+      RR_IN_ROLES,
+      RR_OUT_MONO,
+      RR_CH_CARRIER,
+      RR_CH_MODULATOR,
+      "L and R multiply each other. Supply both inputs for a wet signal.",
+      RR_SPECIALIZED_INPUT};
   static const rr_channels generator = {
-      RR_IN_HYBRID, RR_OUT_STEREO, RR_CH_UNUSED, RR_CH_UNUSED,
-      "The generator creates its own wet signal, independent of both inputs."};
-  static const rr_channels dual = {RR_IN_DUAL, RR_OUT_STEREO, RR_CH_AUDIO, RR_CH_AUDIO,
-                                   "Each channel processes its own input."};
-  static const rr_channels stereo = {RR_IN_STEREO, RR_OUT_STEREO, RR_CH_AUDIO, RR_CH_AUDIO,
-                                     "L and R enter the effect separately."};
+      RR_IN_HYBRID,
+      RR_OUT_STEREO,
+      RR_CH_UNUSED,
+      RR_CH_UNUSED,
+      "The generator creates its own wet signal, independent of both inputs.",
+      RR_GENERATOR_INPUT};
+  static const rr_channels dual = {RR_IN_DUAL,
+                                   RR_OUT_STEREO,
+                                   RR_CH_AUDIO,
+                                   RR_CH_AUDIO,
+                                   "Each channel processes its own input.",
+                                   RR_STEREO_INPUT};
+  static const rr_channels stereo = {RR_IN_STEREO,
+                                     RR_OUT_STEREO,
+                                     RR_CH_AUDIO,
+                                     RR_CH_AUDIO,
+                                     "L and R enter the effect separately.",
+                                     RR_STEREO_INPUT};
   if (effect < 0 || effect >= device.effectCount)
     return NULL;
   const rr_effect *e = &device.effects[effect];
@@ -2841,8 +2889,7 @@ static const rr_channels *device_channels(int effect, const int *values, unsigne
     return &cab;
   if (strcmp(key, "dp4_rotating_speaker") == 0)
     return &rotor;
-  if (strcmp(key, "dp4_multitap_delay") == 0 || strcmp(key, "dp4_tempo_delay") == 0 ||
-      strcmp(key, "dp4_eq_panner_ddl") == 0)
+  if (strcmp(key, "dp4_multitap_delay") == 0 || strcmp(key, "dp4_tempo_delay") == 0)
     return &taps;
   if (strcmp(key, "dp4_ddl_2u") == 0)
     return &feedback;

@@ -56,8 +56,9 @@ constexpr WireMask kToLeft = kWireLL | kWireRL;
 constexpr WireMask kToRight = kWireLR | kWireRR;
 
 constexpr int kChannelsTag = -3;
-enum PatchButton { kPair, kSwap, kClear, kCancel, kApply, kButtons };
-constexpr const char* kButtonNames[] = { "Stereo", "Swap", "Clear", "Cancel", "Apply" };
+enum PatchButton { kPair, kAverage, kSum, kSwap, kClear, kCancel, kApply, kButtons };
+constexpr const char* kButtonNames[] = { "Stereo", "Mono", "Sum L+R", "Swap", "Clear", "Cancel", "Apply" };
+constexpr WireMask kButtonMasks[] = { kWireStereo, kWireAverage, kWireAll, kWireLR | kWireRL, 0 };
 
 struct PatchLayout
 {
@@ -79,8 +80,8 @@ struct PatchLayout
 
     IRECT button (int i) const
     {
-        const float x = panel.L + 26.f + 100.f * static_cast<float> (i) + (i >= kCancel ? 116.f : 0.f);
-        return { x, panel.B - 46.f, x + 92.f, panel.B - 14.f };
+        const float x = panel.L + 26.f + 86.f * static_cast<float> (i) + (i >= kCancel ? 12.f : 0.f);
+        return { x, panel.B - 46.f, x + 80.f, panel.B - 14.f };
     }
 
     int hit (bool source, float x, float y) const
@@ -97,25 +98,31 @@ struct PatchLayout
 const char* modeName (WireMask mask)
 {
     const auto* mode = inputMode (mask);
-    return mode ? mode->name : "Custom";
+    return mode ? mode->name : mask == kWireAll ? "Sum L+R" : "Custom";
+}
+
+const char* monoLabel (const rr_channels& info, const GridBlock& block)
+{
+    const auto* mode = inputMode (modePins (effectiveMonoMode (info, block.monoMode)));
+    return mode ? mode->label (true) : "Mono";
 }
 
 std::string routeLabel (WireMask mask)
 {
-    if (const auto* mode = inputMode (mask))
-        return mode->name;
+    if (mask == kWireAverage)
+        return "Mono: (L+R)/2";
+    if (inputMode (mask) || mask == kWireAll)
+        return modeName (mask);
 
     std::string label;
-    for (int src = 0; src < 2; ++src)
+    for (int dest = 0; dest < 2; ++dest)
     {
-        const bool left = mask & wireBit (src, 0);
-        const bool right = mask & wireBit (src, 1);
-        if (! left && ! right)
-            continue;
-        if (! label.empty())
-            label += " ";
-        label += src == 0 ? "L>" : "R>";
-        label += left && right ? "LR" : left ? "L" : "R";
+        const auto lane = mask & wireLane (dest);
+        if (! lane) continue;
+        if (! label.empty()) label += ", ";
+        label += dest ? "R: " : "L: ";
+        label += lane & wireHalf (dest) ? "(L+R)/2" : lane == wirePins (dest) ? "L+R"
+                 : lane & wireBit (0, dest) ? "L" : "R";
     }
     return label;
 }
@@ -123,10 +130,9 @@ std::string routeLabel (WireMask mask)
 std::string inputPin (const rr_channels* info, int channel)
 {
     const std::string pin = channel == 0 ? "L" : "R";
-    if (! info)
+    if (! info || info->layout == RR_INPUT_MONO || info->layout == RR_INPUT_STEREO)
         return pin;
-    const char* role = channelRole (channel == 0 ? info->left : info->right, channel);
-    return pin == role ? pin : pin + " (" + role + ")";
+    return pin + " (" + channelRole (channel == 0 ? info->left : info->right) + ")";
 }
 
 WireMask incomingWires (const ChainGraph& graph, int cell)
@@ -383,7 +389,7 @@ void ChainGridControl::drawPatch (IGraphics& graphics)
     const auto& panel = layout.panel;
     const auto* wet = handlers.wetChannels ? handlers.wetChannels (patch.to) : nullptr;
     const bool bypass = patch.graph.cells[(std::size_t) patch.to].bypass;
-    layout.mono = patch.mono = wet && wet->input == RR_IN_AVERAGE && ! bypass;
+    layout.mono = patch.mono = wet && wet->layout == RR_INPUT_MONO && ! bypass;
     graphics.FillRect (IColor (255, 13, 16, 20), mRECT);
     graphics.FillRoundRect (kCellFill, panel, kCorner);
     graphics.DrawRoundRect (kCellEdge, panel, kCorner);
@@ -400,7 +406,8 @@ void ChainGridControl::drawPatch (IGraphics& graphics)
         const WireMask mask = i == patch.from ? patch.mask : patch.graph.route (i, patch.to);
         for (int src = 0; src < 2; ++src)
             for (int dest = 0; dest < 2; ++dest)
-                counts[dest] += (mask & wireBit (src, dest)) != 0;
+                if ((mask & wireBit (src, dest)) && (! src || ! (mask & wireHalf (dest))))
+                    ++counts[dest];
     }
     const int hover = layout.hit (false, dragX, dragY);
     if (patch.mono)
@@ -430,6 +437,9 @@ void ChainGridControl::drawPatch (IGraphics& graphics)
 
     std::string hint = bypass ? "Bypass: the two lanes pass straight through."
                               : wet && wet->detail ? wet->detail : "Each input sums its wires at unity.";
+    if (patch.mono)
+        hint = std::string ("Wet: ") + monoLabel (*wet, patch.graph.cells[(std::size_t) patch.to])
+               + " after cable routing. Pin edits affect dry and bypass too.";
     if (patch.source >= 0)
     {
         drawCable (graphics, shapeBetween (layout.pin (true, patch.source),
@@ -445,13 +455,13 @@ void ChainGridControl::drawPatch (IGraphics& graphics)
     }
     line (151.f, hint, kDryText);
     const std::string summary = patch.mask ? routeLabel (patch.mask) : "No wires";
-    line (174.f, summary + "    |    " + (counts[0] > 1 || counts[1] > 1
-                                          ? "Multiple wires on one pin sum at unity."
+    line (174.f, summary + "    |    " + (patch.mask == kWireAll ? "Adds both channels at unity (+6 dB vs Mono)."
                                           : "Changes are silent until Apply."), kSelect);
     for (int i = 0; i < kButtons; ++i)
     {
         const IRECT button = layout.button (i);
-        graphics.FillRoundRect (i == kApply ? kInputFill : kCellEdge, button, 5.f);
+        const bool active = i < kCancel && kButtonMasks[i] == patch.mask;
+        graphics.FillRoundRect (i == kApply ? kInputFill : active ? kOutputFill : kCellEdge, button, 5.f);
         graphics.DrawText (IText (14.f, kTileText), kButtonNames[i], button);
     }
 }
@@ -470,14 +480,11 @@ void ChainGridControl::pressPatch (float x, float y)
     }
     else if (layout.button (kCancel).Contains (x, y))
         patch.from = -1;
-    else if (layout.button (kPair).Contains (x, y))
-        patch.mask = kWireStereo;
-    else if (layout.button (kSwap).Contains (x, y))
-        patch.mask = kWireLR | kWireRL;
-    else if (layout.button (kClear).Contains (x, y))
-        patch.mask = 0;
     else
     {
+        for (int i = 0; i < kCancel; ++i)
+            if (layout.button (i).Contains (x, y))
+                patch.mask = kButtonMasks[i];
         patch.source = layout.hit (true, x, y);
         dragX = x;
         dragY = y;
@@ -541,15 +548,27 @@ void ChainGridControl::drawCell (IGraphics& graphics, const ChainGraph& graph, i
         graphics.DrawMultiLineText (name, info.name, title.GetTranslated (0.f, name.mSize * 0.5f));
 
         const auto mask = graph.route (inputSource (cell), cell);
-        const char* label = block.bypass ? "Bypassed" : ! mask ? "No input"
-                            : modeName (mask);
-        if (! block.bypass && mask)
+        const auto& infoIn = inputs (cell);
+        std::string label;
+        if (block.bypass)
+            label = "Bypassed";
+        else if (infoIn.layout == RR_INPUT_GENERATOR || infoIn.layout == RR_INPUT_SPECIALIZED)
+            label = channelBadge (infoIn);
+        else if (! mask)
+            label = "No input";
+        else if (infoIn.layout == RR_INPUT_MONO)
+            label = monoLabel (infoIn, block);
+        else
+        {
+            label = modeName (mask);
             for (int from = 0; from < kGridCells; ++from)
                 if (graph.connected (from, cell) && graph.route (from, cell) != mask)
                     label = "Mixed";
+        }
         const IRECT tag (rect.L + 7.f, rect.B - 24.f, rect.R - 7.f, rect.B - 10.f);
         graphics.FillRoundRect (kBadgeFill, tag, 4.f);
-        graphics.DrawText (IText (11.f, block.bypass || ! mask ? kSelect : kTileText), label, tag);
+        const bool missing = ! mask && infoIn.layout != RR_INPUT_GENERATOR;
+        graphics.DrawText (IText (11.f, block.bypass || missing ? kSelect : kTileText), label.c_str(), tag);
         if (handlers.meterView && ! block.bypass)
         {
             const BlockView& view = handlers.meterView (block.slot);
@@ -736,6 +755,30 @@ void ChainGridControl::addRouteTargets (int cell)
     }
 }
 
+const rr_channels& ChainGridControl::inputs (int to) const
+{
+    static constexpr rr_channels bus { RR_IN_STEREO, RR_OUT_STEREO, RR_CH_AUDIO, RR_CH_AUDIO,
+                                       "Stereo bus", RR_STEREO_INPUT };
+    const auto* wet = handlers.wetChannels ? handlers.wetChannels (to) : nullptr;
+    return wet ? *wet : bus;
+}
+
+void ChainGridControl::setMode (int from, int to, rr_input_mode mode)
+{
+    const auto& info = inputs (to);
+    if (! (info.supportedModes & mode))
+        return;
+    if (info.layout == RR_INPUT_STEREO)
+        setRoute (from, to, modePins (mode));
+    else if (info.layout == RR_INPUT_MONO)
+    {
+        ChainGraph next = handlers.graph();
+        if (effectiveMonoMode (info, next.cells[(std::size_t) to].monoMode) != mode
+            && next.setMonoMode (to, mode))
+            handlers.commit (next);
+    }
+}
+
 int ChainGridControl::inputSource (int to) const
 {
     const auto& graph = handlers.graph();
@@ -781,18 +824,22 @@ std::string ChainGridControl::channelHint (int cell) const
     if (! wet || ! graph.hasEffect (cell))
         return {};
     const auto feeds = incomingWires (graph, cell);
-    const bool bypass = graph.cells[static_cast<std::size_t> (cell)].bypass;
-    if (! bypass && feeds)
-    {
-        if (wet->input == RR_IN_LEFT && ! (feeds & kToLeft))
-            return cellName (cell) + ": R feeds dry only. Route to L for wet audio.";
-        if (wet->input == RR_IN_RIGHT && ! (feeds & kToRight))
-            return cellName (cell) + ": L feeds dry only. Route to R for wet audio.";
-    }
+    const auto& block = graph.cells[(std::size_t) cell];
+    if (block.bypass)
+        return cellName (cell) + ": Bypassed. Cables pass through unchanged.";
+    if (wet->layout == RR_INPUT_GENERATOR)
+        return "Generator: no wet input required. Incoming cables feed dry and bypass only.";
     if (! feeds)
         return cellName (cell) + ": No input. Click the left socket to choose a source.";
-    if (bypass)
-        return cellName (cell) + ": Bypassed. Input routing still applies.";
+    if (wet->layout == RR_INPUT_MONO)
+    {
+        const auto mode = effectiveMonoMode (*wet, block.monoMode);
+        if ((mode == RR_MODE_LEFT && ! (feeds & kToLeft))
+            || (mode == RR_MODE_RIGHT && ! (feeds & kToRight)))
+            return cellName (cell) + ": Selected wet channel is not wired.";
+        return std::string ("Wet: ") + monoLabel (*wet, block)
+               + " after cable routing. Dry and bypass keep both channels.";
+    }
     const std::string prefix = graph.route (inputSource (cell), cell) == kWireAll
                                    ? "Sum L+R adds both channels at unity. " : "";
     return prefix + "Wet: " + (wet->detail ? wet->detail : channelBadge (*wet));
@@ -819,6 +866,8 @@ std::string ChainGridControl::cellDescription (int cell) const
         return text + "Right-click for connections.";
     if (graph.cells[static_cast<std::size_t> (cell)].bypass)
         text += "Bypassed. ";
+    if (wet && wet->layout == RR_INPUT_MONO)
+        return text + channelHint (cell);
     if (wet)
     {
         text += "Wet: " + channelBadge (*wet) + ". ";
@@ -968,7 +1017,12 @@ void ChainGridControl::finishConnection (int target, bool advanced)
     else if (const char* problem = handlers.graph().cableProblem (from, to))
         reportProblem (from, to, problem);
     else
-        setRoute (from, to, handlers.graph().connected (from, to) ? 0 : kWireStereo);
+    {
+        const auto& info = inputs (to);
+        const auto mask = info.layout == RR_INPUT_STEREO || info.layout == RR_INPUT_SPECIALIZED
+                              ? modePins (info.defaultMode) : kWireStereo;
+        setRoute (from, to, handlers.graph().connected (from, to) ? 0 : mask);
+    }
 }
 
 void ChainGridControl::OnMouseDown (float x, float y, const IMouseMod& mod)
@@ -1087,6 +1141,9 @@ void ChainGridControl::OnMouseUp (float x, float y, const IMouseMod& mod)
                 patch.mask ^= pins;
             else
                 patch.mask |= pins;
+            for (int ch = 0; ch < 2; ++ch)
+                if ((patch.mask & wirePins (ch)) != wirePins (ch))
+                    patch.mask = static_cast<WireMask> (patch.mask & ~wireHalf (ch));
         }
         patch.source = -1;
         SetDirty (false);
@@ -1244,8 +1301,16 @@ void ChainGridControl::showCableMenu (int from, int to)
     }
     menu.AddItem (new IPopupMenu::Item ("Advanced routing...", IPopupMenu::Item::kNoFlags, kChannelsTag));
     const auto title = cellTitle (graph, from) + " to " + cellTitle (graph, to);
-    menu.AddItem (title.c_str(), -1, IPopupMenu::Item::kTitle);
-    for (const auto& mode : kInputModes)
-        choice (mode.name, mode.mask, mask == mode.mask);
+    const auto& info = inputs (to);
+    if (info.layout == RR_INPUT_STEREO)
+    {
+        menu.AddItem (title.c_str(), -1, IPopupMenu::Item::kTitle);
+        for (const auto& mode : kInputModes)
+            if (info.supportedModes & mode.id)
+                choice (mode.name, modePins (mode.id), mask == modePins (mode.id));
+    }
+    else if (! mask)
+        choice ("Connect " + title, info.layout == RR_INPUT_SPECIALIZED
+                    ? modePins (info.defaultMode) : kWireStereo, false);
     GetUI()->CreatePopupMenu (*this, menu, cableEntryRect (from, to));
 }

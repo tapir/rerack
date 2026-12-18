@@ -50,8 +50,7 @@ typedef struct {
   int (*set_analog)(void *instance, int analog_direct, int output_level);
   void (*split)(void *instance, const int32_t *in, int32_t *out_left, int32_t *out_right,
                 size_t frames);
-  void (*f32)(void *instance, const float *in_l, const float *in_r, float *out_left,
-              float *out_right, size_t frames);
+  void (*f32)(void *instance, const float *in, float *out_left, float *out_right, size_t frames);
   void (*interleaved)(void *instance, const int32_t *in, int32_t *out, size_t frames);
   void (*frame)(void *instance, int32_t in, int32_t out[2]);
   void *(*clone)(const void *instance);
@@ -211,11 +210,10 @@ typedef struct {
     ifx_##module##_process_split(&self->state, &self->config, in, out_left, out_right, frames);    \
   }                                                                                                \
                                                                                                    \
-  static void fixture##_f32(void *instance, const float *in_l, const float *in_r, float *out_left, \
-                            float *out_right, size_t frames) {                                     \
+  static void fixture##_f32(void *instance, const float *in, float *out_left, float *out_right,    \
+                            size_t frames) {                                                       \
     fixture##_native *self = instance;                                                             \
-    ifx_##module##_process_f32(&self->state, &self->config, in_l, in_r, out_left, out_right,       \
-                               frames);                                                            \
+    ifx_##module##_process_f32(&self->state, &self->config, in, out_left, out_right, frames);      \
   }                                                                                                \
                                                                                                    \
   static void fixture##_interleaved(void *instance, const int32_t *in, int32_t *out,               \

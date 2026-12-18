@@ -428,6 +428,21 @@ int main()
                       == &getEffectInfo (kUnitDP4, getEffectCount (kUnitDP4) - 1),
            "catalog", "an index outside the catalog clamps to its ends");
 
+    const auto inputs = [&] (const char* key) {
+        return getDevice (kUnitDP4).channels (findEffect (kUnitDP4, key), nullptr, context.sample_rate);
+    };
+    const auto roles = [&] (const char* key, rr_channel_role left, rr_channel_role right) {
+        const auto* pins = inputs (key);
+        check (pins && pins->layout == RR_INPUT_SPECIALIZED && pins->left == left && pins->right == right,
+               key, "specialized inputs in hardware order");
+    };
+    roles ("dp4_vocoder", RR_CH_MODULATOR, RR_CH_CARRIER);
+    roles ("dp4_ring_modulator", RR_CH_CARRIER, RR_CH_MODULATOR);
+    roles ("dp4_keyed_expander", RR_CH_AUDIO, RR_CH_KEY);
+    roles ("dp4_ducker_gate", RR_CH_AUDIO, RR_CH_KEY);
+    const auto* panner = inputs ("dp4_eq_panner_ddl");
+    check (panner && panner->input == RR_IN_STEREO, "dp4_eq_panner_ddl", "separate EQ paths before panning");
+
     std::vector<std::string> keys;
     std::vector<std::string> names;
     std::set<std::string> families;

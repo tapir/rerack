@@ -421,8 +421,10 @@ void testPins()
 {
     const int unit = unitWithEffect (0);
     const int middle = cellIndex (1, 3);
-    for (WireMask mask = 1; mask <= kWireAll; ++mask)
+    for (WireMask mask = 1; mask <= kWireAverage; ++mask)
     {
+        if (! validWireMask (mask))
+            continue;
         ChainGraph graph;
         check (graph.setRoute (kInputCell, kOutputCell, mask), "each bundle can be connected");
         const auto before = graph;

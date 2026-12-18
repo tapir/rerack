@@ -6,8 +6,9 @@ namespace
 {
 // No block count reaches this byte, so a blob that does not start with it is not a graph.
 constexpr uint8_t kWireMarker = 0xff;
-constexpr uint8_t kWireVersion = 6;
-constexpr int kWireBlockBytes = 6; // cell, unit, effect (u16), slot, bypass
+constexpr uint8_t kLegacyWireVersion = 6;
+constexpr uint8_t kWireVersion = 7;
+constexpr int kWireBlockBytes = 6; // cell, unit, effect (u16), slot, flags
 
 void putU16 (std::vector<uint8_t>& out, uint16_t value)
 {
@@ -41,6 +42,45 @@ struct Reader
         return true;
     }
 };
+
+bool validMonoMode (int mode)
+{
+    return mode == RR_MODE_NONE || mode == RR_MODE_AVERAGE || mode == RR_MODE_LEFT
+           || mode == RR_MODE_RIGHT;
+}
+
+bool compose (WireMask& result, WireMask in, WireMask out)
+{
+    for (int dst = 0; dst < 2; ++dst)
+    {
+        // Two averaged stages can contribute a quarter of a source per path.
+        int quarters[2] {};
+        for (int via = 0; via < 2; ++via)
+            if (out & wireBit (via, dst))
+                for (int src = 0; src < 2; ++src)
+                    if (in & wireBit (src, via))
+                        quarters[src] += (in & wireHalf (via) ? 1 : 2) * (out & wireHalf (dst) ? 1 : 2);
+
+        if (! quarters[0] && ! quarters[1])
+            continue;
+        if (quarters[0] == 2 && quarters[1] == 2)
+        {
+            if (result & wirePins (dst)) return false;
+            result |= wireLane (dst);
+        }
+        else
+        {
+            if (result & wireHalf (dst)) return false;
+            for (int src = 0; src < 2; ++src)
+                if (quarters[src])
+                {
+                    if (quarters[src] != 4) return false;
+                    result |= wireBit (src, dst);
+                }
+        }
+    }
+    return true;
+}
 
 bool reaches (const ChainGraph& graph, int start, int goal)
 {
@@ -98,9 +138,44 @@ WireMask ChainGraph::route (int from, int to) const
 
 bool ChainGraph::setRoute (int from, int to, WireMask mask)
 {
-    if (mask > kWireAll || cableProblem (from, to))
+    if (! validWireMask (mask) || cableProblem (from, to))
         return false;
     wires[(std::size_t) from][(std::size_t) to] = mask;
+    return true;
+}
+
+bool ChainGraph::setMonoMode (int cell, rr_input_mode mode)
+{
+    if (! hasEffect (cell) || ! validMonoMode (mode))
+        return false;
+    cells[(std::size_t) cell].monoMode = mode;
+    return true;
+}
+
+int ChainGraph::roleSource (int to, int dest) const
+{
+    int source = -1;
+    for (int from = 0; from < kGridCells; ++from)
+        if (route (from, to) & wirePins (dest))
+        {
+            if (source >= 0) return -2;
+            source = from;
+        }
+    return source;
+}
+
+bool ChainGraph::setRoleInput (int to, int dest, int from, rr_input_mode mode)
+{
+    if (! hasEffect (to) || dest < 0 || dest > 1 || (from == -1 ? mode != RR_MODE_NONE
+            : (! rolePins (mode, dest) || ! canConnect (from, to))))
+        return false;
+
+    for (int src = 0; src < kGridCells; ++src)
+    {
+        auto& mask = wires[(std::size_t) src][(std::size_t) to];
+        mask = static_cast<WireMask> (mask & ~wireLane (dest));
+        if (src == from) mask |= rolePins (mode, dest);
+    }
     return true;
 }
 
@@ -124,8 +199,12 @@ WireTable ChainGraph::liveRoutes (const std::array<int, kGridCells>& order) cons
     for (const int cell : order)
     {
         const auto from = (std::size_t) cell;
-        if (fed[from] && hasEffect (cell) && ! cells[from].bypass)
-            fed[from] = kWireAll;
+        if (hasEffect (cell) && ! cells[from].bypass)
+        {
+            const auto& block = cells[from];
+            if (fed[from] || isGenerator (block.unit, block.effect))
+                fed[from] = kWireAll;
+        }
         for (std::size_t to = 0; to < kGridCells; ++to)
         {
             const int mask = fed[from] & wires[from][to];
@@ -144,6 +223,10 @@ WireTable ChainGraph::liveRoutes (const std::array<int, kGridCells>& order) cons
         {
             const auto mask = (WireMask) (fed[from] & wires[from][to] & needed[to]);
             live[from][to] = mask;
+            // A silent lane still supplies the zero half of an average.
+            for (int dst = 0; dst < 2; ++dst)
+                if ((mask & wirePins (dst)) && (wires[from][to] & wireHalf (dst)))
+                    live[from][to] |= wireLane (dst);
             if (mask & (kWireLL | kWireLR)) needed[from] |= kWireLL | kWireRL;
             if (mask & (kWireRL | kWireRR)) needed[from] |= kWireLR | kWireRR;
         }
@@ -251,6 +334,8 @@ bool ChainGraph::setEffect (int cell, int unit, int effect)
 
     GridBlock& block = cells[(std::size_t) cell];
     const GridBlock previous = block;
+    if (block.unit != unit || block.effect != effect)
+        block.monoMode = RR_MODE_NONE;
     block.unit = (int8_t) unit;
     block.effect = (int16_t) effect;
 
@@ -278,11 +363,12 @@ bool ChainGraph::remove (int cell)
             continue;
         outgoing[at] = 0;
         for (std::size_t to = 0; to < kGridCells; ++to)
-            for (int src = 0; src < 2; ++src)
-                for (int via = 0; via < 2; ++via)
-                    for (int dst = 0; dst < 2; ++dst)
-                        if ((in & wireBit (src, via)) && (wires[at][to] & wireBit (via, dst)))
-                            outgoing[to] |= wireBit (src, dst);
+            if (wires[at][to] && ! compose (outgoing[to], in, wires[at][to]))
+            {
+                // A single cable cannot represent every cascaded gain. Keep the empty junction.
+                wires = previous.wires;
+                return true;
+            }
     }
     wires[at] = {};
 
@@ -346,9 +432,12 @@ bool ChainGraph::validateAndOrder (std::array<int, kGridCells>& order) const
     {
         const GridBlock& block = cells[(std::size_t) cell];
 
+        if (! validMonoMode (block.monoMode))
+            return false;
+
         if (! hasEffect (cell))
         {
-            if (block.unit >= 0 || block.effect >= 0 || block.slot >= 0 || block.bypass)
+            if (block.monoMode != RR_MODE_NONE || block.unit >= 0 || block.effect >= 0 || block.slot >= 0 || block.bypass)
                 return false;
 
             continue;
@@ -368,7 +457,7 @@ bool ChainGraph::validateAndOrder (std::array<int, kGridCells>& order) const
         for (int to = 0; to < kGridCells; ++to)
             if (connected (from, to))
             {
-                if (from == to || isSinkCell (from) || isSourceCell (to) || route (from, to) > kWireAll)
+                if (from == to || isSinkCell (from) || isSourceCell (to) || ! validWireMask (route (from, to)))
                     return false;
 
                 ++incoming[(std::size_t) to];
@@ -396,7 +485,7 @@ bool ChainGraph::operator== (const ChainGraph& other) const
         const GridBlock& left = cells[cell];
         const GridBlock& right = other.cells[cell];
         if (left.unit != right.unit || left.effect != right.effect || left.slot != right.slot
-            || left.bypass != right.bypass)
+            || left.bypass != right.bypass || left.monoMode != right.monoMode)
             return false;
     }
 
@@ -409,16 +498,21 @@ void ChainGraph::serialize (std::vector<uint8_t>& out) const
 
     int blockCount = 0;
     int wireCount = 0;
+    bool extended = false;
     for (int cell = 0; cell < kGridCells; ++cell)
     {
         blockCount += hasEffect (cell) ? 1 : 0;
+        extended |= cells[(std::size_t) cell].monoMode != RR_MODE_NONE;
         for (const auto mask : wires[(std::size_t) cell])
+        {
             wireCount += mask != 0;
+            extended |= mask > kWireAll;
+        }
     }
 
     out.reserve ((std::size_t) (3 + kWireBlockBytes * blockCount + 2 + 3 * wireCount));
     out.push_back (kWireMarker);
-    out.push_back (kWireVersion);
+    out.push_back (extended ? kWireVersion : kLegacyWireVersion);
     out.push_back ((uint8_t) blockCount);
 
     for (int cell = 0; cell < kGridCells; ++cell)
@@ -431,7 +525,7 @@ void ChainGraph::serialize (std::vector<uint8_t>& out) const
         out.push_back ((uint8_t) block.unit);
         putU16 (out, (uint16_t) block.effect);
         out.push_back ((uint8_t) block.slot);
-        out.push_back (block.bypass ? 1 : 0);
+        out.push_back (static_cast<uint8_t> (block.monoMode | (block.bypass ? 1 : 0)));
     }
 
     putU16 (out, (uint16_t) wireCount);
@@ -459,7 +553,8 @@ int ChainGraph::unserialize (const uint8_t* data, std::size_t size)
     int version = 0;
     int blockCount = 0;
     if (! reader.readByte (marker) || marker != kWireMarker || ! reader.readByte (version)
-        || version != kWireVersion || ! reader.readByte (blockCount)
+        || (version != kWireVersion && version != kLegacyWireVersion)
+        || ! reader.readByte (blockCount)
         || blockCount > kBlockSlots)
         return -1;
 
@@ -472,16 +567,18 @@ int ChainGraph::unserialize (const uint8_t* data, std::size_t size)
         int unit = 0;
         int effect = 0;
         int slot = 0;
-        int bypass = 0;
+        int flags = 0;
         if (! reader.readByte (cell) || ! reader.readByte (unit) || ! reader.readU16 (effect)
-            || ! reader.readByte (slot) || ! reader.readByte (bypass) || cell >= kGridCells
+            || ! reader.readByte (slot) || ! reader.readByte (flags) || cell >= kGridCells
             || seen[(std::size_t) cell] || ! validEffect (unit, effect)
-            || slot >= kBlockSlots || bypass > 1)
+            || slot >= kBlockSlots || (version == kLegacyWireVersion && flags > 1)
+            || ! validMonoMode (flags & ~1))
             return -1;
 
         seen[(std::size_t) cell] = true;
         graph.cells[(std::size_t) cell] =
-            GridBlock { (int8_t) unit, (int16_t) effect, (int8_t) slot, bypass == 1 };
+            GridBlock { (int8_t) unit, (int16_t) effect, (int8_t) slot, (flags & 1) != 0,
+                        static_cast<rr_input_mode> (flags & ~1) };
     }
 
     int wireCount = 0;
@@ -494,7 +591,7 @@ int ChainGraph::unserialize (const uint8_t* data, std::size_t size)
         int to = 0;
         int mask = 0;
         if (! reader.readByte (from) || ! reader.readByte (to) || ! reader.readByte (mask)
-            || mask <= 0 || mask > kWireAll || from >= kGridCells
+            || mask <= 0 || (version == kLegacyWireVersion && mask > kWireAll) || from >= kGridCells
             || to >= kGridCells || graph.connected (from, to))
             return -1;
 

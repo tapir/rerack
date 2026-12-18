@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-_Static_assert(RR_DEVICE_ABI == 5, "Check the host against the new device interface");
+_Static_assert(RR_DEVICE_ABI == 6, "Check the host against the new device interface");
 
 int main(void) {
   int widest = 0;

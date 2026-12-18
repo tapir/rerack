@@ -123,6 +123,7 @@ public:
     {
         explicit Block (const PlanBlockSpec& spec) : PlanBlockSpec (spec) {}
 
+        rr_input_mode monoMode = RR_MODE_NONE;
         int glideFrames = 1;
         double alignOffset = 0.0; // host frames from the plan's input to this block's input
         std::array<int, kMaxKnobs> values {};

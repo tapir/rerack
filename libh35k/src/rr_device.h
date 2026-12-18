@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <string.h>
 
-#define RR_DEVICE_ABI 5
+#define RR_DEVICE_ABI 6
 #define RR_NO_OFFSET UINT32_MAX
 
 enum rr_kind { RR_INT, RR_CHOICE };
@@ -120,7 +120,8 @@ enum rr_input {
   RR_IN_STEREO,
   RR_IN_DUAL, /* Independent processing, including detection and feedback. */
   RR_IN_ROLES,
-  RR_IN_HYBRID
+  RR_IN_HYBRID,
+  RR_IN_MONO /* One native input, supplied in the first process buffer. */
 };
 
 enum rr_output { RR_OUT_MONO, RR_OUT_STEREO, RR_OUT_LEFT, RR_OUT_RIGHT };
@@ -133,11 +134,32 @@ enum rr_channel_role {
   RR_CH_CONTROL
 };
 
+/* Input connectors are independent of internal wet processing, e.g. a stereo fold-down. */
+enum rr_input_layout { RR_INPUT_STEREO, RR_INPUT_MONO, RR_INPUT_SPECIALIZED, RR_INPUT_GENERATOR };
+enum rr_input_mode {
+  RR_MODE_NONE = 0,
+  RR_MODE_STEREO = 1,
+  RR_MODE_AVERAGE = 2,
+  RR_MODE_LEFT = 4,
+  RR_MODE_RIGHT = 8,
+  RR_MODE_SWAP = 16
+};
+
+#define RR_SINGLE_MODES (RR_MODE_AVERAGE | RR_MODE_LEFT | RR_MODE_RIGHT)
+#define RR_STEREO_INPUT                                                                            \
+  RR_INPUT_STEREO, RR_MODE_STEREO | RR_SINGLE_MODES | RR_MODE_SWAP, RR_MODE_STEREO
+#define RR_MONO_INPUT(mode) RR_INPUT_MONO, RR_SINGLE_MODES, mode
+#define RR_SPECIALIZED_INPUT RR_INPUT_SPECIALIZED, RR_MODE_STEREO | RR_SINGLE_MODES, RR_MODE_STEREO
+#define RR_GENERATOR_INPUT RR_INPUT_GENERATOR, 0, RR_MODE_NONE
+
 typedef struct {
   enum rr_input input;
   enum rr_output output; /* MONO means the same signal on both outputs. */
   enum rr_channel_role left, right;
   const char *detail;
+  enum rr_input_layout layout;
+  uint32_t supportedModes; /* For roles, STEREO maps L/R to the two roles in order. */
+  enum rr_input_mode defaultMode;
 } rr_channels;
 
 enum rr_sync { RR_SYNC_NONE, RR_SYNC_LENGTH, RR_SYNC_RATE };

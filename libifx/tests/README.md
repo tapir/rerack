@@ -83,15 +83,14 @@ and regeneration whose limiter sum lands on its rounding boundary.
   with the frame that completes it, all four entry points agree over random
   buffer sizes (0, 1, 31, 32, 33 and large among them), split and float work in
   place, and junk in the upper eight input bits is ignored. The float entry
-  point's one word is the mean of its two inputs: two different channels must
-  render as the split path renders that mean, either channel alone must reach
-  the effect, and the two must act alike. The modelled analog stages: every
-  effect runs twice on the same input and turns, once with
-  `analog_direct` 0 and `output_level` 100 as every fixture replay runs, once as
-  scheduled. The second output must be the first plus the negated input of 32
-  frames before times latch/256, rounded half up and saturated, then times the
-  output gain, rounded half up, the latches and the gain gliding together along
-  a smoothstep of 1,024 frames from where they are to each block's setting.
+  point takes one mono input and renders it as the split path renders the same
+  words. The modelled analog stages: every effect runs twice on the same input
+  and turns, once with `analog_direct` 0 and `output_level` 100 as every
+  fixture replay runs, once as scheduled. The second output must be the first
+  plus the negated input of 32 frames before times latch/256, rounded half up
+  and saturated, then times the output gain, rounded half up, the latches and
+  the gain gliding together along a smoothstep of 1,024 frames from where they
+  are to each block's setting.
   The run walks every DIR LVL with L and R apart and every OUTPUT LEVEL, turns
   mid-block and several times within one block, switches to POST, passes both
   knobs past each end of their windows, and must saturate at both rails.
@@ -131,8 +130,8 @@ and regeneration whose limiter sum lands on its rounding boundary.
   setup at min−1 and max+1 equals setup at min and max; configs are filled with
   junk before setup; setup rejects NULL pointers.
   The audio run replays through split, float, interleaved and frame with random
-  buffer sizes and junk in the upper input bits, the float run feeding one
-  buffer to both inputs; the output must equal the fixture's words minus
+  buffer sizes and junk in the upper input bits, the float run taking the same
+  mono input as the others; the output must equal the fixture's words minus
   `0x066666`, saturated to Q23.
 - **Converter:** `make check-convert` checks `ifx_convert.c` on every float and
   every Q23 pattern, on each SIMD path the machine has and on NEON and RVV under

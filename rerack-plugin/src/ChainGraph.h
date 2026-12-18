@@ -1,5 +1,6 @@
 #pragma once
 
+#include <rr_device.h>
 #include <rr_limits.h>
 
 #include <array>
@@ -36,6 +37,52 @@ constexpr WireMask wireBit (int source, int dest)
                ? static_cast<WireMask> (1u << (source * 2 + dest)) : WireMask { 0 };
 }
 
+constexpr WireMask wireHalf (int dest) { return dest == 0 ? 0x10 : 0x20; }
+constexpr WireMask wirePins (int dest) { return wireBit (0, dest) | wireBit (1, dest); }
+constexpr WireMask wireLane (int dest) { return wirePins (dest) | wireHalf (dest); }
+inline constexpr WireMask kWireAverage = wireLane (0) | wireLane (1);
+
+constexpr bool validWireMask (WireMask mask)
+{
+    if (mask > kWireAverage) return false;
+    for (int dest = 0; dest < 2; ++dest)
+        if ((mask & wireHalf (dest)) && (mask & wireLane (dest)) != wireLane (dest))
+            return false;
+    return true;
+}
+
+constexpr WireMask rolePins (rr_input_mode mode, int dest)
+{
+    return mode == RR_MODE_AVERAGE ? wireLane (dest)
+           : mode == RR_MODE_LEFT ? wireBit (0, dest)
+           : mode == RR_MODE_RIGHT ? wireBit (1, dest) : WireMask { 0 };
+}
+
+constexpr WireMask modePins (rr_input_mode mode)
+{
+    if (mode == RR_MODE_STEREO) return kWireStereo;
+    if (mode == RR_MODE_SWAP) return kWireLR | kWireRL;
+    return rolePins (mode, 0) | rolePins (mode, 1);
+}
+
+inline void addWires (WireMask mask, float left, float right, float& outLeft, float& outRight)
+{
+    if (mask & wireHalf (0))
+        outLeft += 0.5f * (left + right);
+    else
+    {
+        if (mask & kWireLL) outLeft += left;
+        if (mask & kWireRL) outLeft += right;
+    }
+    if (mask & wireHalf (1))
+        outRight += 0.5f * (left + right);
+    else
+    {
+        if (mask & kWireLR) outRight += left;
+        if (mask & kWireRR) outRight += right;
+    }
+}
+
 using WireTable = std::array<std::array<WireMask, kGridCells>, kGridCells>;
 
 struct GridBlock
@@ -44,6 +91,7 @@ struct GridBlock
     int16_t effect = -1;
     int8_t slot = -1; // the block's knob parameter bank
     bool bypass = false; // stored but switched off: passes its input through
+    rr_input_mode monoMode = RR_MODE_NONE; // Wet only, after the cable sum. NONE follows the device.
 };
 
 // The chain grid: effect blocks in cells, and plain channel wires between them. Wires may run in any
@@ -59,6 +107,9 @@ struct ChainGraph
     bool occupied (int cell) const; // a fixed cell or an effect
     WireMask route (int from, int to) const;
     bool setRoute (int from, int to, WireMask mask);
+    bool setMonoMode (int cell, rr_input_mode mode);
+    bool setRoleInput (int to, int dest, int from, rr_input_mode mode);
+    int roleSource (int to, int dest) const; // -1: disconnected, -2: multiple sources
     bool connected (int from, int to) const;
     bool canConnect (int from, int to) const;
     // Why this wire cannot hold, or null when it can; the message names the rule for the caller.

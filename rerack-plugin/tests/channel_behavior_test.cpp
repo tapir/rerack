@@ -17,21 +17,25 @@ bool verify (int unit, int index, double hostRate, int variant, const Signal& x,
              const Signal& mean, const Signal& silence)
 {
     const auto& device = getDevice (unit);
-    const auto& effect = device.effects[index];
+    const int native = deviceEffectIndex (unit, index);
+    const auto& effect = device.effects[native];
     const auto context = getEngineContext (unit, hostRate);
     const auto rate = context.sample_rate;
     auto values = engineDefaults (effect);
-    const rr_channels* initial = device.channels (index, values.data(), rate);
+    const rr_channels* initial = device.channels (native, values.data(), rate);
     if (variant >= 0)
     {
         const auto& knob = effect.knobs[variant / 2];
         values[static_cast<std::size_t> (variant / 2)] =
             engineRaw (knob, variant % 2 == 0 ? knob.min : knob.max);
-        if (initial == device.channels (index, values.data(), rate))
+        if (initial == device.channels (native, values.data(), rate))
             return true;
     }
-    const rr_channels& info = *device.channels (index, values.data(), rate);
-    bool ok = ! channelBadge (info).empty();
+    const rr_channels& info = *device.channels (native, values.data(), rate);
+    const bool monoInput = info.layout == RR_INPUT_MONO && info.supportedModes == RR_SINGLE_MODES;
+    const bool stereoInput = info.layout == RR_INPUT_STEREO
+        && info.supportedModes == (RR_MODE_STEREO | RR_SINGLE_MODES | RR_MODE_SWAP);
+    bool ok = (monoInput || stereoInput) && ! channelBadge (info).empty();
     for (int ch = 0; ch < 2; ++ch)
     {
         const WireMask suggested = recommendedRoute (info, ch);
@@ -80,9 +84,7 @@ bool verify (int unit, int index, double hostRate, int variant, const Signal& x,
         case RR_IN_STEREO:
         case RR_IN_ROLES:
         case RR_IN_HYBRID:
-            if (info.layout == RR_INPUT_GENERATOR)
-                ok = ok && same (render (silence, silence));
-            else if (pair.left != silence || pair.right != silence)
+            if (pair.left != silence || pair.right != silence)
                 ok = ok && ! same (render (x, silence)) && ! same (render (silence, y));
             break;
     }

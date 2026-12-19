@@ -341,39 +341,25 @@ cmp -s "$work/untouched.state" "$work/unbanked.state" && fail "The unbanked pres
 cmp -s "$work/factory.state" "$work/unbanked.state" && fail "Both menu paths loaded the same preset"
 
 presets="$bundle/Contents/Resources/presets"
-cp "$presets/DP4 4U - 061 - Vocoder Preset.json" "$work/roles.json"
+for name in 'DP4 1U - 090 - Signal Generator' 'DP4 1U - 099 - No Effect' \
+            'DP4 2U - 085 - Ducker and EQ' 'DP4 2U - 086 - Keyed Expander and EQ' \
+            'DP4 4U - 061 - Vocoder Preset' 'H3500 Bank 6 - 668 - Talking Guitar'; do
+    [ ! -e "$presets/$name.json" ] || fail "$name is still bundled"
+done
 cp "$presets/Intellifex LTD - 081 - Chorus Pan Reverb.json" "$work/wet.json"
-for name in roles wet; do
-    cat > "$work/$name.txt" <<EOF
+cat > "$work/wet.txt" <<EOF
 click 54 18
 wait 500
 key Home
 key Return
 wait 300
 key ctrl+a
-type $work/$name.json
+type $work/wet.json
 key Return
 wait 500
 EOF
-    run "$name"
-    cmp -s "$work/$name.state" "$work/untouched.state" && fail "Could not load $name"
-done
-
-# The carrier takes Left while the modulator keeps Left: LL and LR on the same cable.
-cat > "$work/carrier.txt" <<'EOF'
-click 144 156
-click 498 628
-wait 300
-key Home
-key Down
-key Return
-wait 300
-EOF
-sed 's/click 865 156/click 144 156/' "$work/pins.txt" > "$work/feed.txt"
-run carrier roles
-run feed roles
-cmp -s "$work/carrier.state" "$work/roles.state" && fail "The carrier channel did not change"
-cmp -s "$work/carrier.state" "$work/feed.state" || fail "The carrier edit changed the modulator feed"
+run wet
+cmp -s "$work/wet.state" "$work/untouched.state" && fail "Could not load the mono preset"
 
 cat > "$work/wetleft.txt" <<'EOF'
 click 144 156

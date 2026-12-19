@@ -10,7 +10,7 @@
 static double conversionDelay (int unit, int effect, double deviceRate)
 {
     const auto delay = getDevice (unit).conversionDelay;
-    return delay ? delay (effect, (unsigned) std::lround (deviceRate)) : 0.0;
+    return delay ? delay (deviceEffectIndex (unit, effect), (unsigned) std::lround (deviceRate)) : 0.0;
 }
 
 int getUnitDeviceLatency (int unit, int effect, double hostRate)
@@ -1104,9 +1104,9 @@ bool ChainPlan::Build::prepareIslands()
     {
         Island& island = islands[index];
 
-        // An island driven solely by generators still needs a converter clock, but no feed.
-        if (island.inputs.empty())
-            island.inputs.emplace_back();
+        if (island.inputs.empty() || island.outputs.empty())
+            return false;
+
         for (IslandInput& input : island.inputs)
             input.resampler.prepare (hostRate, island.rate, frames, island.deviceLatency,
                                      converters);
@@ -1114,9 +1114,6 @@ bool ChainPlan::Build::prepareIslands()
         for (IslandOutput& output : island.outputs)
             output.resampler.prepare (hostRate, island.rate, frames, island.deviceLatency,
                                       converters);
-
-        if (island.outputs.empty())
-            return false;
 
         const int maxDeviceFrames = island.inputs[0].resampler.getMaxDeviceFrames();
         for (const int cell : islandCells[index])
@@ -1136,8 +1133,7 @@ bool ChainPlan::Build::prepareIslands()
             block.deviceRate = island.rate;
             block.sleepFloor = getUnitSilence (block.unit);
             block.idleFloor = kIdleFloor;
-            block.sleepAfter = isGenerator (block.unit, block.effect) ? 0
-                              : getBlockSleepFrames (block.unit, block.effect, island.rate);
+            block.sleepAfter = getBlockSleepFrames (block.unit, block.effect, island.rate);
             block.alignPolicy = getAlignPolicy (block.unit, block.effect);
             block.fade.prepare (island.rate, maxDeviceFrames,
                                 (std::size_t) std::lround (block.alignPolicy.fadeSeconds * island.rate));
@@ -1202,9 +1198,7 @@ void ChainPlan::Build::lineUpSources()
             for (const IslandInput& input : island.inputs)
                 island.inputLatency = std::max (island.inputLatency, sourceLatency (input.source));
 
-            island.latency =
-                island.inputLatency
-                + (island.inputs.empty() ? 0 : island.inputs[0].resampler.getLatencySamples());
+            island.latency = island.inputLatency + island.inputs.front().resampler.getLatencySamples();
 
             for (IslandInput& input : island.inputs)
                 input.source.delay = island.inputLatency - sourceLatency (input.source);
@@ -1293,8 +1287,7 @@ void ChainPlan::Build::sizeRest()
                 for (const auto& line : planBlocks[(std::size_t) part.block].dryLines)
                     delays += (long) line.size();
 
-        const int filters =
-            island.inputs.empty() ? 0 : island.inputs[0].resampler.getHistoryFrames();
+        const int filters = island.inputs.front().resampler.getHistoryFrames();
         island.restFrames =
             filters
             + (int) std::ceil ((double) (delays + island.deviceLatency) * hostRate / island.rate)
@@ -1557,9 +1550,6 @@ void ChainPlan::Feed::add (const float* left, const float* right, float* outLeft
 
 void ChainPlan::renderIsland (Island& island, int frames) noexcept
 {
-    if (island.inputs.empty())
-        return;
-
     int deviceFrames = 0;
     const bool restore = island.dry.ready();
     int quiet = frames;

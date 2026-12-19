@@ -260,10 +260,10 @@ void fillEffectMenu (IPopupMenu& menu, int currentUnit, int currentEffect)
 
     menu.AddSeparator();
     menu.AddItem ("By Category", -1, IPopupMenu::Item::kTitle);
-    // Sessions store catalog indices, so group for display without reordering the effects.
     for (const char* family : rr_families)
     {
-        auto* category = folder (menu, family);
+        const char* title = familyLabel (family);
+        auto* category = folder (menu, title);
         for (int unit = 0; unit < kUnitCount; ++unit)
         {
             IPopupMenu* group = nullptr;
@@ -274,7 +274,7 @@ void fillEffectMenu (IPopupMenu& menu, int currentUnit, int currentEffect)
                     continue;
 
                 if (! group)
-                    group = folder (*devices[(std::size_t) unit], family);
+                    group = folder (*devices[(std::size_t) unit], title);
 
                 const int flags = unit == currentUnit && effect == currentEffect
                                       ? IPopupMenu::Item::kChecked
@@ -537,9 +537,7 @@ void VintageDigital::refreshEditor()
     const bool showMaster = editor->cell >= 0 && isFixedCell (editor->cell);
     if (auto* modes = GetUI()->GetControlWithTag (kInputModeTag))
     {
-        const auto* info = wetChannels (editor->cell);
-        const bool show = editor->cell >= 0 && ! isSourceCell (editor->cell)
-                          && (! info || info->layout != RR_INPUT_GENERATOR);
+        const bool show = editor->cell >= 0 && ! isSourceCell (editor->cell);
         if (modes->IsHidden() == show)
             modes->Hide (! show);
         if (show)

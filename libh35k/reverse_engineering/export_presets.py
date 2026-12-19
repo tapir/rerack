@@ -33,7 +33,7 @@ REPO = Path(__file__).resolve().parent.parent
 FIRMWARE = REPO / "reverse_engineering" / "firmware"
 DUMP = REPO / "build" / "default" / "h35k_presets_dump"
 OUTPUT = REPO / "build" / "factory_presets.json"
-CATALOG = REPO.parent / "rerack-plugin" / "build" / "catalog.json"
+CATALOG = REPO.parent / "rerack-plugin" / "build" / "device-catalog.json"
 FIXTURES = REPO / "tests" / "fixtures"
 
 DEVICE = "H3500"
@@ -258,7 +258,7 @@ def held_maxima():
 
 def load_catalog(path):
     if not path.exists():
-        raise ExportError(f"{path} is missing: it is the plugin's effect catalog")
+        raise ExportError(f"{path} is missing: run make catalog in rerack-plugin")
     with path.open(encoding="utf-8") as file:
         catalog = json.load(file)
     for unit in catalog["units"]:

@@ -15,7 +15,7 @@ void testWindows()
         {
             const double rate = getUnitDeviceRate (unit, kRate);
             const int window = getBlockSleepFrames (unit, effect, rate);
-            check (window == device.effects[effect].engine->sleepFrames (rate) && window >= 0,
+            check (window == getEffectInfo (unit, effect).engine->sleepFrames (rate) && window >= 0,
                    "the library supplies the idle window");
         }
     }

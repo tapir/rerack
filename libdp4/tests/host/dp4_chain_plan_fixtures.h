@@ -7,7 +7,8 @@ namespace chain_fixtures
 inline Fixture hall() { return find (kUnitDP4, "dp4_hall_reverb"); }
 inline Fixture dualDelay() { return find (kUnitDP4, "dp4_dual_delay"); }
 inline Fixture splitDelay() { return find (kUnitDP4, "dp4_pitch_shift_2u"); }
-inline Fixture wire() { return find (kUnitDP4, "dp4_no_effect"); }
+inline Fixture parametricEq() { return find (kUnitDP4, "dp4_parametric_eq"); }
+inline constexpr int eqBassGain = 1, eqTrebleGain = 9, eqInputTrim = 10;
 inline Fixture numberedFirst() { return { kUnitDP4, 0 }; }
 inline Fixture numberedSecond() { return { kUnitDP4, 1 }; }
 inline Fixture numberedThird() { return { kUnitDP4, 2 }; }

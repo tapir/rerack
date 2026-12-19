@@ -152,33 +152,6 @@ bool ChainGraph::setMonoMode (int cell, rr_input_mode mode)
     return true;
 }
 
-int ChainGraph::roleSource (int to, int dest) const
-{
-    int source = -1;
-    for (int from = 0; from < kGridCells; ++from)
-        if (route (from, to) & wirePins (dest))
-        {
-            if (source >= 0) return -2;
-            source = from;
-        }
-    return source;
-}
-
-bool ChainGraph::setRoleInput (int to, int dest, int from, rr_input_mode mode)
-{
-    if (! hasEffect (to) || dest < 0 || dest > 1 || (from == -1 ? mode != RR_MODE_NONE
-            : (! rolePins (mode, dest) || ! canConnect (from, to))))
-        return false;
-
-    for (int src = 0; src < kGridCells; ++src)
-    {
-        auto& mask = wires[(std::size_t) src][(std::size_t) to];
-        mask = static_cast<WireMask> (mask & ~wireLane (dest));
-        if (src == from) mask |= rolePins (mode, dest);
-    }
-    return true;
-}
-
 bool ChainGraph::connected (int from, int to) const
 {
     return route (from, to) != 0;
@@ -199,12 +172,8 @@ WireTable ChainGraph::liveRoutes (const std::array<int, kGridCells>& order) cons
     for (const int cell : order)
     {
         const auto from = (std::size_t) cell;
-        if (hasEffect (cell) && ! cells[from].bypass)
-        {
-            const auto& block = cells[from];
-            if (fed[from] || isGenerator (block.unit, block.effect))
-                fed[from] = kWireAll;
-        }
+        if (fed[from] && hasEffect (cell) && ! cells[from].bypass)
+            fed[from] = kWireAll;
         for (std::size_t to = 0; to < kGridCells; ++to)
         {
             const int mask = fed[from] & wires[from][to];
@@ -523,7 +492,7 @@ void ChainGraph::serialize (std::vector<uint8_t>& out) const
         const GridBlock& block = cells[(std::size_t) cell];
         out.push_back ((uint8_t) cell);
         out.push_back ((uint8_t) block.unit);
-        putU16 (out, (uint16_t) block.effect);
+        putU16 (out, (uint16_t) deviceEffectIndex (block.unit, block.effect));
         out.push_back ((uint8_t) block.slot);
         out.push_back (static_cast<uint8_t> (block.monoMode | (block.bypass ? 1 : 0)));
     }
@@ -565,16 +534,18 @@ int ChainGraph::unserialize (const uint8_t* data, std::size_t size)
     {
         int cell = 0;
         int unit = 0;
-        int effect = 0;
+        int deviceIndex = 0;
         int slot = 0;
         int flags = 0;
-        if (! reader.readByte (cell) || ! reader.readByte (unit) || ! reader.readU16 (effect)
+        if (! reader.readByte (cell) || ! reader.readByte (unit) || ! reader.readU16 (deviceIndex)
             || ! reader.readByte (slot) || ! reader.readByte (flags) || cell >= kGridCells
-            || seen[(std::size_t) cell] || ! validEffect (unit, effect)
-            || slot >= kBlockSlots || (version == kLegacyWireVersion && flags > 1)
-            || ! validMonoMode (flags & ~1))
+            || seen[(std::size_t) cell] || slot >= kBlockSlots
+            || (version == kLegacyWireVersion && flags > 1) || ! validMonoMode (flags & ~1))
             return -1;
 
+        const int effect = pluginEffectIndex (unit, deviceIndex);
+        if (effect < 0)
+            return -1;
         seen[(std::size_t) cell] = true;
         graph.cells[(std::size_t) cell] =
             GridBlock { (int8_t) unit, (int16_t) effect, (int8_t) slot, (flags & 1) != 0,

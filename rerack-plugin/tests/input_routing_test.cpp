@@ -97,46 +97,21 @@ void monoWet()
     check (! graph.setMonoMode (target, RR_MODE_SWAP), "a mono selector cannot swap channels");
 }
 
-void roles (int unit, int effect)
+void requireInput()
 {
-    auto graph = ChainGraph::makeDefault();
-    check (graph.insert (target, unit, effect), "insert a block with two roles");
-    graph.setRoute (kInputCell, branch, kWireLR | kWireRL);
-    check (graph.setRoleInput (target, 0, kInputCell, RR_MODE_AVERAGE)
-           && graph.setRoleInput (target, 1, branch, RR_MODE_RIGHT)
-           && graph.roleSource (target, 0) == kInputCell && graph.roleSource (target, 1) == branch,
-           "assign independent feeds to both roles");
-    checkImpulse (graph, 0.125f, 0.5f);
-    roundTrip (graph);
-    graph.setRoleInput (target, 1, kInputCell, RR_MODE_LEFT);
-    check (! graph.connected (branch, target) && graph.route (kInputCell, target) == (wireLane (0) | kWireLR),
-           "one cable can carry average and left without crosstalk");
-    checkImpulse (graph, 0.125f, 0.5f);
-    graph.setRoute (target, branch, kWireStereo);
-    const auto before = graph;
-    check (! graph.setRoleInput (target, 0, branch, RR_MODE_LEFT) && graph == before,
-           "a rejected loop leaves both roles untouched");
-    check (graph.setRoleInput (target, 0, -1, RR_MODE_NONE) && graph.roleSource (target, 0) == -1
-           && graph.route (kInputCell, target) == kWireLR, "disconnect one role only");
-}
-
-void generator (int unit, int effect)
-{
-    ChainGraph graph;
-    check (graph.place (target, unit, effect), "place a generator");
-    graph.toggleCable (target, kOutputCell);
-    check (graph.onSignalPath (target), "a generator needs only an output cable");
-    int delay;
-    const auto wet = render (graph, 100, delay);
-    check (std::any_of (wet.left.begin(), wet.left.end(), [] (float x) { return x != 0; }),
-           "standalone generator produces audio");
-    checkImpulse (graph, 0, 0);
-    graph.toggleCable (kInputCell, target);
-    checkImpulse (graph, 0.5f, -0.25f);
-    graph.setBypass (target, true);
-    checkImpulse (graph, 0.5f, -0.25f);
-    graph.toggleCable (kInputCell, target);
-    check (! graph.onSignalPath (target), "bypassed generator with no input is silent");
+    int count = 0;
+    for (int unit = 0; unit < kUnitCount; ++unit)
+        for (int effect = 0; effect < getEffectCount (unit); ++effect)
+        {
+            ChainGraph graph;
+            check (graph.place (target, unit, effect), "place an effect");
+            graph.toggleCable (target, kOutputCell);
+            check (! graph.onSignalPath (target), "no effect generates audio without an input");
+            graph.toggleCable (kInputCell, target);
+            check (graph.onSignalPath (target), "an input completes the signal path");
+            ++count;
+        }
+    check (count == 112, "all 112 plugin effects require audio input");
 }
 } // namespace
 
@@ -144,24 +119,7 @@ int main()
 {
     cables();
     monoWet();
-    bool sawRoles = false, sawGenerator = false;
-    for (int unit = 0; unit < kUnitCount; ++unit)
-        for (int effect = 0; effect < getEffectCount (unit); ++effect)
-        {
-            const auto rate = getEngineContext (unit, 48000).sample_rate;
-            const auto layout = getDevice (unit).channels (effect, nullptr, rate)->layout;
-            if (layout == RR_INPUT_SPECIALIZED)
-            {
-                roles (unit, effect);
-                sawRoles = true;
-            }
-            if (layout == RR_INPUT_GENERATOR)
-            {
-                generator (unit, effect);
-                sawGenerator = true;
-            }
-        }
-    check (sawRoles && sawGenerator, "covered specialized and generator inputs");
+    requireInput();
     std::printf ("input_routing_test: %d failures\n", failures);
     return failures != 0;
 }

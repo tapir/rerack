@@ -1,5 +1,3 @@
-// Writes the plugin's effect catalog as JSON, for the effect libraries' preset exporters and the
-// factory preset importer: export_catalog PATH. `make catalog` writes build/catalog.json.
 #include "EffectCatalog.h"
 
 #include <nlohmann/json.hpp>
@@ -9,9 +7,10 @@
 
 int main (int argc, char** argv)
 {
-    if (argc != 2)
+    const bool devices = argc == 3 && std::string_view (argv[2]) == "--devices";
+    if (argc != 2 && ! devices)
     {
-        std::fprintf (stderr, "usage: %s PATH\n", argv[0]);
+        std::fprintf (stderr, "usage: %s PATH [--devices]\n", argv[0]);
         return 2;
     }
 
@@ -21,9 +20,13 @@ int main (int argc, char** argv)
     for (int unit = 0; unit < kUnitCount; ++unit)
     {
         Json effects = Json::array();
-        for (int effect = 0; effect < getEffectCount (unit); ++effect)
+        const auto& device = getDevice (unit);
+        for (int index = 0; index < device.effectCount; ++index)
         {
-            const EffectInfo& info = getEffectInfo (unit, effect);
+            const bool available = pluginEffectIndex (unit, index) >= 0;
+            if (! devices && ! available)
+                continue;
+            const EffectInfo& info = device.effects[index];
 
             Json knobs = Json::array();
             for (int knob = 0; knob < info.knobCount; ++knob)
@@ -43,7 +46,9 @@ int main (int argc, char** argv)
             Json entry = Json::object();
             entry["key"] = info.key;
             entry["name"] = info.name;
-            entry["family"] = info.family;
+            entry["family"] = devices ? info.family : familyLabel (info.family);
+            if (devices)
+                entry["plugin"] = available;
             entry["knobs"] = knobs;
             effects.push_back (entry);
         }

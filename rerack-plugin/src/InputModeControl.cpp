@@ -22,15 +22,6 @@ const IColor kConnectFill (255, 28, 46, 58);
 const IColor kConnectHover (255, 36, 65, 82);
 const IColor kPlus (255, 18, 30, 38);
 
-rr_input_mode roleMode (const rr_channels& info, WireMask mask, int dest)
-{
-    const auto pins = mask & wireLane (dest);
-    for (const auto& mode : kInputModes)
-        if ((info.supportedModes & mode.id) && pins && rolePins (mode.id, dest) == pins)
-            return mode.id;
-    return RR_MODE_NONE;
-}
-
 std::string fitText (IGraphics& graphics, const IText& text, const std::string& str, float width)
 {
     IRECT measured;
@@ -116,14 +107,13 @@ std::vector<InputModeControl::Field> InputModeControl::fields() const
 {
     const int to = grid.handlers.selected();
     const auto& info = grid.inputs (to);
-    if (to < 0 || isSourceCell (to) || info.layout == RR_INPUT_GENERATOR)
+    if (to < 0 || isSourceCell (to))
         return {};
 
     const auto& graph = grid.handlers.graph();
     const auto row = mRECT.GetPadded (0.f, -2.f, 0.f, -2.f);
     const int from = grid.inputSource (to);
-    const bool roles = info.layout == RR_INPUT_SPECIALIZED;
-    if (from < 0 && ! roles)
+    if (from < 0)
         return { { Action::connect, row, "Connect input", "Choose a source for " + cellTitle (graph, to) } };
 
     std::vector<Field> result;
@@ -138,61 +128,37 @@ std::vector<InputModeControl::Field> InputModeControl::fields() const
                 custom = true;
         }
 
-    if (roles)
+    const bool mono = info.layout == RR_INPUT_MONO;
+    const auto mask = graph.route (from, to);
+    const auto current = mono ? effectiveMonoMode (info, graph.cells[(std::size_t) to].monoMode)
+                              : inputMode (mask) ? inputMode (mask)->id : RR_MODE_NONE;
+    if (! mono)
+        custom = ! (info.supportedModes & current);
+    const bool multi = count > 1;
+    const auto title = mono && multi ? std::to_string (count) + " cables" : cellTitle (graph, from);
+    result.push_back ({ Action::source, { row.L + 66.f, row.T, row.L + 196.f, row.B },
+                        mono ? "Wet from" : "Input from",
+                        mono ? "Select the wet channel after all incoming cables are mixed."
+                             : multi ? "Choose which incoming cable to edit." : title,
+                        title, RR_MODE_NONE, false, ! mono && multi });
+    int modes = 0;
+    for (const auto& mode : kInputModes)
+        modes += (info.supportedModes & mode.id) != 0;
+    float x = row.L + 206.f;
+    const float width = (row.W() - 318.f) / static_cast<float> (std::max (1, modes));
+    for (const auto& mode : kInputModes)
     {
-        for (int dest = 0; dest < 2; ++dest)
-        {
-            const std::string role = channelRole (dest ? info.right : info.left);
-            const int src = graph.roleSource (to, dest);
-            const auto mask = graph.route (src, to);
-            const auto mode = roleMode (info, mask, dest);
-            const auto* selected = inputMode (modePins (mode));
-            const auto title = src == -2 ? "Multiple" : src < 0 ? "Choose..." : cellTitle (graph, src);
-            const char* channel = selected ? selected->label (true) : src == -1 ? "None"
-                                  : (mask & wireLane (dest)) == wirePins (dest) ? "Sum L+R" : "Custom";
-            custom |= src == -2 || (src >= 0 && ! selected);
-            const float x = row.L + (dest ? 268.f : 0.f);
-            result.push_back ({ Action::roleSource, { x + 64.f, row.T, x + 178.f, row.B }, role,
-                                "Replace the " + role + " feed without changing the other input.", title, dest });
-            result.push_back ({ Action::roleMode, { x + 182.f, row.T, x + 256.f, row.B }, role + " channel",
-                                src >= 0 ? "Select the source channel for " + role + "."
-                                         : "Choose one source first.", channel, dest, mode, false, src >= 0 });
-        }
-    }
-    else
-    {
-        const bool mono = info.layout == RR_INPUT_MONO;
-        const auto mask = graph.route (from, to);
-        const auto current = mono ? effectiveMonoMode (info, graph.cells[(std::size_t) to].monoMode)
-                                  : inputMode (mask) ? inputMode (mask)->id : RR_MODE_NONE;
-        if (! mono)
-            custom = ! (info.supportedModes & current);
-        const bool multi = count > 1;
-        const auto title = mono && multi ? std::to_string (count) + " cables" : cellTitle (graph, from);
-        result.push_back ({ Action::source, { row.L + 66.f, row.T, row.L + 196.f, row.B },
-                            mono ? "Wet from" : "Input from",
-                            mono ? "Select the wet channel after all incoming cables are mixed."
-                                 : multi ? "Choose which incoming cable to edit." : title,
-                            title, -1, RR_MODE_NONE, false, ! mono && multi });
-        int modes = 0;
-        for (const auto& mode : kInputModes)
-            modes += (info.supportedModes & mode.id) != 0;
-        float x = row.L + 206.f;
-        const float width = (row.W() - 318.f) / static_cast<float> (std::max (1, modes));
-        for (const auto& mode : kInputModes)
-        {
-            if (! (info.supportedModes & mode.id)) continue;
-            const auto help = std::string (mode.description)
-                              + (mono ? " Wet only. Dry and bypass are unchanged."
-                                      : " Applies to both inputs, including dry and bypass.");
-            result.push_back ({ Action::mode, { x, row.T, x + width - 3.f, row.B }, mode.label (mono),
-                                help, {}, -1, mode.id, current == mode.id });
-            x += width;
-        }
+        if (! (info.supportedModes & mode.id)) continue;
+        const auto help = std::string (mode.description)
+                          + (mono ? " Wet only. Dry and bypass are unchanged."
+                                  : " Applies to both inputs, including dry and bypass.");
+        result.push_back ({ Action::mode, { x, row.T, x + width - 3.f, row.B }, mode.label (mono),
+                            help, {}, mode.id, current == mode.id });
+        x += width;
     }
     if (count)
         result.push_back ({ Action::advanced, row.GetFromRight (104.f), custom ? "Custom..." : "Advanced...",
-                            "Edit individual cable pins, including dry and bypass.", {}, -1, RR_MODE_NONE, custom });
+                            "Edit individual cable pins, including dry and bypass.", {}, RR_MODE_NONE, custom });
     return result;
 }
 
@@ -209,11 +175,8 @@ void InputModeControl::Draw (IGraphics& graphics)
             drawButton (graphics, rect, field.label.c_str(), field.selected, hovered);
         else
         {
-            if (field.action != Action::roleMode)
-            {
-                const IRECT label (rect.L - 64.f, rect.T, rect.L - 2.f, rect.B);
-                graphics.DrawText (IText (12.f, kLabelText).WithAlign (EAlign::Near), field.label.c_str(), label);
-            }
+            const IRECT label (rect.L - 64.f, rect.T, rect.L - 2.f, rect.B);
+            graphics.DrawText (IText (12.f, kLabelText).WithAlign (EAlign::Near), field.label.c_str(), label);
             drawSource (graphics, rect, field.value, field.interactive, hovered);
         }
     }
@@ -222,43 +185,14 @@ void InputModeControl::Draw (IGraphics& graphics)
 void InputModeControl::choose (const Field& field, int to, int step)
 {
     const auto& graph = grid.handlers.graph();
-    const auto& info = grid.inputs (to);
-    const int dest = field.dest;
-    const bool channel = field.action == Action::roleMode;
-    const int src = dest < 0 ? grid.inputSource (to) : graph.roleSource (to, dest);
-    const auto apply = [this, to, dest, src, action = field.action] (int tag) {
+    const int src = grid.inputSource (to);
+    const auto apply = [this, to, action = field.action] (int tag) {
         if (to != grid.handlers.selected()) return;
-        ChainGraph next = grid.handlers.graph();
-        if (dest < 0)
-        {
-            if (! next.connected (tag, to)) return;
-            if (action == Action::advanced)
-                grid.openPatch (tag, to);
-            else
-                grid.selectInput (tag, to);
-            return;
-        }
-        const auto& current = grid.inputs (to);
-        if (current.layout != RR_INPUT_SPECIALIZED || next.roleSource (to, dest) != src) return;
-        int source = src;
-        auto mode = RR_MODE_NONE;
-        if (action == Action::roleMode)
-            mode = static_cast<rr_input_mode> (tag);
+        if (! grid.handlers.graph().connected (tag, to)) return;
+        if (action == Action::advanced)
+            grid.openPatch (tag, to);
         else
-        {
-            source = tag == kGridCells ? -1 : tag;
-            if (source == src) return;
-            if (source >= 0)
-            {
-                mode = roleMode (current, next.route (src, to), dest);
-                if (mode == RR_MODE_NONE)
-                    mode = roleMode (current, modePins (current.defaultMode), dest);
-            }
-        }
-        if (source >= 0 && ! (current.supportedModes & mode)) return;
-        if (next.setRoleInput (to, dest, source, mode) && next != grid.handlers.graph()
-            && grid.handlers.commit (next))
-            grid.selectInput (source, to);
+            grid.selectInput (tag, to);
     };
 
     menu.Clear();
@@ -270,26 +204,11 @@ void InputModeControl::choose (const Field& field, int to, int step)
         const int flags = checked ? IPopupMenu::Item::kChecked : IPopupMenu::Item::kNoFlags;
         menu.AddItem (new IPopupMenu::Item (title.c_str(), flags, tag));
     };
-    if (channel)
+    for (int cell = 0; cell < kGridCells; ++cell)
     {
-        for (const auto& mode : kInputModes)
-            if ((info.supportedModes & mode.id) && rolePins (mode.id, dest))
-                add (mode.label (true), mode.id, mode.id == field.mode);
-    }
-    else
-    {
-        for (int cell = 0; cell < kGridCells; ++cell)
-        {
-            if (dest < 0 ? ! graph.connected (cell, to)
-                         : (! graph.occupied (cell) && ! grid.hasCables (cell)) || ! graph.canConnect (cell, to))
-                continue;
-            add (cellTitle (graph, cell), cell, cell == src);
-        }
-        if (dest >= 0)
-        {
-            menu.AddSeparator();
-            add ("Disconnect", kGridCells, src == -1);
-        }
+        if (! graph.connected (cell, to))
+            continue;
+        add (cellTitle (graph, cell), cell, cell == src);
     }
     if (choices.empty()) return;
     if (step)

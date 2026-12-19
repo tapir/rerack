@@ -629,6 +629,38 @@ void testSerialization()
            "an empty graph round trips");
 }
 
+void testDeviceIndices()
+{
+    const int cell = cellIndex (1, 1);
+    for (int unit = 0; unit < kUnitCount; ++unit)
+    {
+        const auto& device = getDevice (unit);
+        for (int id = 0; id < device.effectCount; ++id)
+        {
+            const std::string_view key = device.effects[id].key;
+            const int effect = findEffect (unit, key);
+            const std::vector<uint8_t> bytes { 0xff, 6, 1, (uint8_t) cell, (uint8_t) unit,
+                                               (uint8_t) id, (uint8_t) (id >> 8), 0, 0, 0, 0 };
+            auto graph = ChainGraph::makeDefault();
+            const int read = graph.unserialize (bytes.data(), bytes.size());
+            if (key == "dp4_vocoder" || key == "dp4_ring_modulator" || key == "dp4_keyed_expander"
+                || key == "dp4_ducker_gate" || key == "dp4_sine_noise_gen" || key == "dp4_no_effect"
+                || key == "h35k_vocoder")
+            {
+                check (effect < 0 && read < 0 && graph == ChainGraph::makeDefault(),
+                       "a removed key or saved index cannot recall another effect");
+                continue;
+            }
+            check (read == (int) bytes.size() && graph.cells[cell].effect == effect
+                       && &getEffectInfo (unit, effect) == &device.effects[id],
+                   "each saved device index restores the original effect");
+            std::vector<uint8_t> saved;
+            graph.serialize (saved);
+            check (saved == bytes, "the device index is preserved on save");
+        }
+    }
+}
+
 void testUnserializeRejects()
 {
     std::vector<uint8_t> bytes;
@@ -770,6 +802,7 @@ int main()
 
     std::printf ("Serialization\n");
     testSerialization();
+    testDeviceIndices();
     testUnserializeRejects();
 
     std::printf ("%s\n", failures == 0 ? "chain_graph_test: PASS" : "chain_graph_test: FAIL");

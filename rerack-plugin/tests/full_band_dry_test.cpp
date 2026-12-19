@@ -173,7 +173,6 @@ const Block kReverb = chain_fixtures::reverb();
 const Block kRoom = chain_fixtures::room();
 const Block kChorus = chain_fixtures::chorus();
 const Block kSplitDelay = chain_fixtures::splitDelay();
-const Block kWire = chain_fixtures::wire();
 
 const Block kCases[] = { kHall, kReverb, kShifter };
 
@@ -925,11 +924,16 @@ void testDryAutomation()
 
 void testMixMove()
 {
-    // A wire for an effect, so the move from its output to the dry is one tone into another.
-    const int wire = kWire.effect;
+    const Block eq = chain_fixtures::parametricEq();
     Rig rig;
-    check (rig.prepare (chain (kWire.unit, wire, 1), 48000.0, kMaxBlock),
+    check (rig.prepare (chain (eq.unit, eq.effect, 1), 48000.0, kMaxBlock),
            "the mix move plan prepares");
+    // A flat, attenuated wet tone leaves headroom for the equal-power mix with its dry copy.
+    auto& eqBlock = rig.plan.blocks().front();
+    eqBlock.values[chain_fixtures::eqBassGain] = 0;
+    eqBlock.values[chain_fixtures::eqTrebleGain] = 0;
+    eqBlock.values[chain_fixtures::eqInputTrim] = -12;
+    eqBlock.updateKnobs (false);
     rig.setStrips (100.0);
 
     Tones tones (48000.0, 20000.0);

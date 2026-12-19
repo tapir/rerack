@@ -506,7 +506,7 @@ void KnobPanel::Draw (IGraphics& graphics)
                        IRECT (tile.L + 6.f, tile.T + 8.f, tile.R - 6.f, tile.T + 26.f));
 
     graphics.DrawMultiLineText (IText (14.f, kText).WithAlign (EAlign::Center).WithVAlign (EVAlign::Middle),
-                                selected.info->family,
+                                familyLabel (selected.info->family),
                                 IRECT (tile.L + 6.f, tile.T + 24.f, tile.R - 6.f, typeRect().T - 4.f));
     drawFolder (graphics, typeRect(), selected.info->name);
 

@@ -40,7 +40,8 @@ EngineContext getEngineContext (int unit, double hostRate);
 int findUnit (std::string_view name);
 int getEffectCount (int unit);
 bool validEffect (int unit, int effect);
-bool isGenerator (int unit, int effect);
+int deviceEffectIndex (int unit, int effect);
+int pluginEffectIndex (int unit, int deviceIndex);
 int findEffect (int unit, std::string_view key);
 const EffectInfo& getEffectInfo (int unit, int index);
 std::unique_ptr<IEngine> createEffectEngine (int unit, int index);
@@ -50,7 +51,7 @@ inline rr_input_mode effectiveMonoMode (const rr_channels& info, rr_input_mode r
     return (info.supportedModes & requested) ? requested : info.defaultMode;
 }
 
-const char* channelRole (rr_channel_role role, bool compact = false);
+const char* familyLabel (const char* family);
 std::string channelBadge (const rr_channels& info);
 WireMask recommendedRoute (const rr_channels& info, int sourceCh);
 

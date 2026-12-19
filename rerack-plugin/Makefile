@@ -5,8 +5,7 @@
 #   make test-asan       the tests again under ASan and UBSan
 #   make test-plugin     the VST3 processor and editor in headless hosts under ASan
 #   make vst3shot        that host, build/tools/vst3shot (see tools/vst3shot/README.md)
-#   make catalog         write build/catalog.json, the effect catalog the libraries' preset
-#                        exporters read
+#   make catalog         write the plugin and full device catalogs
 #   make factory-presets regenerate library banks under build/factory-presets for comparison
 #   make install         copy the bundle into VST3_DIR (~/.vst3), replacing an older copy
 #   make clean           remove build/
@@ -244,6 +243,7 @@ VST3SHOT_WARNINGS := -Wno-deprecated-declarations
 UPGRADE_PRESETS := $(BUILD)/tools/upgrade_presets
 EXPORT_CATALOG := $(BUILD)/tools/export_catalog
 CATALOG_JSON := $(BUILD)/catalog.json
+DEVICE_CATALOG := $(BUILD)/device-catalog.json
 CATALOG_TEST_OBJS := $(addprefix $(BUILD)/obj/test/,$(addsuffix .o,$(basename $(CATALOG_SOURCES))))
 CHAIN_TEST_OBJS := $(addprefix $(BUILD)/obj/test/,$(addsuffix .o,$(basename $(CHAIN_SOURCES) $(PRESET_SOURCES))))
 
@@ -307,13 +307,16 @@ test-plugin: $(VST3SHOT) $(HOST_TEST)
 
 # Regenerate one library in its own folder:
 # make factory-presets PRESET_EXPORTS=/tmp/factory_presets.json PRESETS_DIR=build/one-bank
-catalog: $(CATALOG_JSON)
+catalog: $(CATALOG_JSON) $(DEVICE_CATALOG)
 
 $(CATALOG_JSON): $(EXPORT_CATALOG)
 	$(EXPORT_CATALOG) $@
 
-factory-presets: $(CATALOG_JSON) $(UPGRADE_PRESETS)
-	python3 tools/import_factory_presets.py --catalog $(CATALOG_JSON) \
+$(DEVICE_CATALOG): $(EXPORT_CATALOG)
+	$(EXPORT_CATALOG) $@ --devices
+
+factory-presets: $(DEVICE_CATALOG) $(UPGRADE_PRESETS)
+	python3 tools/import_factory_presets.py --catalog $(DEVICE_CATALOG) \
 	  --out $(PRESETS_DIR) $(PRESET_EXPORTS)
 	$(UPGRADE_PRESETS) $(PRESETS_DIR)
 
@@ -342,13 +345,13 @@ $(PLUGIN_TTF): | $(SDK_STAMPS)
 	@mkdir -p $(@D)
 	cp -f $(FONT_SOURCE) $@
 
-# Factory filenames contain spaces, so expand the globs in the shell, not Make.
 .PHONY: stage-presets
-stage-presets:
+stage-presets: $(DEVICE_CATALOG)
 	rm -rf $(BUNDLE_PRESETS)
 	mkdir -p $(BUNDLE_PRESETS)
 ifneq ($(strip $(PRESET_ROOTS)),)
-	cp $(addsuffix /*.json,$(PRESET_ROOTS)) $(BUNDLE_PRESETS)/
+	python3 tools/import_factory_presets.py --stage --catalog $(DEVICE_CATALOG) \
+	  --out $(BUNDLE_PRESETS) $(PRESET_ROOTS)
 endif
 
 $(TESTS) $(ASAN_TESTS): | stage-presets

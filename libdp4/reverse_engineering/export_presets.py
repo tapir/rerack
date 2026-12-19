@@ -22,7 +22,7 @@ LIB_ROOT = RE_ROOT.parent
 FIRMWARE = RE_ROOT / "firmware"
 TESTS = LIB_ROOT / "tests"
 SOURCES = LIB_ROOT / "src"
-DEFAULT_CATALOG = LIB_ROOT.parent / "rerack-plugin" / "build" / "catalog.json"
+DEFAULT_CATALOG = LIB_ROOT.parent / "rerack-plugin" / "build" / "device-catalog.json"
 DEFAULT_OUTPUT = LIB_ROOT / "build" / "factory_presets.json"
 DEFAULT_DUMP = LIB_ROOT / "build" / "harness" / "factory_preset_dump"
 
@@ -127,9 +127,7 @@ def read_preset_class(fw, index, alternate):
 
 def read_catalog(path):
     if not path.is_file():
-        raise SystemExit(
-            f"{path} is missing: the export needs the plugin's effect catalog"
-        )
+        raise SystemExit(f"{path} is missing: run make catalog in rerack-plugin")
     catalog = json.loads(path.read_text(encoding="utf-8"))
     unit = next((item for item in catalog["units"] if item.get("unit") == DEVICE), None)
     if unit is None:

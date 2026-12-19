@@ -270,8 +270,7 @@ void checkWetTiming (const EngineContext& context, int index, IEngine& engine)
 {
     const EffectInfo& info = getEffectInfo (kUnitDP4, index);
     const std::string name = moduleOf (info);
-    if (name != "parametric_eq" && name != "vocoder" && name != "deesser"
-        && name != "ducker_gate" && name != "keyed_expander" && name != "expander"
+    if (name != "parametric_eq" && name != "deesser" && name != "expander"
         && name != "inverse_expander")
         return;
 
@@ -411,15 +410,11 @@ int main()
     // The DP/4 engines run at the device rate and read nothing from the shared context.
     EngineContext context {};
 
-    check (getEffectCount (kUnitDP4) == 49, "catalog", "forty-nine effects");
-
-    // A block's effect is its catalog index in the graph blob and in a released build's selector
-    // parameter, so an effect is only ever appended. These indexes pin that.
-    check (std::strcmp (getEffectInfo (kUnitDP4, 0).key, "dp4_hall_reverb") == 0
-               && std::strcmp (getEffectInfo (kUnitDP4, 12).key, "dp4_ddl_2u") == 0
-               && std::strcmp (getEffectInfo (kUnitDP4, 47).key, "dp4_octave_divider") == 0
-               && std::strcmp (getEffectInfo (kUnitDP4, 48).key, "dp4_no_effect") == 0,
-           "catalog", "No Effect is appended after every released effect");
+    check (getEffectCount (kUnitDP4) == 43, "catalog", "forty-three effects");
+    check (deviceEffectIndex (kUnitDP4, findEffect (kUnitDP4, "dp4_hall_reverb")) == 0
+               && deviceEffectIndex (kUnitDP4, findEffect (kUnitDP4, "dp4_ddl_2u")) == 12
+               && deviceEffectIndex (kUnitDP4, findEffect (kUnitDP4, "dp4_octave_divider")) == 47,
+           "catalog", "released effects retain their device indices");
     check (createEffectEngine (kUnitDP4, -1) == nullptr
                && createEffectEngine (kUnitDP4, getEffectCount (kUnitDP4)) == nullptr,
            "catalog", "no engine outside the catalog");
@@ -428,19 +423,9 @@ int main()
                       == &getEffectInfo (kUnitDP4, getEffectCount (kUnitDP4) - 1),
            "catalog", "an index outside the catalog clamps to its ends");
 
-    const auto inputs = [&] (const char* key) {
-        return getDevice (kUnitDP4).channels (findEffect (kUnitDP4, key), nullptr, context.sample_rate);
-    };
-    const auto roles = [&] (const char* key, rr_channel_role left, rr_channel_role right) {
-        const auto* pins = inputs (key);
-        check (pins && pins->layout == RR_INPUT_SPECIALIZED && pins->left == left && pins->right == right,
-               key, "specialized inputs in hardware order");
-    };
-    roles ("dp4_vocoder", RR_CH_MODULATOR, RR_CH_CARRIER);
-    roles ("dp4_ring_modulator", RR_CH_CARRIER, RR_CH_MODULATOR);
-    roles ("dp4_keyed_expander", RR_CH_AUDIO, RR_CH_KEY);
-    roles ("dp4_ducker_gate", RR_CH_AUDIO, RR_CH_KEY);
-    const auto* panner = inputs ("dp4_eq_panner_ddl");
+    const int pannerIndex = findEffect (kUnitDP4, "dp4_eq_panner_ddl");
+    const auto* panner = getDevice (kUnitDP4).channels (deviceEffectIndex (kUnitDP4, pannerIndex),
+                                                       nullptr, context.sample_rate);
     check (panner && panner->input == RR_IN_STEREO, "dp4_eq_panner_ddl", "separate EQ paths before panning");
 
     std::vector<std::string> keys;
@@ -462,11 +447,8 @@ int main()
         if (info.family)
             families.insert (info.family);
 
-        const bool silent = std::strcmp (moduleOf (info), "no_effect") == 0
-                            || std::strcmp (moduleOf (info), "sine_noise_gen") == 0;
-        const bool skew = std::strcmp (moduleOf (info), "pitch_shift_2u") == 0
-                          || std::strcmp (moduleOf (info), "vocoder") == 0;
-        check ((silent ? info.deviceLatency[0] == 0 : info.deviceLatency[0] >= 1)
+        const bool skew = std::strcmp (moduleOf (info), "pitch_shift_2u") == 0;
+        check (info.deviceLatency[0] >= 1
                    && info.deviceLatency[1] == info.deviceLatency[0] + (skew ? 1 : 0),
                info.key, "accounts for the wet serial window on each channel");
         check (kindsHold (info), info.key, "choices cover their window and only Int knobs are free");
@@ -524,8 +506,8 @@ int main()
 
     check (families == std::set<std::string> { RR_FAMILY_DYNAMICS, RR_FAMILY_EQ, RR_FAMILY_DRIVE,
                                               RR_FAMILY_PITCH, RR_FAMILY_MODULATION, RR_FAMILY_DELAY,
-                                              RR_FAMILY_REVERB, RR_FAMILY_SYNTH, RR_FAMILY_UTILITY },
-           "catalog", "nine families group the effects");
+                                              RR_FAMILY_REVERB },
+           "catalog", "seven families group the effects");
 
     tempoTests (context);
 

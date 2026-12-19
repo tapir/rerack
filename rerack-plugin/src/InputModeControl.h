@@ -19,7 +19,7 @@ public:
     bool OnAccessibleAction (ig::EAccessibleAction action, int nodeIdx, double value) override;
 
 private:
-    enum class Action { connect, source, mode, roleSource, roleMode, advanced };
+    enum class Action { connect, source, mode, advanced };
     struct Field
     {
         Action action;
@@ -27,7 +27,6 @@ private:
         std::string label;
         std::string help;
         std::string value {};
-        int dest = -1;
         rr_input_mode mode = RR_MODE_NONE;
         bool selected = false;
         bool interactive = true;

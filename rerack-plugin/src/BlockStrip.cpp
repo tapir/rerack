@@ -23,7 +23,7 @@ double dbGain (double db)
 rr_blend nativeBlend (int unit, int effect, const int* values)
 {
     rr_blend blend {};
-    if (! getDevice (unit).blend (effect, values, &blend))
+    if (! getDevice (unit).blend (deviceEffectIndex (unit, effect), values, &blend))
         blend.wet = 1.0;
     return blend;
 }

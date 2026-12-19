@@ -6,12 +6,10 @@
 
 """Write the plugin's factory preset files from the linked libraries' exports.
 
-`make factory-presets` runs this. Each export (``../libX/build/factory_presets.json``) names
-its device, firmware and presets; every preset becomes one file directly under
-``<out>/`` with the device's blocks on the plugin's 4 x 10 grid, its signal flow
-as cables, and the notes the export supplies.
+`make factory-presets` converts the device exports to the plugin grid. `make stage-presets`
+copies the checked-in banks unchanged. Both omit presets requiring unavailable effects.
 
-Usage: python3 tools/import_factory_presets.py [--catalog PATH] [--out DIR] INPUT...
+Usage: python3 tools/import_factory_presets.py [--stage] [--catalog PATH] [--out DIR] INPUT...
 
 Standard library only.
 """
@@ -65,12 +63,41 @@ def cell_column(cell):
 
 def load_catalog(path):
     if not path.exists():
-        fail(path, "no catalog; the plugin's build/catalog.json is required")
+        fail(path, "no device catalog; run make catalog")
     data = json.loads(path.read_text())
     units = {}
     for unit in data["units"]:
+        if any("plugin" not in effect for effect in unit["effects"]):
+            fail(path, "expected the full device catalog (device-catalog.json)")
         units[unit["unit"]] = {effect["key"]: effect for effect in unit["effects"]}
     return units
+
+
+def available(blocks, catalog, where, device=None):
+    # Dropping individual blocks could change signal levels even for a No Effect block.
+    supported = True
+    for block in blocks:
+        unit = device if device is not None else block["unit"]
+        key = block["effect"]
+        effect = catalog.get(unit, {}).get(key)
+        if effect is None:
+            fail(where, f"unknown {unit} effect {key!r}")
+        if not effect["plugin"]:
+            supported = False
+    return supported
+
+
+def stage_presets(root, catalog, folder, names):
+    files = []
+    for path in sorted(root.glob("*.json")):
+        data = path.read_bytes()
+        if not available(json.loads(data)["blocks"], catalog, path):
+            continue
+        if path.name.casefold() in names:
+            fail(path, "duplicate factory preset filename")
+        names.add(path.name.casefold())
+        files.append((folder / path.name, data))
+    return files
 
 
 def build_knobs(effect, values, where):
@@ -470,13 +497,12 @@ def import_export(export, path, catalog, folder, names):
     for preset in presets:
         where = f"{path} preset {preset['id']!r} ({preset['name']})"
 
+        if not available(preset["blocks"], catalog, where, unit_name):
+            stats["unavailable"] += 1
+            continue
         knobs = {}
         for block in preset["blocks"]:
-            effect = catalog[unit_name].get(block["effect"])
-            if effect is None:
-                fail(
-                    where, f"{block['id']} names the unknown effect {block['effect']!r}"
-                )
+            effect = catalog[unit_name][block["effect"]]
             knobs[block["id"]], missing = build_knobs(
                 effect, block.get("knobs") or {}, where
             )
@@ -494,7 +520,7 @@ def import_export(export, path, catalog, folder, names):
 
         text = json.dumps(doc, indent=2) + "\n"
         validate(json.loads(text), catalog, unit_name, file)
-        files.append((file, text))
+        files.append((file, text.encode("utf-8")))
 
         stats["presets"] += 1
         stats["blocks"] += len(preset["blocks"])
@@ -561,6 +587,7 @@ def print_summary(unit_name, folder, stats):
     )
     print(f"{unit_name}: {line} -> {folder}")
     for count, what in (
+        (stats["unavailable"], "presets omitted for unavailable effects"),
         (stats["silent_blocks"], "blocks no cable feeds"),
         (stats["idle_blocks"], "blocks that reach no output"),
         (stats["knobs_missing"], "knobs taken from the catalog default"),
@@ -575,13 +602,14 @@ def main(argv=None):
         description="Write the plugin's factory preset files from the libraries' exports."
     )
     parser.add_argument(
-        "inputs", nargs="+", type=Path, help="factory_presets.json per device"
+        "inputs", nargs="+", type=Path, help="device exports or, with --stage, preset folders"
     )
+    parser.add_argument("--stage", action="store_true", help="copy checked-in presets")
     parser.add_argument(
         "--catalog",
         type=Path,
-        default=Path("build/catalog.json"),
-        help="the plugin's effect catalog (default: build/catalog.json)",
+        default=Path("build/device-catalog.json"),
+        help="full device catalog (default: build/device-catalog.json)",
     )
     parser.add_argument(
         "--out",
@@ -596,8 +624,11 @@ def main(argv=None):
     try:
         catalog = load_catalog(args.catalog)
         for path in args.inputs:
-            export = json.loads(path.read_text())
-            files.extend(import_export(export, path, catalog, args.out, names))
+            if args.stage:
+                files.extend(stage_presets(path, catalog, args.out, names))
+            else:
+                export = json.loads(path.read_text())
+                files.extend(import_export(export, path, catalog, args.out, names))
 
         expected = {file for file, _ in files}
         stale = sorted(set(args.out.glob("*.json")) - expected)
@@ -606,8 +637,8 @@ def main(argv=None):
 
         args.out.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(dir=args.out) as temp:
-            for file, text in files:
-                (Path(temp) / file.name).write_text(text)
+            for file, data in files:
+                (Path(temp) / file.name).write_bytes(data)
             for file, _ in files:
                 (Path(temp) / file.name).replace(file)
     except (PresetError, OSError, json.JSONDecodeError) as error:

@@ -58,7 +58,7 @@ void testTables()
         }
     }
 
-    check (lengths == 75, "the H3500 catalog holds 75 time knobs, not " + std::to_string (lengths));
+    check (lengths == 74, "the H3500 catalog holds 74 time knobs, not " + std::to_string (lengths));
     check (rates == 6, "the H3500 catalog holds 6 rate knobs, not " + std::to_string (rates));
 }
 

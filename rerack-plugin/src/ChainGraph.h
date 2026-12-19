@@ -51,18 +51,17 @@ constexpr bool validWireMask (WireMask mask)
     return true;
 }
 
-constexpr WireMask rolePins (rr_input_mode mode, int dest)
-{
-    return mode == RR_MODE_AVERAGE ? wireLane (dest)
-           : mode == RR_MODE_LEFT ? wireBit (0, dest)
-           : mode == RR_MODE_RIGHT ? wireBit (1, dest) : WireMask { 0 };
-}
-
 constexpr WireMask modePins (rr_input_mode mode)
 {
-    if (mode == RR_MODE_STEREO) return kWireStereo;
-    if (mode == RR_MODE_SWAP) return kWireLR | kWireRL;
-    return rolePins (mode, 0) | rolePins (mode, 1);
+    switch (mode)
+    {
+        case RR_MODE_STEREO: return kWireStereo;
+        case RR_MODE_AVERAGE: return kWireAverage;
+        case RR_MODE_LEFT: return kWireLL | kWireLR;
+        case RR_MODE_RIGHT: return kWireRL | kWireRR;
+        case RR_MODE_SWAP: return kWireLR | kWireRL;
+        default: return 0;
+    }
 }
 
 inline void addWires (WireMask mask, float left, float right, float& outLeft, float& outRight)
@@ -108,8 +107,6 @@ struct ChainGraph
     WireMask route (int from, int to) const;
     bool setRoute (int from, int to, WireMask mask);
     bool setMonoMode (int cell, rr_input_mode mode);
-    bool setRoleInput (int to, int dest, int from, rr_input_mode mode);
-    int roleSource (int to, int dest) const; // -1: disconnected, -2: multiple sources
     bool connected (int from, int to) const;
     bool canConnect (int from, int to) const;
     // Why this wire cannot hold, or null when it can; the message names the rule for the caller.

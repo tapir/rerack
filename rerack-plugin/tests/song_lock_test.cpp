@@ -514,7 +514,7 @@ void testPlan ()
         ++rig.block().values[0];
         rig.block().updateKnobs (true);
         check (! rig.block().sleeping() && ! rig.block().fade.active(),
-               "an update can start a generator without external audio");
+               "a parameter change wakes the block during silence");
         rig.block().sleepAfter = 0;
         rig.call (3.0, false, 0.4f);
         rig.call (4.0, true, 0.4f);

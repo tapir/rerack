@@ -9,7 +9,7 @@ The **4 x 10 grid** has **In** at B1 and **Out** at B10. Place up to **36 blocks
 Each cable carries stereo by default. An output can feed several inputs. Cable signals arriving
 at the same input channel add together, even at an empty junction. An unconnected channel receives
 silence. Connections can run backwards but cannot close a loop. A bypassed block passes its input
-through. Only paths from **In** or a generator to **Out** play. Every block knob is an
+through. Only paths from **In** to **Out** play. Every block knob is an
 automatable parameter of its slot, named after its cell,
 effect and knob (`B3 EQ: Gain`), so placing a block moves no other parameter's ID.
 
@@ -49,9 +49,6 @@ which controls appear. Changing effects or settings never rewires the cables.
   exchanges them. These edits also affect dry and bypass.
 - **Mono:** **Avg L+R**, **Left** and **Right** select the wet input after the incoming cables
   are mixed. Dry and bypass keep the wired channels. Some factory presets wire both sides alike.
-- **Named inputs:** choose a source and channel for each role independently. A carrier and
-  modulator can come from different blocks or share a single cable.
-- **Generator:** connect its output. Incoming cables only feed dry and bypass.
 
 **Advanced routing.** Use **Advanced** or **Custom**, or Shift-drag between cells. Drag between
 pins to add or remove a wire. **Sum L+R** adds both channels at unity, 6 dB louder than **Mono**.
@@ -182,11 +179,13 @@ starts every engine over.
 
 **State.** Projects store the graph, input modes, parameter banks, sync notes and block tempos.
 Projects without explicit mono choices use each effect's default. Saved cable sums stay at unity
-unless averaging is selected. Project state requires matching parameter counts and catalog order.
+unless averaging is selected. Projects require matching parameter counts and device effect IDs.
+Projects and presets that use an effect outside the plugin catalog cannot load.
 
 **Presets.** User presets store the wires, block knobs, strip values and links, including
 Master Mix. A plain connection without pins is stereo. A single level applies to both sides.
 A block without its own tempo follows the main BPM. Master Input and Output default to 0 dB.
+The bundle includes only factory presets whose effects are all available in the plugin.
 Factory presets omit Master Mix so loading them leaves both values and their link alone.
 The **Presets** menu groups factory presets by hardware, then by bank where applicable.
 For example, choose **DP/4 > 1U > 050 - Small Room Reverb** or
@@ -203,7 +202,7 @@ changed. Either way, the editor says what it clamped or why it failed.
 ## Requirements
 
 - Linux with the X11, xcb and OpenGL development headers
-- GNU Make 4.3 or newer, a C17/C++17 compiler, Git and pkg-config
+- GNU Make 4.3 or newer, a C17/C++17 compiler, Git, pkg-config and Python 3.11 or newer
 
 ## Build
 
@@ -217,13 +216,13 @@ make test-plugin  # exercise the VST3 processor and editor in headless hosts und
 make vst3shot   # build the headless editor and screenshot host
 make install    # copy the bundle into ~/.vst3, replacing an older copy
 make clean      # remove build/
-make catalog    # build/catalog.json, the effect catalog the libraries' preset exporters read
+make catalog    # build/catalog.json for the plugin and build/device-catalog.json for all effects
 make factory-presets  # regenerate the banks in build/factory-presets for comparison
 ```
 
-The libraries' `make export-presets` write those exports from the plugin's catalog, so run
-`make catalog` first when the catalog has changed. Compare the generated banks with the
-libraries' checked-in presets before replacing them. A normal build needs no firmware.
+Run `make catalog` before the libraries' `make export-presets` when a catalog has changed.
+Compare the generated banks with the supported presets in the libraries' checked-in banks.
+A normal build needs no firmware.
 
 `make` fetches missing third-party SDKs on the first build, including from a source ZIP.
 The plugin links the five sibling libraries in a fixed order to keep existing sessions compatible.

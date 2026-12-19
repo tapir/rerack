@@ -219,7 +219,8 @@ const rr_channels* VintageDigital::wetChannels (int cell) const
     std::array<int, kMaxKnobs> values {};
     readKnobValues (block.slot, block.unit, block.effect,
                     tempoOf (slotTempos.at (block.slot), currentBpm()), values);
-    return getDevice (block.unit).channels (block.effect, values.data(), context.sample_rate);
+    return getDevice (block.unit).channels (deviceEffectIndex (block.unit, block.effect),
+                                             values.data(), context.sample_rate);
 }
 
 const GridBlock* VintageDigital::blockAtSlot (int slot) const

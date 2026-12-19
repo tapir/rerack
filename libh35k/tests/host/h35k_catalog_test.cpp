@@ -122,12 +122,9 @@ int main()
     EngineContext context {};
     context.sample_rate = (unsigned) getDevice (kUnitH3500).deviceRate (0.0);
 
-    check (getEffectCount (kUnitH3500) == 21, "catalog", "twenty-one effects");
-
-    const auto* pins = getDevice (kUnitH3500).channels (findEffect (kUnitH3500, "h35k_vocoder"),
-                                                       nullptr, context.sample_rate);
-    check (pins && pins->layout == RR_INPUT_SPECIALIZED && pins->left == RR_CH_CARRIER
-               && pins->right == RR_CH_MODULATOR, "h35k_vocoder", "carrier on L and modulator on R");
+    check (getEffectCount (kUnitH3500) == 20, "catalog", "twenty effects");
+    check (deviceEffectIndex (kUnitH3500, findEffect (kUnitH3500, "h35k_multishift")) == 15,
+           "catalog", "Multi Shift retains its device index");
 
     for (int index = 0; index < getEffectCount (kUnitH3500); ++index)
     {

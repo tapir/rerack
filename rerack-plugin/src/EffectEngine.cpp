@@ -137,7 +137,7 @@ std::unique_ptr<IEngine> createEffectEngine (int unit, int index)
     const auto& info = getEffectInfo (unit, index);
     if (! info.engine || info.knobCount < 0 || info.knobCount > kMaxKnobs)
         return {};
-    auto engine = std::make_unique<Engine> (getDevice (unit), index);
+    auto engine = std::make_unique<Engine> (getDevice (unit), deviceEffectIndex (unit, index));
     if (! engine->allocated())
         return {};
     return engine;

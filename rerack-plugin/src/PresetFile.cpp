@@ -552,7 +552,7 @@ bool readPreset (const std::string& text, bool strict, Preset& preset,
         const int effect = findEffect (unit, effectKey->get<std::string>());
         if (effect < 0)
             return parse.error (prefix + quoted (effectKey->get<std::string>())
-                                + " is not a " + getUnitName (unit) + " effect");
+                                + " is unavailable for " + getUnitName (unit) + " in this build");
 
         const auto bypass = block.find ("bypass");
         if (bypass != block.end() && ! bypass->is_boolean())

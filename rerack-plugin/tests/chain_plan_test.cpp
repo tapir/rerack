@@ -1154,7 +1154,7 @@ void testMeters()
     check (meter.out.take (0) > 0.0f, "the output meter reads the block's output");
 
     rig = run (12.0, 0.0, false);
-    check (rig->meters[0].in.clipped(), "a raised Input clips the effect input");
+    check (rig->meters[0].in.clipped(), "raising Input Gain clips the effect input");
 
     rig = run (0.0, 12.0, false);
     check (! rig->meters[0].in.clipped() && rig->meters[0].out.clipped(),
@@ -1248,7 +1248,7 @@ void testMaster()
     const Signal through = render (wire, 0.0, 100.0, 0.0, noisy, oddBlocks (kFrames));
     check (identical (through, noisy), "Mix 100 % at 0 dB passes a wire chain untouched");
 
-    // Gains: Input and Output multiply, Output Off mutes, Mix is equal power against the dry.
+    // Input Gain and Output multiply, Output Off mutes, Mix is equal power against the dry.
     const double louder = std::pow (10.0, 6.0 / 20.0);
     const Signal gained = render (wire, 6.0, 100.0, -6.0, noisy, { 64 });
     double worst = 0.0;
@@ -1263,7 +1263,7 @@ void testMaster()
         worst = std::max (worst, std::abs ((double) doubled.left[(std::size_t) i]
                                            - louder * noisy.left[(std::size_t) i]));
 
-    check (worst < 1.0e-6, "Master Input is a gain in dB");
+    check (worst < 1.0e-6, "Master Input Gain is in dB");
 
     const Signal muted = render (wire, 0.0, 100.0, kStripOutputMin, noisy, { 64 });
     check (peakOf (muted.left.data(), kFrames) == 0.0f && peakOf (muted.right.data(), kFrames) == 0.0f,

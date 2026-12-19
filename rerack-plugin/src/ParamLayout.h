@@ -34,7 +34,7 @@ inline constexpr int blockSlotOf (int param)
                ? (param - kFirstBlockParam) / kBlockKnobs : -1;
 }
 
-// Each slot's strip, Input, Mix and Output, follows Manual BPM.
+// Each slot's strip, Input Gain, Mix and Output, follows Manual BPM.
 inline constexpr int kStripBankControls = 3;
 inline constexpr int kFirstStripParam = kManualBpmParam + 1;
 
@@ -44,8 +44,7 @@ inline constexpr int kLimiterParam = kFirstStripParam + kBlockSlots * kStripBank
 // Each slot's Trim, appended after Limiter; the strip's fourth control.
 inline constexpr int kFirstTrimParam = kLimiterParam + 1;
 
-// The master section, appended after the trims: Input and Output in dB, Mix in percent, on the
-// ranges and text of the strip controls of the same name.
+// The master section uses the same ranges and labels as the block strips.
 inline constexpr int kMasterInputParam = kFirstTrimParam + kBlockSlots;
 inline constexpr int kMasterOutputParam = kMasterInputParam + 1;
 inline constexpr int kMasterMixParam = kMasterOutputParam + 1;

@@ -130,7 +130,7 @@ const char* stripName (int control)
 {
     switch (control)
     {
-        case kStripInput: return "Input";
+        case kStripInput: return "Input Gain";
         case kStripMix: return "Mix";
         case kStripTrim: return "Trim";
         default: return "Output";
@@ -240,8 +240,8 @@ std::vector<std::string> nativeStripLosses (int unit, int effect, const int* val
     const auto checkLevels = [&] (const rr_channel_blend& levels, const std::string& side) {
         const double inputDb = levels.inputDb;
         if (inputDb < kStripInputMin || inputDb > kStripInputMax)
-            losses.push_back (side + "the input level " + dbText (inputDb)
-                              + " is outside the strip's Input, so it is "
+            losses.push_back (side + stripName (kStripInput) + " of " + dbText (inputDb)
+                              + " is outside the strip's range, so it is "
                               + formatStrip (kStripInput, clampDb (inputDb, kStripInputMin, kStripInputMax)));
 
         const double outputDb = outputDbOf (levels);

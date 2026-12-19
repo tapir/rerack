@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-// The editor shows Input, Mix and Output. Keep Trim for saved presets and host automation.
+// Trim stays hidden in the editor but is needed for saved presets and host automation.
 enum StripControl
 {
     kStripInput,
@@ -67,8 +67,7 @@ const char* stripName (int control);
 std::string formatStrip (int control, double value);
 double parseStrip (int control, const char* text); // NaN for invalid text
 
-// The gains a block runs: input (Input + Trim) on what reaches it, wet on its effect's output, dry on
-// its delayed input; Output - Trim is in both of those.
+// Input Gain + Trim drives the effect and the dry delay. Output - Trim applies to both paths.
 struct StripGains
 {
     float input = 1.0f;

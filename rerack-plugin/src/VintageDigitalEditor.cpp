@@ -450,8 +450,8 @@ void VintageDigital::layoutEditor (IGraphics& graphics)
     auto* masterPanel = new MasterPanel (
         IRECT (kMargin, kPanelTop, right, bounds.B - kMargin),
         {
-            { "Input", kMasterInputParam,
-              "Level into the chain. The In meter reads what the chain receives.",
+            { stripName (kStripInput), kMasterInputParam,
+              "Gain applied before the chain. The In meter reads what the chain receives.",
               [] (const char* text) { return parseStrip (kStripInput, text); } },
             { "Mix", kMasterMixParam,
               "The chain's output against the input, delayed to line up with it. 0 % passes the input.",

@@ -6,10 +6,8 @@
 
 #include <vector>
 
-// The plugin-wide level controls around the chain: Master Input before it, Master Mix against the
-// input (as late as the chain's output), Master Output after both. The gains are the block
-// strip's, so the ends are exact: at 0 dB and Mix 0 % the output is the delayed input, bit for
-// bit.
+// Master Input Gain precedes the chain, Master Mix blends it with the delayed input, and
+// Master Output follows both. At 0 dB and Mix 0 % the output is the delayed input, bit for bit.
 class MasterSection
 {
 public:

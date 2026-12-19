@@ -14,17 +14,17 @@ of its slot, named after its cell, effect and knob (`B3 EQ: Gain`), so placing a
 no other parameter's ID.
 
 **Block strip.** Every block has the same three controls in place of the devices' own level and
-mix knobs: **Input** (-24 to +24 dB) before the effect, **Mix** (0 to 100 %, equal power) between
-the effect and its dry signal, and **Output** (Off at -60 dB, up to +24 dB) after both. The dry is
-taken after Input, preserves polarity and waits for the wet engine's processing latency.
+mix knobs: **Input Gain** (-24 to +24 dB) before the effect, **Mix** (0 to 100 %, equal power)
+between the effect and its dry signal, and **Output** (Off at -60 dB, up to +24 dB) after both.
+The dry is taken after Input Gain, preserves polarity and waits for the wet engine's processing latency.
 At 100 % and 0 dB only the aligned effect is heard. If a device inverts both paths,
 the strip restores both polarities together. New blocks use the library's native mix and level.
 Imported presets map native levels to the closest strip settings. A strip cannot reproduce an
 internal dry sum or pan: its dry path always uses the wired L and R separately.
 
-To drive an effect harder without changing dry gain, raise Input and lower Output by the same
+To drive an effect harder without changing dry gain, raise Input Gain and lower Output by the same
 number of dB. **Trim** remains available through the host for saved presets and automation.
-It adds to Input and subtracts from Output, and defaults to 0 dB.
+It adds to Input Gain and subtracts from Output, and defaults to 0 dB.
 
 **Linking.** Block and master strip controls have independent L and R automation lanes.
 Click **Linked** to split a pair. Relinking preserves the offset. Linked edits stop when either
@@ -143,14 +143,14 @@ carries a thin bar of its output level. A bypassed block meters nothing, and a s
 over when its block changes.
 
 **Master section.** Selecting In or Out opens the master panel in the knob panel's place. Its
-**Input** (-24 to +24 dB) sits before the chain, **Mix** (0 to 100 %, equal power, 100 % by
-default) blends the chain's output with the host's input after Input, and **Output** (Off at
+**Input Gain** (-24 to +24 dB) sits before the chain, **Mix** (0 to 100 %, equal power, 100 % by
+default) blends the chain's output with the dry signal after Input Gain, and **Output** (Off at
 -60 dB, up to +24 dB) follows both, ahead of the limiter. They are the block strip's controls and
 gains, with separate L and R host parameters for each. They glide over
 10 ms. The dry is the full band input delayed by exactly the chain's latency at the host rate, so
 Mix 0 % at 0 dB returns the input sample aligned and bit for bit, and a graph edit that changes the
 latency moves the dry delay along with the swapped plan. The panel's meters are the chain's input,
-after Master Input, and the host's output, after the limiter, on a scale from -96 dBFS, with the
+after Master Input Gain, and the host's output, after the limiter, on a scale from -96 dBFS, with the
 same peak hold and clip latch as a block's.
 
 **Latency.** The host receives one delay for the active graph, including converters and limiter
@@ -188,7 +188,7 @@ to **Mono**. Choose **Left** to hear the left channel alone as on the hardware.
 
 **Presets.** User presets store the cables, Wet Input choices, block knobs, strip values and links,
 including Master Mix. A single level applies to both sides.
-A block without its own tempo follows the main BPM. Master Input and Output default to 0 dB.
+A block without its own tempo follows the main BPM. Master Input Gain and Output default to 0 dB.
 The bundle includes only factory presets whose effects are all available in the plugin.
 Factory presets omit Master Mix so loading them leaves both values and their link alone.
 The **Presets** menu groups factory presets by hardware, then by bank where applicable.

@@ -57,8 +57,10 @@ void testGains ()
 
 void testText ()
 {
+    check (std::strcmp (stripName (kStripInput), "Input Gain") == 0,
+           "the strip labels the pre-effect control Input Gain");
     check (formatStrip (kStripInput, -0.04) == "0 dB" && formatStrip (kStripInput, 3.25) == "3.3 dB",
-           "Input prints in dB, a tenth at most");
+           "Input Gain prints in dB, a tenth at most");
     check (formatStrip (kStripMix, 63.43) == "63.4 %" && formatStrip (kStripMix, 100.0) == "100 %",
            "Mix prints in percent");
     check (formatStrip (kStripOutput, kStripOutputMin) == "Off", "Output prints Off at its bottom");
@@ -104,7 +106,7 @@ void testTrim ()
                  && std::abs (gains.input * gains.dry / (reference.input * reference.dry) - 1.0f) < 1.0e-5f;
     }
 
-    check (exact, "the effect sees Input + Trim and the block's output gets Output - Trim");
+    check (exact, "the effect sees Input Gain + Trim and the block's output gets Output - Trim");
     check (around, "the level through the block, wet and dry, does not depend on Trim");
 
     StripSettings off = strip;
@@ -121,7 +123,7 @@ void testTrim ()
 
     check (formatStrip (kStripTrim, 6.0) == "6 dB" && parseStrip (kStripTrim, "-3.5 dB") == -3.5
                && parseStrip (kStripTrim, "99") == kStripTrimMax && std::isnan (parseStrip (kStripTrim, "x")),
-           "Trim's text prints and parses like Input's");
+           "Trim's text prints and parses like Input Gain's");
 }
 
 void testDefaults ()

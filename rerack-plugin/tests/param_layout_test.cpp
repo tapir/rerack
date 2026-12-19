@@ -44,7 +44,7 @@ void testGlobalParams()
            "the last slot's Trim closes the layout before the master section");
     const int master = limiter + 1 + kBlockSlots;
     check (kMasterInputParam == master && kMasterOutputParam == master + 1 && kMasterMixParam == master + 2,
-           "Master Input, Output and Mix follow the trims");
+           "Master Input Gain, Output and Mix follow the trims");
     check (kLatencyModeParam == master + 3 && kFixedLatencyParam == master + 4,
            "Latency and Fixed Latency follow the master section");
     check (parseFixedLatency ("12.5 ms") == 12.5 && parseFixedLatency ("999") == kFixedLatencyMax
@@ -91,7 +91,7 @@ void testGlobalParams()
             distinct = distinct && stripParam (slot, control) != kLimiterParam
                        && (control == kStripTrim || stripParam (slot, control) < kLimiterParam);
 
-    check (distinct, "the Input, Mix and Output banks keep their IDs below Limiter");
+    check (distinct, "the Input Gain, Mix and Output banks keep their IDs below Limiter");
 
     check (blockKnobParam (0, 0) == kFirstBlockParam, "the first block knob is the first block parameter");
     check (blockKnobParam (1, 0) == kFirstBlockParam + kBlockKnobs, "each slot owns a whole bank");

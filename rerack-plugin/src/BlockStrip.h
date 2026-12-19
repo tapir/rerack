@@ -4,11 +4,7 @@
 #include <string>
 #include <vector>
 
-// The controls every block has around its effect, in place of the devices' own level and mix knobs:
-// Input before the effect, then Mix between the effect and its dry signal, then Output. Trim moves
-// Input and Output by the same amount in opposite directions: the effect sees Input + Trim and the
-// block's output gets Output - Trim, so the level inside the unit changes and the level around it
-// does not.
+// The editor shows Input, Mix and Output. Keep Trim for saved presets and host automation.
 enum StripControl
 {
     kStripInput,

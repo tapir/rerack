@@ -36,9 +36,6 @@ const IColor kLsbMark (255, 66, 162, 200);
 
 const IText kFieldText = IText (12.f, kText).WithTEColors (kFieldFill, kText);
 
-const char* const kTrimTooltip =
-    "Trim: raises what the effect sees and lowers the block's output by as much. Double-click resets.";
-
 constexpr float kTileWidth = 176.f;
 constexpr float kStripWidth = 144.f;
 constexpr float kMeterWidth = 84.f;
@@ -47,14 +44,13 @@ constexpr float kPi = 3.14159265f;
 constexpr float kPageRow = 30.f;
 } // namespace
 
-StripPanel::StripPanel (const IRECT& bounds, int controls)
-    : IControl (bounds), stripControls (controls)
+StripPanel::StripPanel (const IRECT& bounds) : IControl (bounds)
 {
     SetTextEntryLength (16);
 }
 
 KnobPanel::KnobPanel (const IRECT& bounds, Handlers callbacks)
-    : StripPanel (bounds, kStripControls), handlers (std::move (callbacks))
+    : StripPanel (bounds), handlers (std::move (callbacks))
 {
 }
 
@@ -172,7 +168,7 @@ StripPanel::SlotRects StripPanel::slotRectsIn (const IRECT& area, int index, int
 KnobPanel::SlotRects KnobPanel::stripRects (int control, int channel) const
 {
     const IRECT area = stripArea();
-    const float height = area.H() / (float) kStripControls;
+    const float height = area.H() / (float) kStripBankControls;
     const float cx = area.L + ((float) channel + 0.5f) * area.W() * 0.5f;
     const float top = area.T + (float) control * height + 0.5f * (height - 68.f);
 
@@ -224,7 +220,7 @@ void StripPanel::addNode (IAccessibleNodeList& nodes, const IRECT& bounds, const
 
 void StripPanel::addStripNodes (IAccessibleNodeList& nodes, int slot)
 {
-    for (int control = 0; control < stripControls; ++control)
+    for (int control = 0; control < kStripBankControls; ++control)
     {
         const auto row = stripRow (slot, control);
         const std::string name = stripName (control);
@@ -265,7 +261,7 @@ bool StripPanel::OnAccessibleAction (EAccessibleAction action, int nodeIdx, doub
 
 void StripPanel::drawStrip (IGraphics& graphics, int slot)
 {
-    for (int control = 0; control < stripControls; ++control)
+    for (int control = 0; control < kStripBankControls; ++control)
     {
         const StripRow row = stripRow (slot, control);
         for (int channel = 0; channel < row.count; ++channel)
@@ -285,7 +281,7 @@ void StripPanel::drawStrip (IGraphics& graphics, int slot)
 
 StripPanel::StripTarget StripPanel::stripAt (int slot, float x, float y)
 {
-    for (int control = 0; control < stripControls; ++control)
+    for (int control = 0; control < kStripBankControls; ++control)
     {
         const StripRow row = stripRow (slot, control);
         if (row.link.Contains (x, y))
@@ -695,17 +691,13 @@ void StripPanel::drawFolder (IGraphics& graphics, const IRECT& bounds, const cha
     graphics.FillTriangle (kDimText, cx - 4.f, cy - 2.f, cx + 4.f, cy - 2.f, cx, cy + 3.f);
 }
 
-// The strip's tooltips: the panel is one control, so the text follows the pointer.
 void KnobPanel::OnMouseOver (float x, float y, const IMouseMod& mod)
 {
     IControl::OnMouseOver (x, y, mod);
 
     const Block selected = block();
     const StripTarget target = selected ? stripAt (selected.slot, x, y) : StripTarget {};
-    if (target.control >= 0 && target.channel < 0)
-        SetTooltip (kLinkTooltip);
-    else
-        SetTooltip (target.control == kStripTrim ? kTrimTooltip : "");
+    SetTooltip (target.control >= 0 && target.channel < 0 ? kLinkTooltip : "");
 }
 
 void KnobPanel::OnMouseDown (float x, float y, const IMouseMod& mod)

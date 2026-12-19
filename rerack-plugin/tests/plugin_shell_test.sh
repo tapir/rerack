@@ -155,6 +155,20 @@ key Return
 wait 400
 EOF
 
+# Output is the last strip row. A click below its link must not edit another parameter.
+cat > "$work/output.txt" <<'EOF'
+click 144 156
+click 788 564
+wait 300
+EOF
+
+cat > "$work/relink.txt" <<'EOF'
+click 144 156
+click 748 564
+click 788 580
+wait 300
+EOF
+
 # A block placed at B2, a knob turned and typed, its sync menu, a page, the master panel, a cable
 # dragged to an empty cell, the block bypassed and deleted, and the Presets menu.
 cat > "$work/tour.txt" <<'EOF'
@@ -307,6 +321,11 @@ cmp -s "$work/untouched.state" "$work/escape.state" || fail "Escape did not canc
 
 cmp -s "$work/untouched.state" "$work/device.state" && fail "By Device did not place a block"
 cmp -s "$work/device.state" "$work/category.state" || fail "By Category did not select the same Dual Delay"
+
+run output device
+run relink output
+cmp -s "$work/device.state" "$work/output.state" && fail "Output did not split in the third strip row"
+cmp -s "$work/device.state" "$work/relink.state" || fail "Relinking Output left a strip edit"
 
 cmp -s "$work/untouched.state" "$work/unwire.state" && fail "Delete Cable left the saved graph as it was"
 cmp -s "$work/untouched.state" "$work/rewire.state" || fail "re-cabling In to Out did not restore the saved graph"

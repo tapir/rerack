@@ -25,7 +25,7 @@ constexpr int kRows = 2;
 } // namespace
 
 MasterPanel::MasterPanel (const IRECT& bounds, std::vector<Item> settings, Handlers callbacks)
-    : StripPanel (bounds, kStripBankControls), handlers (std::move (callbacks))
+    : StripPanel (bounds), handlers (std::move (callbacks))
 {
     for (const Item& item : settings)
     {

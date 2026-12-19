@@ -18,13 +18,13 @@ mix knobs: **Input** (-24 to +24 dB) before the effect, **Mix** (0 to 100 %, equ
 the effect and its dry signal, and **Output** (Off at -60 dB, up to +24 dB) after both. The dry is
 taken after Input, preserves polarity and waits for the wet engine's processing latency.
 At 100 % and 0 dB only the aligned effect is heard. If a device inverts both paths,
-the strip restores both polarities together. **Trim** (-24 to
-+24 dB, 0 by default) is a fourth control that moves Input and Output together in opposite
-directions: the effect sees Input + Trim and the block's output gets Output - Trim, so one move
-changes the drive without changing dry gain. Nonlinear effects and crossfeed may change
-the wet level. New blocks use the library's native mix and level with Trim at 0. Imported
-presets map native levels to the closest strip settings. A strip cannot reproduce an internal
-dry sum or pan: its dry path always uses the wired L and R separately.
+the strip restores both polarities together. New blocks use the library's native mix and level.
+Imported presets map native levels to the closest strip settings. A strip cannot reproduce an
+internal dry sum or pan: its dry path always uses the wired L and R separately.
+
+To drive an effect harder without changing dry gain, raise Input and lower Output by the same
+number of dB. **Trim** remains available through the host for saved presets and automation.
+It adds to Input and subtracts from Output, and defaults to 0 dB.
 
 **Linking.** Block and master strip controls have independent L and R automation lanes.
 Click **Linked** to split a pair. Relinking preserves the offset. Linked edits stop when either
@@ -76,8 +76,8 @@ block in an active island shares its timing but keeps its full-band dry signal.
 LFOs follow the song position at the block's
 input, including the latency up to that point.
 
-**Tempo.** Blocks follow the top bar by default. A chip at the bottom of the block strip,
-under Input, Mix, Output and Trim, reads **Follow** or the block's own BPM. A click offers
+**Tempo.** Blocks follow the top bar by default. A chip at the bottom of the block strip
+reads **Follow** or the block's own BPM. A click offers
 Follow or Own BPM, 20 to 300 with fractions. The chip appears on every block whose effect has a
 tempo knob or a knob that can sync. An Own BPM belongs to the slot: changing the block's effect keeps
 it, and the project saves it. It is not a host parameter, so a DAW cannot automate it. A block that
@@ -135,8 +135,8 @@ swaps the compiled plan and fades it back in, so an old and a new plan never run
 De-pop off lets a running fade finish without resetting the effect. A transient stored inside a
 delay effect may still be heard later.
 
-**Meters.** Every block has an input meter, on what its effect receives after the strip's Input and Trim, and
-an output meter, on what the block passes on. Each channel has a peak, a hold of 1.5 s and a clip
+**Meters.** The input meter shows the signal reaching the effect. The output meter shows what
+the block passes on. Each channel has a peak, a hold of 1.5 s and a clip
 latch. Click a lane to clear its clip or the red marker on the tile to clear both. A sample at or
 above full scale at either place latches, since the unit's float to fixed conversion clips there
 and the next unit or the host's would clip at the output. The knob panel shows both beside the

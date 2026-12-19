@@ -18,7 +18,7 @@ public:
     bool OnAccessibleAction (ig::EAccessibleAction action, int nodeIdx, double value) override;
 
 protected:
-    StripPanel (const ig::IRECT& bounds, int controls);
+    explicit StripPanel (const ig::IRECT& bounds);
     static constexpr const char* kLinkTooltip =
         "Right-click to match L to R or R to L. Linking keeps offsets. Automation stays independent.";
 
@@ -86,7 +86,6 @@ private:
     void sendValue (double normalized);
     void endDrag();
 
-    const int stripControls;
     StripTarget editStrip;
     int editStripSlot = -1;
     int dragParam = -1;

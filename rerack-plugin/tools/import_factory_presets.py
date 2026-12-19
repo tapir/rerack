@@ -7,7 +7,7 @@
 """Write the plugin's factory preset files from the linked libraries' exports.
 
 `make factory-presets` converts the device exports to the plugin grid. `make stage-presets`
-copies the checked-in banks unchanged. Both omit presets requiring unavailable effects.
+stages the checked-in banks. Both skip unavailable effects and upgrade the result.
 
 Usage: python3 tools/import_factory_presets.py [--stage] [--catalog PATH] [--out DIR] INPUT...
 
@@ -87,16 +87,35 @@ def available(blocks, catalog, where, device=None):
     return supported
 
 
+def factory_bytes(doc):
+    # The Intellifex export attenuates a unity L+R sum. Mono already halves it.
+    if (
+        doc["source"]["device"] == "Intellifex LTD"
+        and doc.get("settings", {}).get("master_input") == -6.02
+        and any(cable.get("pins") == ["LL", "LR", "RL", "RR"] for cable in doc["cables"])
+    ):
+        del doc["settings"]["master_input"]
+        if not doc["settings"]:
+            del doc["settings"]
+        doc["notes"] = [
+            "Wet Input is Mono. The dry path stays stereo."
+            if note == "Both direct and wet paths receive the mean of L and R."
+            else note
+            for note in doc.get("notes", [])
+        ]
+    return (json.dumps(doc, indent=2) + "\n").encode("utf-8")
+
+
 def stage_presets(root, catalog, folder, names):
     files = []
     for path in sorted(root.glob("*.json")):
-        data = path.read_bytes()
-        if not available(json.loads(data)["blocks"], catalog, path):
+        doc = json.loads(path.read_bytes())
+        if not available(doc["blocks"], catalog, path):
             continue
         if path.name.casefold() in names:
             fail(path, "duplicate factory preset filename")
         names.add(path.name.casefold())
-        files.append((folder / path.name, data))
+        files.append((folder / path.name, factory_bytes(doc)))
     return files
 
 
@@ -518,9 +537,9 @@ def import_export(export, path, catalog, folder, names):
             fail(where, f"{file.name} is written twice")
         names.add(file.name.casefold())
 
-        text = json.dumps(doc, indent=2) + "\n"
-        validate(json.loads(text), catalog, unit_name, file)
-        files.append((file, text.encode("utf-8")))
+        data = factory_bytes(doc)
+        validate(json.loads(data), catalog, unit_name, file)
+        files.append((file, data))
 
         stats["presets"] += 1
         stats["blocks"] += len(preset["blocks"])

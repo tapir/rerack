@@ -61,11 +61,14 @@ void delayThrough (std::vector<float>& line, int& position, float* signal, int f
     }
 }
 
-void sumWires (WireMask mask, const float* left, const float* right, float* outLeft,
-               float* outRight, int frames) noexcept
+void sumStereo (const float* left, const float* right, float* outLeft, float* outRight,
+                int frames) noexcept
 {
     for (int i = 0; i < frames; ++i)
-        addWires (mask, left[i], right[i], outLeft[i], outRight[i]);
+    {
+        outLeft[i] += left[i];
+        outRight[i] += right[i];
+    }
 }
 
 // The frames at the end of a call in which both input channels are under `inFloor` and both output
@@ -193,7 +196,12 @@ void ChainPlan::Block::renderStrip (const float* inLeft, const float* inRight, f
 void ChainPlan::Block::updateKnobs (bool enabled)
 {
     depop = enabled;
-    if (fade.update (*engine, *shadow, values.data(), beatMs, depop && ! asleep, [] {}) && asleep)
+    if (! fade.update (*engine, *shadow, values.data(), beatMs, depop && ! asleep,
+                       [this] { shadowMode = liveMode; }, wetMode != liveMode))
+        return;
+
+    liveMode = wetMode;
+    if (asleep)
     {
         // A knob can turn on an internal source without any incoming audio.
         asleep = false;
@@ -273,7 +281,10 @@ void ChainPlan::Block::alignTo (double position)
     // A fade already running keeps its old state, which turns with the new one.
     const bool fading = fade.active();
     if (depop && ! fading)
+    {
+        shadowMode = liveMode;
         fade.startAlign (*engine, *shadow);
+    }
 
     engine->align (position);
     if (fading)
@@ -344,7 +355,7 @@ void ChainPlan::Block::renderEngine (const float* inLeft, const float* inRight, 
         int count = moving ? std::min ({ frames, kGlidePiece, glideTotal - glideDone }) : frames;
         // A pending turn can reuse the shadow as soon as the previous fade finishes.
         const bool queued = fade.active() && fade.remaining() <= count
-                            && engine->hasUpdate (values.data(), beatMs);
+                            && (wetMode != liveMode || engine->hasUpdate (values.data(), beatMs));
         if (queued)
             count = fade.remaining();
 
@@ -372,7 +383,7 @@ void ChainPlan::Block::processEngine (const float* inLeft, const float* inRight,
 {
     if (! fade.active())
     {
-        engine->process (inLeft, inRight, outLeft, outRight, frames, monoMode);
+        engine->process (inLeft, inRight, outLeft, outRight, frames, liveMode);
         return;
     }
 
@@ -381,10 +392,10 @@ void ChainPlan::Block::processEngine (const float* inLeft, const float* inRight,
     fade.render (
         outLeft, outRight, frames,
         [&] (float* left, float* right, int count) {
-            engine->process (inLeft, inRight, left, right, count, monoMode);
+            engine->process (inLeft, inRight, left, right, count, liveMode);
         },
         [&] (float* left, float* right, int count) {
-            shadow->process (inLeft, inRight, left, right, count, monoMode);
+            shadow->process (inLeft, inRight, left, right, count, shadowMode);
         });
 }
 
@@ -538,7 +549,7 @@ private:
 
     bool onPath (int cell) const { return live[(std::size_t) cell]; }
 
-    WireMask keptCable (int from, int to) const
+    bool keptCable (int from, int to) const
     {
         return routes[(std::size_t) from][(std::size_t) to];
     }
@@ -956,7 +967,7 @@ bool ChainPlan::Build::connectIslands()
                 const int reach = internal ? offsetOf[target] : island.deviceLatency;
                 auto& feeds = internal ? island.parts[(std::size_t) rankOf[target]].sources
                                        : island.outputs[(std::size_t) outputFor (island, to)].sources;
-                feeds.emplace_back (rankOf[source], keptCable (cell, to), reach - arrivalOf[source]);
+                feeds.emplace_back (rankOf[source], reach - arrivalOf[source]);
             }
     }
 
@@ -979,8 +990,7 @@ bool ChainPlan::Build::connectIslands()
                 const int input = inputFor (island, source);
                 if (std::none_of (inputs.begin(), inputs.end(),
                                   [input] (const Feed& feed) { return feed.index == input; }))
-                    inputs.emplace_back (input, source.island < 0 ? keptCable (from, cell) : kWireStereo,
-                                         offsetOf[(std::size_t) cell]);
+                    inputs.emplace_back (input, offsetOf[(std::size_t) cell]);
             }
         }
     }
@@ -1018,7 +1028,6 @@ void ChainPlan::Build::wireHost()
                 continue;
 
             HostSource source = sourceOfCell (from, to);
-            source.mask = keptCable (from, to);
             if (isSinkCell (to))
                 outSources.push_back (std::move (source));
             else
@@ -1092,7 +1101,7 @@ bool ChainPlan::Build::placeBlocks()
         planOfCell[(std::size_t) cell] = (int) planBlocks.size();
         auto& block = planBlocks.emplace_back (specs[(std::size_t) spec]);
         block.bypass = graph.cells[(std::size_t) cell].bypass;
-        block.monoMode = graph.cells[(std::size_t) cell].monoMode;
+        block.liveMode = block.wetMode = graph.cells[(std::size_t) cell].wetMode;
     }
 
     return true;
@@ -1157,13 +1166,13 @@ void ChainPlan::Build::prepareDry()
         {
             const IslandBlock& part = island.parts[i];
             for (const auto& source : part.sources)
-                wires.push_back ({ false, source.index, false, (int) i, source.mask });
+                wires.push_back ({ false, source.index, false, (int) i });
             for (const auto& input : part.inputs)
-                wires.push_back ({ true, input.index, false, (int) i, input.mask });
+                wires.push_back ({ true, input.index, false, (int) i });
         }
         for (std::size_t i = 0; i < island.outputs.size(); ++i)
             for (const auto& source : island.outputs[i].sources)
-                wires.push_back ({ false, source.index, true, (int) i, source.mask });
+                wires.push_back ({ false, source.index, true, (int) i });
 
         island.dry.prepare (times, island.deviceLatency, wires, (int) island.inputs.size(),
                             (int) island.outputs.size(), island.inputs[0].resampler, frames,
@@ -1360,6 +1369,7 @@ void ChainPlan::reset() noexcept
     for (Block& block : planBlocks)
     {
         block.fade.reset();
+        block.liveMode = block.wetMode;
         block.engine->reset();
         block.resetStrip();
         block.aligned = false;
@@ -1518,7 +1528,7 @@ void ChainPlan::addSource (HostSource& source, float* outLeft, float* outRight,
     const float* left = nullptr;
     const float* right = nullptr;
     resolveSource (source, frames, left, right);
-    sumWires (source.mask, left, right, outLeft, outRight, frames);
+    sumStereo (left, right, outLeft, outRight, frames);
 }
 
 void ChainPlan::Feed::reset() noexcept
@@ -1532,11 +1542,10 @@ void ChainPlan::Feed::add (const float* left, const float* right, float* outLeft
 {
     if (delay.empty())
     {
-        sumWires (mask, left, right, outLeft, outRight, frames);
+        sumStereo (left, right, outLeft, outRight, frames);
         return;
     }
 
-    // Delay the source once even when a pin feeds both destinations.
     for (int i = 0; i < frames; ++i)
     {
         const auto pair = delay[position];
@@ -1544,7 +1553,8 @@ void ChainPlan::Feed::add (const float* left, const float* right, float* outLeft
         if (++position == delay.size())
             position = 0;
 
-        addWires (mask, pair[0], pair[1], outLeft[i], outRight[i]);
+        outLeft[i] += pair[0];
+        outRight[i] += pair[1];
     }
 }
 

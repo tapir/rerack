@@ -72,7 +72,8 @@ enum ETags
 constexpr int kLoadPresetTag = -2;
 constexpr int kSavePresetTag = -3;
 
-const char* const kHint = "Click a socket or drag between blocks to connect. Click a cable to edit its input mode. Double-click to disconnect.";
+const char* const kHint = "Click a socket or drag between blocks to connect. Double-click a cable to disconnect. "
+                          "Select a block for Wet Input.";
 
 const IColor kBackground (255, 20, 23, 27);
 const IColor kFieldColor (255, 32, 40, 44);
@@ -537,7 +538,7 @@ void VintageDigital::refreshEditor()
     const bool showMaster = editor->cell >= 0 && isFixedCell (editor->cell);
     if (auto* modes = GetUI()->GetControlWithTag (kInputModeTag))
     {
-        const bool show = editor->cell >= 0 && ! isSourceCell (editor->cell);
+        const bool show = editor->cell >= 0 && getGraph().hasEffect (editor->cell);
         if (modes->IsHidden() == show)
             modes->Hide (! show);
         if (show)

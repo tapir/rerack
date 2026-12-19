@@ -69,12 +69,14 @@ Stereo render (int unit, int effect, unsigned rate, const std::array<int, kMaxKn
     auto engine = createEffectEngine (unit, effect);
     engine->prepare (context, values.data(), kNoBeat);
 
+    // The hardware mix knobs see the native connectors, before plugin wet input selection.
+    const auto* channels = getDevice (unit).channels (deviceEffectIndex (unit, effect), values.data(), rate);
     Stereo output ((int) input.left.size());
     for (std::size_t at = 0; at < input.left.size(); at += kChunk)
     {
         const int count = (int) std::min ((std::size_t) kChunk, input.left.size() - at);
         engine->process (input.left.data() + at, input.right.data() + at, output.left.data() + at,
-                         output.right.data() + at, count);
+                         output.right.data() + at, count, channels->defaultMode);
     }
 
     return output;

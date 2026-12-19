@@ -680,6 +680,49 @@ void testBlockFade()
            "a queued knob turn starts as the previous fade ends, even inside a host buffer");
 }
 
+void testWetInputFade()
+{
+    const auto eq = chain_fixtures::equalizer();
+    const int cell = cellIndex (1, 1);
+    ChainGraph graph = ChainGraph::makeDefault();
+    graph.insert (cell, eq.unit, eq.effect);
+    for (double mix : { 0.0, 100.0 })
+    {
+        Rig faded, unchanged, abrupt;
+        for (auto* rig : { &faded, &unchanged, &abrupt })
+        {
+            if (! rig->prepare (graph, 48000.0, kMaxBlock))
+            {
+                check (false, "wet input fade plan prepares");
+                return;
+            }
+            rig->setStrips (mix);
+            auto warm = noise (2048, 41);
+            rig->run (warm, kMaxBlock);
+        }
+        auto& block = faded.plan.blocks().front();
+        auto& jump = abrupt.plan.blocks().front();
+        block.wetMode = jump.wetMode = RR_MODE_SWAP;
+        block.updateKnobs (true);
+        jump.updateKnobs (false);
+        check (block.fade.active() && ! jump.fade.active(), "wet input changes respect De-pop");
+
+        auto actual = noise (2048, 69);
+        auto old = actual, next = actual;
+        faded.run (actual, kMaxBlock);
+        unchanged.run (old, kMaxBlock);
+        abrupt.run (next, kMaxBlock);
+        if (mix == 0.0)
+            check (identical (actual, old) && identical (next, old),
+                   "wet input edits leave every dry sample untouched");
+        else
+            check (! identical (actual, old) && ! identical (actual, next)
+                       && std::equal (actual.left.end() - 256, actual.left.end(), next.left.end() - 256)
+                       && std::equal (actual.right.end() - 256, actual.right.end(), next.right.end() - 256),
+                   "wet input fades from the old selection to the new one");
+    }
+}
+
 void testRandomGraphs()
 {
     unsigned seed = 0x51f15e77u;
@@ -1845,6 +1888,7 @@ int main()
 
     std::printf ("De-pop inside a group\n");
     testBlockFade();
+    testWetInputFade();
     testBlockFadeLength();
 
     std::printf ("Stereo sum and dead ends\n");

@@ -62,18 +62,21 @@ public:
     }
 
     void process (const float* inL, const float* inR, float* outL, float* outR, int frames,
-                  rr_input_mode monoMode) override
+                  rr_input_mode wetMode) override
     {
         if (! valid || frames <= 0)
             return;
 
-        if (channels->layout != RR_INPUT_MONO)
+        const auto mode = effectiveWetMode (*channels, wetMode);
+        if (mode == RR_MODE_STEREO || mode == RR_MODE_SWAP)
         {
+            if (mode == RR_MODE_SWAP)
+                std::swap (inL, inR);
             api.process (instance.get(), inL, inR, outL, outR, static_cast<std::size_t> (frames));
             return;
         }
 
-        const auto mode = effectiveMonoMode (*channels, monoMode);
+        // A connector unused by the wet effect can still feed the device's direct mixer.
         const auto render = [&] (const float* mono, int offset, int count) {
             api.process (instance.get(), channels->left == RR_CH_UNUSED ? inL + offset : mono,
                          channels->right == RR_CH_UNUSED ? inR + offset : mono,

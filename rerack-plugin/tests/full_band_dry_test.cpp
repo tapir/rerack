@@ -289,6 +289,7 @@ void testBypassedBlock()
             graph.place (a, c.unit, effect);
             graph.place (b, c.unit, effect);
             graph.setBypass (b, true);
+            check (graph.setWetMode (b, RR_MODE_SWAP), "a bypassed block stores a wet mode");
             graph.toggleCable (kInputCell, a);
             graph.toggleCable (a, b);
             graph.toggleCable (kInputCell, b);
@@ -441,35 +442,34 @@ void testChannelDelays()
     check (result.error < 1.0e-7, "native asymmetric dry taps are not strip delays");
 }
 
-void testCrossedDry()
+void testStereoDry()
 {
     constexpr int hostFrames = 1024;
     constexpr int deviceFrames = hostFrames / 2;
     Resampler converter;
     converter.prepare (96000.0, 48000.0, hostFrames, 6, rigConverters);
     const std::vector<DryNetwork::Wire> wires {
-        { true, 0, false, 0, kWireLL | kWireRL | kWireLR },
-        { false, 0, false, 1, kWireLR | kWireRL },
-        { false, 1, true, 0, kWireLL | kWireLR | kWireRL },
+        { true, 0, false, 0 },
+        { false, 0, false, 1 },
+        { false, 1, true, 0 },
     };
     const std::array<float, 2> gains[] { { 0.5f, -1.0f }, { 0.25f, 2.0f } };
     DryNetwork network;
     if (! network.prepare ({ { 0, 3 }, { 3, 6 } }, 6, wires, 1, 1, converter,
                            hostFrames, deviceFrames))
     {
-        check (false, "the crossed dry network prepares");
+        check (false, "the stereo dry network prepares");
         return;
     }
 
-    // L through R then L reaches both outputs at -1/4; L + R through L then R adds to L.
     Signal host (hostFrames), device (deviceFrames);
     host.left[0] = 1.0f;
     host.right[0] = 4.0f;
     device.left[0] = 2.0f;
     device.right[0] = 8.0f;
     Signal restored (hostFrames), removed (deviceFrames);
-    removed.left[6] = 9.5f;
-    removed.right[6] = -0.5f;
+    removed.left[6] = 0.25f;
+    removed.right[6] = -16.0f;
 
     armed = true;
     allocations = 0;
@@ -485,27 +485,25 @@ void testCrossedDry()
 
     Signal expected (hostFrames);
     const auto latency = (std::size_t) converter.getLatencySamples();
-    expected.left[latency] = 4.75f;
-    expected.right[latency] = -0.25f;
-    check (identical (removed, Signal (deviceFrames)), "crossed device dry cancels exactly");
-    check (identical (restored, expected), "crossed host dry preserves pin gains, delays and sums");
-    check (allocations == 0, "crossed dry composition and rendering allocate nothing");
+    expected.left[latency] = 0.125f;
+    expected.right[latency] = -8.0f;
+    check (identical (removed, Signal (deviceFrames)), "plain stereo device dry cancels exactly");
+    check (identical (restored, expected),
+           "plain stereo host dry preserves channel gains, delays and sums");
+    check (allocations == 0, "stereo dry composition and rendering allocate nothing");
 }
 
-void testCrossedStrip()
+void testStereoStrip()
 {
     constexpr double rate = 48000.0;
-    const int first = cellIndex (1, 1);
-    const int second = cellIndex (1, 2);
     ChainGraph graph = chain (kSplitDelay.unit, kSplitDelay.effect, 2);
-    check (graph.setRoute (first, second, kWireLR | kWireRL), "the dry pins cross between blocks");
     Rig rig;
-    check (rig.prepare (graph, rate, kMaxBlock), "the crossed strip plan prepares");
+    check (rig.prepare (graph, rate, kMaxBlock), "the stereo strip plan prepares");
     rig.setStrips (0.0);
     for (auto& block : rig.plan.blocks())
     {
         block.strip.linked[kStripOutput] = false;
-        block.strip.channels[block.cell == first ? 1 : 0].outputDb = kStripOutputMin;
+        block.strip.channels[1].outputDb = kStripOutputMin;
         block.setStripTargets (false);
     }
 
@@ -515,9 +513,9 @@ void testCrossedStrip()
     rig.run (output, kMaxBlock);
     Signal expected (kFrames);
     for (int i = 0; i < kFrames; ++i)
-        expected.right[(std::size_t) i] = (float) tones.value (0, i - delay);
+        expected.left[(std::size_t) i] = (float) tones.value (0, i - delay);
     check (worstError (output, expected, kSkip) < 1.0e-4,
-           "only left to right passes the whole band through opposite strip mutes");
+           "plain stereo strips pass left and mute right through the whole band");
 }
 
 void testWireStereo()
@@ -693,6 +691,9 @@ void testBypassedWires()
     graph.place (second, kReverb.unit, reverb);
     graph.setBypass (first, true);
     graph.setBypass (second, true);
+    check (graph.setWetMode (first, RR_MODE_SWAP)
+               && graph.setWetMode (second, RR_MODE_LEFT),
+           "bypassed blocks keep their wet modes");
     graph.toggleCable (kInputCell, first);
     graph.toggleCable (kInputCell, second);
     graph.toggleCable (first, join);
@@ -1081,8 +1082,8 @@ int main()
         std::printf ("Paths and channels\n");
         testPaths();
         testChannelDelays();
-        testCrossedDry();
-        testCrossedStrip();
+        testStereoDry();
+        testStereoStrip();
         testWireStereo();
         testBypassedWires();
         testRateFanIn();

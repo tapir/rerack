@@ -44,10 +44,10 @@ public:
 
     template <typename SnapshotPath>
     bool update (IEngine& live, IEngine& shadow, const int* values, double beatMs, bool enabled,
-                 SnapshotPath snapshotPath)
+                 SnapshotPath snapshotPath, bool inputChanged = false)
     {
         // Let an active fade finish even if De-pop is switched off mid-fade.
-        if (active() || ! live.hasUpdate (values, beatMs))
+        if (active() || (! inputChanged && ! live.hasUpdate (values, beatMs)))
             return false;
 
         if (enabled && live.isValid())

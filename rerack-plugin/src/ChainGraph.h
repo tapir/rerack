@@ -26,63 +26,7 @@ constexpr bool isSourceCell (int cell) { return cell == kInputCell; }
 constexpr bool isSinkCell (int cell) { return cell == kOutputCell; }
 constexpr bool isFixedCell (int cell) { return isSourceCell (cell) || isSinkCell (cell); }
 
-using WireMask = uint8_t;
-inline constexpr WireMask kWireLL = 1, kWireLR = 2, kWireRL = 4, kWireRR = 8;
-inline constexpr WireMask kWireStereo = kWireLL | kWireRR;
-inline constexpr WireMask kWireAll = kWireLL | kWireLR | kWireRL | kWireRR;
-
-constexpr WireMask wireBit (int source, int dest)
-{
-    return source >= 0 && source < 2 && dest >= 0 && dest < 2
-               ? static_cast<WireMask> (1u << (source * 2 + dest)) : WireMask { 0 };
-}
-
-constexpr WireMask wireHalf (int dest) { return dest == 0 ? 0x10 : 0x20; }
-constexpr WireMask wirePins (int dest) { return wireBit (0, dest) | wireBit (1, dest); }
-constexpr WireMask wireLane (int dest) { return wirePins (dest) | wireHalf (dest); }
-inline constexpr WireMask kWireAverage = wireLane (0) | wireLane (1);
-
-constexpr bool validWireMask (WireMask mask)
-{
-    if (mask > kWireAverage) return false;
-    for (int dest = 0; dest < 2; ++dest)
-        if ((mask & wireHalf (dest)) && (mask & wireLane (dest)) != wireLane (dest))
-            return false;
-    return true;
-}
-
-constexpr WireMask modePins (rr_input_mode mode)
-{
-    switch (mode)
-    {
-        case RR_MODE_STEREO: return kWireStereo;
-        case RR_MODE_AVERAGE: return kWireAverage;
-        case RR_MODE_LEFT: return kWireLL | kWireLR;
-        case RR_MODE_RIGHT: return kWireRL | kWireRR;
-        case RR_MODE_SWAP: return kWireLR | kWireRL;
-        default: return 0;
-    }
-}
-
-inline void addWires (WireMask mask, float left, float right, float& outLeft, float& outRight)
-{
-    if (mask & wireHalf (0))
-        outLeft += 0.5f * (left + right);
-    else
-    {
-        if (mask & kWireLL) outLeft += left;
-        if (mask & kWireRL) outLeft += right;
-    }
-    if (mask & wireHalf (1))
-        outRight += 0.5f * (left + right);
-    else
-    {
-        if (mask & kWireLR) outRight += left;
-        if (mask & kWireRR) outRight += right;
-    }
-}
-
-using WireTable = std::array<std::array<WireMask, kGridCells>, kGridCells>;
+using WireTable = std::array<std::bitset<kGridCells>, kGridCells>;
 
 struct GridBlock
 {
@@ -90,10 +34,10 @@ struct GridBlock
     int16_t effect = -1;
     int8_t slot = -1; // the block's knob parameter bank
     bool bypass = false; // stored but switched off: passes its input through
-    rr_input_mode monoMode = RR_MODE_NONE; // Wet only, after the cable sum. NONE follows the device.
+    rr_input_mode wetMode = RR_MODE_NONE; // NONE follows the current input layout.
 };
 
-// The chain grid: effect blocks in cells, and plain channel wires between them. Wires may run in any
+// The chain grid: effect blocks in cells, and stereo cables between them. Wires may run in any
 // direction or touch empty cells, but the graph stays acyclic.
 struct ChainGraph
 {
@@ -104,9 +48,8 @@ struct ChainGraph
 
     bool hasEffect (int cell) const;
     bool occupied (int cell) const; // a fixed cell or an effect
-    WireMask route (int from, int to) const;
-    bool setRoute (int from, int to, WireMask mask);
-    bool setMonoMode (int cell, rr_input_mode mode);
+    bool setWetMode (int cell, rr_input_mode mode);
+    bool setConnected (int from, int to, bool enabled);
     bool connected (int from, int to) const;
     bool canConnect (int from, int to) const;
     // Why this wire cannot hold, or null when it can; the message names the rule for the caller.
@@ -126,6 +69,7 @@ struct ChainGraph
 
     bool isValid() const;
     bool validateAndOrder (std::array<int, kGridCells>& order) const;
+    bool samePlan (const ChainGraph& other) const;
     bool operator== (const ChainGraph& other) const;
     bool operator!= (const ChainGraph& other) const { return ! (*this == other); }
 

@@ -49,103 +49,39 @@ const IColor kClipFill (255, 226, 52, 52);
 constexpr float kCorner = 8.f;
 constexpr float kGap = 6.f;
 constexpr float kHitDistance = 5.f;
-constexpr int kCableTag = 1 << 20; // a cable entry in a cell menu, above every effect tag
+constexpr int kConnectTag = 1 << 20; // a connection target in a cell menu, above every effect tag
 constexpr int kDeleteTag = -1;
 constexpr int kBypassTag = -2;
-constexpr WireMask kToLeft = kWireLL | kWireRL;
-constexpr WireMask kToRight = kWireLR | kWireRR;
+constexpr int kDeleteCableTag = 0;
 
-constexpr int kChannelsTag = -3;
-enum PatchButton { kPair, kAverage, kSum, kSwap, kClear, kCancel, kApply, kButtons };
-constexpr const char* kButtonNames[] = { "Stereo", "Mono", "Sum L+R", "Swap", "Clear", "Cancel", "Apply" };
-constexpr WireMask kButtonMasks[] = { kWireStereo, kWireAverage, kWireAll, kWireLR | kWireRL, 0 };
-
-struct PatchLayout
+int inputCount (const ChainGraph& graph, int cell)
 {
-    explicit PatchLayout (const IRECT& area) : panel (area.GetCentredInside (660.f, 250.f)) {}
-
-    bool mono = false;
-
-    IRECT pin (bool source, int channel) const
-    {
-        const float x = source ? panel.L + 26.f : panel.R - 186.f;
-        if (! source && mono)
-        {
-            const float top = panel.T + (channel == 0 ? 53.f : channel == 1 ? 121.f : 87.f);
-            return { x, top, x + 160.f, top + 28.f };
-        }
-        const float y = panel.T + 61.f + 46.f * static_cast<float> (channel);
-        return { x, y, x + 160.f, y + 36.f };
-    }
-
-    IRECT button (int i) const
-    {
-        const float x = panel.L + 26.f + 86.f * static_cast<float> (i) + (i >= kCancel ? 12.f : 0.f);
-        return { x, panel.B - 46.f, x + 80.f, panel.B - 14.f };
-    }
-
-    int hit (bool source, float x, float y) const
-    {
-        for (int i = 0; i < (! source && mono ? 3 : 2); ++i)
-            if (pin (source, i).Contains (x, y))
-                return i;
-        return -1;
-    }
-
-    IRECT panel;
-};
-
-const char* modeName (WireMask mask)
-{
-    const auto* mode = inputMode (mask);
-    return mode ? mode->name : mask == kWireAll ? "Sum L+R" : "Custom";
-}
-
-const char* monoLabel (const rr_channels& info, const GridBlock& block)
-{
-    const auto* mode = inputMode (modePins (effectiveMonoMode (info, block.monoMode)));
-    return mode ? mode->label (true) : "Mono";
-}
-
-std::string routeLabel (WireMask mask)
-{
-    if (mask == kWireAverage)
-        return "Mono: (L+R)/2";
-    if (inputMode (mask) || mask == kWireAll)
-        return modeName (mask);
-
-    std::string label;
-    for (int dest = 0; dest < 2; ++dest)
-    {
-        const auto lane = mask & wireLane (dest);
-        if (! lane) continue;
-        if (! label.empty()) label += ", ";
-        label += dest ? "R: " : "L: ";
-        label += lane & wireHalf (dest) ? "(L+R)/2" : lane == wirePins (dest) ? "L+R"
-                 : lane & wireBit (0, dest) ? "L" : "R";
-    }
-    return label;
-}
-
-std::string inputPin (int channel)
-{
-    return channel == 0 ? "L" : "R";
-}
-
-WireMask incomingWires (const ChainGraph& graph, int cell)
-{
-    WireMask wires = 0;
+    int count = 0;
     for (int from = 0; from < kGridCells; ++from)
-        wires |= graph.route (from, cell);
-    return wires;
+        if (graph.connected (from, cell))
+            ++count;
+
+    return count;
 }
 
-std::string inputStatus (WireMask wires)
+const InputMode& inputMode (const rr_channels& info, rr_input_mode requested)
 {
-    const auto status = [] (int pin, bool wired) {
-        return inputPin (pin) + (wired ? " wired" : " unwired");
-    };
-    return status (0, wires & kToLeft) + ", " + status (1, wires & kToRight);
+    const auto selected = effectiveWetMode (info, requested);
+    for (const auto& mode : kInputModes)
+        if (mode.id == selected)
+            return mode;
+    return kInputModes[0];
+}
+
+const char* outputDescription (const rr_channels& info)
+{
+    switch (info.output)
+    {
+        case RR_OUT_MONO: return "Output is mono on both channels.";
+        case RR_OUT_LEFT: return "Output is left only.";
+        case RR_OUT_RIGHT: return "Output is right only.";
+        default: return "Output is stereo.";
+    }
 }
 
 IText tileText (const EffectInfo& info)
@@ -295,13 +231,6 @@ CableShape ChainGridControl::cableShape (int from, int to) const
 void ChainGridControl::Draw (IGraphics& graphics)
 {
     const ChainGraph& graph = handlers.graph();
-    if (patch.from >= 0)
-    {
-        drawPatch (graphics);
-        if (patch.from >= 0)
-            return;
-    }
-
     for (int cell = 0; cell < kGridCells; ++cell)
     {
         const IRECT rect = cellRect (cell);
@@ -311,17 +240,15 @@ void ChainGridControl::Draw (IGraphics& graphics)
 
     const int selected = handlers.selected();
     if (connection.picking && (selected != connection.anchor || GetUI()->GetKeyboardFocus() != this))
-        finishConnection (-1, false);
-    const int source = inputSource (selected);
+        finishConnection (-1);
     const auto drawConnections = [&] (bool backward) {
         for (int from = 0; from < kGridCells; ++from)
             for (int to = 0; to < kGridCells; ++to)
             {
                 if (! graph.connected (from, to) || isBackward (from, to) != backward)
                     continue;
-                const bool highlight = (from == hoverFrom && to == hoverTo)
-                                       || (from == source && to == selected);
-                const bool removing = connection.active() && ! connection.advanced
+                const bool highlight = from == hoverFrom && to == hoverTo;
+                const bool removing = connection.active()
                                       && connection.from (hoverCell) == from && connection.to (hoverCell) == to;
                 drawCable (graphics, cableShape (from, to), removing ? kDisconnect : highlight ? kFocusCable
                                                            : backward ? kBackwardCable : kCable);
@@ -334,8 +261,7 @@ void ChainGridControl::Draw (IGraphics& graphics)
     for (int cell = 0; cell < kGridCells; ++cell)
     {
         const auto& outputs = live[static_cast<std::size_t> (cell)];
-        drawCell (graphics, graph, cell, std::any_of (outputs.begin(), outputs.end(),
-                                                     [] (WireMask mask) { return mask != 0; }));
+        drawCell (graphics, graph, cell, outputs.any());
     }
     drawConnections (true);
 
@@ -357,167 +283,12 @@ void ChainGridControl::Draw (IGraphics& graphics)
         drawSockets (graphics, graph, cell);
 }
 
-void ChainGridControl::openPatch (int from, int to)
-{
-    const auto& graph = handlers.graph();
-    if (const char* problem = graph.cableProblem (from, to))
-    {
-        reportProblem (from, to, problem);
-        return;
-    }
-    if (connection.active())
-        finishConnection (-1, false);
-    patch = { from, to, graph.route (from, to), graph };
-    GetUI()->SetModalControl (this);
-    GetUI()->SetKeyboardFocus (this, kPair, false);
-    SetDirty (false);
-}
-
-void ChainGridControl::drawPatch (IGraphics& graphics)
-{
-    if (handlers.graph() != patch.graph)
-    {
-        GetUI()->SetModalControl (nullptr);
-        GetUI()->SetKeyboardFocus (this, patch.from + 1, false);
-        patch.from = -1;
-        return;
-    }
-    PatchLayout layout (mRECT);
-    const auto& panel = layout.panel;
-    const auto* wet = handlers.wetChannels ? handlers.wetChannels (patch.to) : nullptr;
-    const bool bypass = patch.graph.cells[(std::size_t) patch.to].bypass;
-    layout.mono = patch.mono = wet && wet->layout == RR_INPUT_MONO && ! bypass;
-    graphics.FillRect (IColor (255, 13, 16, 20), mRECT);
-    graphics.FillRoundRect (kCellFill, panel, kCorner);
-    graphics.DrawRoundRect (kCellEdge, panel, kCorner);
-    const auto line = [&] (float y, const std::string& text, const IColor& color) {
-        const IRECT area (panel.L + 12.f, panel.T + y, panel.R - 12.f, panel.T + y + 20.f);
-        graphics.DrawText (IText (14.f, color), text.c_str(), area);
-    };
-    line (9.f, cellTitle (patch.graph, patch.from) + "   >   " + cellTitle (patch.graph, patch.to), kTileText);
-    line (31.f, "Drag from an output to an input to add or remove a wire.", kDryText);
-
-    int counts[2] {};
-    for (int i = 0; i < kGridCells; ++i)
-    {
-        const WireMask mask = i == patch.from ? patch.mask : patch.graph.route (i, patch.to);
-        for (int src = 0; src < 2; ++src)
-            for (int dest = 0; dest < 2; ++dest)
-                if ((mask & wireBit (src, dest)) && (! src || ! (mask & wireHalf (dest))))
-                    ++counts[dest];
-    }
-    const int hover = layout.hit (false, dragX, dragY);
-    if (patch.mono)
-    {
-        const IRECT both = layout.pin (false, 2);
-        const bool active = patch.source >= 0 && hover == 2;
-        graphics.FillRoundRect (active ? kSelect : kOutputFill, both, kCorner);
-        graphics.DrawText (IText (14.f, active ? kCellFill : kTileText), "Mono: feed both", both);
-    }
-    for (int ch = 0; ch < 2; ++ch)
-    {
-        const IRECT out = layout.pin (true, ch);
-        const IRECT in = layout.pin (false, ch);
-        const bool active = patch.source >= 0 && hover == ch;
-        const std::string label = inputPin (ch)
-                                  + (counts[ch] > 1 ? "   + Sum" : counts[ch] ? "" : "   Unwired");
-        graphics.FillRoundRect (patch.source == ch ? kSelect : kInputFill, out, kCorner);
-        graphics.FillRoundRect (active ? kSelect : kOutputFill, in, kCorner);
-        graphics.DrawText (IText (15.f, patch.source == ch ? kCellFill : kTileText),
-                           ch == 0 ? "L output" : "R output", out);
-        graphics.DrawText (IText (15.f, active ? kCellFill : kTileText), label.c_str(), in);
-        for (int dest = 0; dest < 2; ++dest)
-            if (patch.mask & wireBit (ch, dest))
-                drawCable (graphics, shapeBetween (out, layout.pin (false, dest), false),
-                           ch == 0 ? kDryText : kLevelFill);
-    }
-
-    std::string hint = bypass ? "Bypass: the two lanes pass straight through."
-                              : wet && wet->detail ? wet->detail : "Each input sums its wires at unity.";
-    if (patch.mono)
-        hint = std::string ("Wet: ") + monoLabel (*wet, patch.graph.cells[(std::size_t) patch.to])
-               + " after cable routing. Pin edits affect dry and bypass too.";
-    if (patch.source >= 0)
-    {
-        drawCable (graphics, shapeBetween (layout.pin (true, patch.source),
-                                           IRECT (dragX, dragY, dragX, dragY), false), kCableDrag);
-        if (hover >= 0)
-        {
-            const auto pins = patch.pins (hover);
-            hint = std::string ((patch.mask & pins) == pins ? "Remove " : "Connect ") + routeLabel (pins);
-            if (wet && ! bypass)
-                hint += hover == 2 ? "   |   This also changes both dry feeds."
-                                   : "   |   Also changes the " + std::string (hover ? "right" : "left") + " dry feed.";
-        }
-    }
-    line (151.f, hint, kDryText);
-    const std::string summary = patch.mask ? routeLabel (patch.mask) : "No wires";
-    line (174.f, summary + "    |    " + (patch.mask == kWireAll ? "Adds both channels at unity (+6 dB vs Mono)."
-                                          : "Changes are silent until Apply."), kSelect);
-    for (int i = 0; i < kButtons; ++i)
-    {
-        const IRECT button = layout.button (i);
-        const bool active = i < kCancel && kButtonMasks[i] == patch.mask;
-        graphics.FillRoundRect (i == kApply ? kInputFill : active ? kOutputFill : kCellEdge, button, 5.f);
-        graphics.DrawText (IText (14.f, kTileText), kButtonNames[i], button);
-    }
-}
-
-void ChainGridControl::pressPatch (float x, float y)
-{
-    const PatchLayout layout (mRECT);
-    const int origin = patch.from;
-    if (! layout.panel.Contains (x, y) || patch.graph != handlers.graph())
-        patch.from = -1;
-    else if (layout.button (kApply).Contains (x, y))
-    {
-        const int from = patch.from;
-        patch.from = -1;
-        setRoute (from, patch.to, patch.mask);
-    }
-    else if (layout.button (kCancel).Contains (x, y))
-        patch.from = -1;
-    else
-    {
-        for (int i = 0; i < kCancel; ++i)
-            if (layout.button (i).Contains (x, y))
-                patch.mask = kButtonMasks[i];
-        patch.source = layout.hit (true, x, y);
-        dragX = x;
-        dragY = y;
-    }
-    if (patch.from < 0)
-    {
-        GetUI()->SetModalControl (nullptr);
-        GetUI()->SetKeyboardFocus (this, origin + 1, false);
-    }
-    SetDirty (false);
-}
-
 bool ChainGridControl::OnKeyDown (float, float, const IKeyPress& key)
 {
-    // iPlug restores the old node after Click, but closing the patch changes the node list.
-    if (patch.from >= 0 && (key.VK == kVK_RETURN || key.VK == kVK_SPACE))
-    {
-        int node = -1;
-        if (GetUI()->GetKeyboardFocus (&node) == this && (node == kCancel || node == kApply))
-        {
-            const int origin = patch.from;
-            OnAccessibleAction (EAccessibleAction::Click, node, 0.0);
-            GetUI()->SetKeyboardFocus (this, origin + 1);
-            return true;
-        }
-    }
-    if (key.VK != kVK_ESCAPE || (patch.from < 0 && connection.anchor < 0))
+    if (key.VK != kVK_ESCAPE || connection.anchor < 0)
         return false;
-    const int origin = patch.from >= 0 ? patch.from : connection.anchor;
-    if (patch.from >= 0)
-    {
-        GetUI()->SetModalControl (nullptr);
-        patch.from = -1;
-    }
-    else
-        finishConnection (-1, false);
+    const int origin = connection.anchor;
+    finishConnection (-1);
     GetUI()->SetKeyboardFocus (this, origin + 1, false);
     SetDirty (false);
     return true;
@@ -544,25 +315,16 @@ void ChainGridControl::drawCell (IGraphics& graphics, const ChainGraph& graph, i
         // NanoVG centers multiline text half a line above the supplied midpoint.
         graphics.DrawMultiLineText (name, info.name, title.GetTranslated (0.f, name.mSize * 0.5f));
 
-        const auto mask = graph.route (inputSource (cell), cell);
-        const auto& infoIn = inputs (cell);
+        const bool missing = inputCount (graph, cell) == 0;
         std::string label;
         if (block.bypass)
             label = "Bypassed";
-        else if (! mask)
+        else if (missing)
             label = "No input";
-        else if (infoIn.layout == RR_INPUT_MONO)
-            label = monoLabel (infoIn, block);
-        else
-        {
-            label = modeName (mask);
-            for (int from = 0; from < kGridCells; ++from)
-                if (graph.connected (from, cell) && graph.route (from, cell) != mask)
-                    label = "Mixed";
-        }
+        else if (const auto* wet = wetInfo (cell))
+            label = inputMode (*wet, block.wetMode).name;
         const IRECT tag (rect.L + 7.f, rect.B - 24.f, rect.R - 7.f, rect.B - 10.f);
         graphics.FillRoundRect (kBadgeFill, tag, 4.f);
-        const bool missing = ! mask;
         graphics.DrawText (IText (11.f, block.bypass || missing ? kSelect : kTileText), label.c_str(), tag);
         if (handlers.meterView && ! block.bypass)
         {
@@ -612,7 +374,7 @@ void ChainGridControl::drawSockets (IGraphics& graphics, const ChainGraph& graph
         const int to = connection.to (cell);
         if (! graph.canConnect (from, to))
             return;
-        const bool remove = graph.connected (from, to) && ! connection.advanced;
+        const bool remove = graph.connected (from, to);
         const IColor color = remove ? kDisconnect : kLevelFill;
         if (hover)
             graphics.DrawRoundRect (color, cellRect (cell).GetPadded (-1.f), kCorner, nullptr, 2.f);
@@ -701,32 +463,7 @@ bool ChainGridControl::hasCables (int cell) const
     return false;
 }
 
-void ChainGridControl::addCableItems (IPopupMenu& parent, int cell) const
-{
-    const ChainGraph& graph = handlers.graph();
-
-    for (int to = 0; to < kGridCells; ++to)
-    {
-        if (! graph.connected (cell, to))
-            continue;
-
-        const std::string text = "To " + cellTitle (graph, to) + ": " + modeName (graph.route (cell, to));
-        parent.AddItem (new IPopupMenu::Item (text.c_str(), IPopupMenu::Item::kNoFlags,
-                                             kCableTag + cell * kGridCells + to));
-    }
-
-    for (int from = 0; from < kGridCells; ++from)
-    {
-        if (! graph.connected (from, cell))
-            continue;
-
-        const std::string text = "From " + cellTitle (graph, from) + ": " + modeName (graph.route (from, cell));
-        parent.AddItem (new IPopupMenu::Item (text.c_str(), IPopupMenu::Item::kNoFlags,
-                                             kCableTag + from * kGridCells + cell));
-    }
-}
-
-void ChainGridControl::addRouteTargets (int cell)
+void ChainGridControl::addConnectTargets (int cell)
 {
     const ChainGraph& graph = handlers.graph();
     auto* targets = new IPopupMenu();
@@ -745,69 +482,51 @@ void ChainGridControl::addRouteTargets (int cell)
                               : graph.connected (from, to) ? IPopupMenu::Item::kChecked
                                                           : IPopupMenu::Item::kNoFlags;
             choices->AddItem (new IPopupMenu::Item (cellTitle (graph, other).c_str(), flags,
-                                                    kCableTag + from * kGridCells + to));
+                                                    kConnectTag + from * kGridCells + to));
         }
     }
 }
 
-const rr_channels& ChainGridControl::inputs (int to) const
+const rr_channels* ChainGridControl::wetInfo (int cell) const
 {
-    static constexpr rr_channels bus { RR_IN_STEREO, RR_OUT_STEREO, RR_CH_AUDIO, RR_CH_AUDIO,
-                                       "Stereo bus", RR_STEREO_INPUT };
-    const auto* wet = handlers.wetChannels ? handlers.wetChannels (to) : nullptr;
-    return wet ? *wet : bus;
+    return handlers.wetChannels ? handlers.wetChannels (cell) : nullptr;
 }
 
-void ChainGridControl::setMode (int from, int to, rr_input_mode mode)
-{
-    const auto& info = inputs (to);
-    if (! (info.supportedModes & mode))
-        return;
-    if (info.layout == RR_INPUT_STEREO)
-        setRoute (from, to, modePins (mode));
-    else if (info.layout == RR_INPUT_MONO)
-    {
-        ChainGraph next = handlers.graph();
-        if (effectiveMonoMode (info, next.cells[(std::size_t) to].monoMode) != mode
-            && next.setMonoMode (to, mode))
-            handlers.commit (next);
-    }
-}
-
-int ChainGridControl::inputSource (int to) const
+void ChainGridControl::setWetMode (int cell, rr_input_mode mode)
 {
     const auto& graph = handlers.graph();
-    if (to < 0 || isSourceCell (to))
-        return -1;
-    if (selectedTarget == to && graph.connected (selectedSource, to))
-        return selectedSource;
-    for (int from = 0; from < kGridCells; ++from)
-        if (graph.connected (from, to))
-            return from;
-    return -1;
+    if (! graph.hasEffect (cell))
+        return;
+
+    const auto* wet = wetInfo (cell);
+    if (wet == nullptr || ! (wet->supportedModes & mode))
+        return;
+
+    ChainGraph next = graph;
+    const auto& block = next.cells[(std::size_t) cell];
+    if (block.wetMode == mode
+        || (block.wetMode == RR_MODE_NONE && effectiveWetMode (*wet, RR_MODE_NONE) == mode))
+        return;
+    if (! next.setWetMode (cell, mode))
+        return;
+    handlers.commit (next);
 }
 
-void ChainGridControl::selectInput (int from, int to)
-{
-    selectedSource = from;
-    selectedTarget = to;
-    handlers.select (to);
-}
-
-void ChainGridControl::setRoute (int from, int to, WireMask mask)
+void ChainGridControl::setCable (int from, int to, bool connected)
 {
     ChainGraph next = handlers.graph();
-    if (next.route (from, to) == mask)
+    if (next.connected (from, to) == connected)
         return;
-    if (! next.setRoute (from, to, mask))
+    if (! next.setConnected (from, to, connected))
     {
         reportProblem (from, to, next.cableProblem (from, to));
         return;
     }
     if (! handlers.commit (next))
         return;
-    if (next.occupied (to) || mask)
-        selectInput (from, to);
+
+    if (connected || next.occupied (to))
+        handlers.select (to);
     else if (handlers.selected() == to && ! hasCables (to))
         handlers.select (-1);
 }
@@ -815,27 +534,22 @@ void ChainGridControl::setRoute (int from, int to, WireMask mask)
 std::string ChainGridControl::channelHint (int cell) const
 {
     const auto& graph = handlers.graph();
-    const auto* wet = handlers.wetChannels ? handlers.wetChannels (cell) : nullptr;
-    if (! wet || ! graph.hasEffect (cell))
+    const auto* wet = graph.hasEffect (cell) ? wetInfo (cell) : nullptr;
+    if (wet == nullptr)
         return {};
-    const auto feeds = incomingWires (graph, cell);
+
     const auto& block = graph.cells[(std::size_t) cell];
     if (block.bypass)
         return cellName (cell) + ": Bypassed. Cables pass through unchanged.";
-    if (! feeds)
-        return cellName (cell) + ": No input. Click the left socket to choose a source.";
-    if (wet->layout == RR_INPUT_MONO)
-    {
-        const auto mode = effectiveMonoMode (*wet, block.monoMode);
-        if ((mode == RR_MODE_LEFT && ! (feeds & kToLeft))
-            || (mode == RR_MODE_RIGHT && ! (feeds & kToRight)))
-            return cellName (cell) + ": Selected wet channel is not wired.";
-        return std::string ("Wet: ") + monoLabel (*wet, block)
-               + " after cable routing. Dry and bypass keep both channels.";
-    }
-    const std::string prefix = graph.route (inputSource (cell), cell) == kWireAll
-                                   ? "Sum L+R adds both channels at unity. " : "";
-    return prefix + "Wet: " + (wet->detail ? wet->detail : channelBadge (*wet));
+
+    const auto& mode = inputMode (*wet, block.wetMode);
+    const int count = inputCount (graph, cell);
+    std::string hint = cellName (cell) + ": ";
+    if (count == 0)
+        hint += "No input. ";
+    else if (count > 1)
+        hint += std::to_string (count) + " stereo cables summed. ";
+    return hint + "Wet Input: " + mode.name + ". " + mode.help (*wet);
 }
 
 void ChainGridControl::reportProblem (int from, int to, const char* problem) const
@@ -852,32 +566,38 @@ std::string ChainGridControl::cellDescription (int cell) const
     if (isSourceCell (cell))
         return "Stereo input. Click the output socket or drag to a block.";
 
-    const bool effect = graph.hasEffect (cell);
-    const rr_channels* wet = effect && handlers.wetChannels ? handlers.wetChannels (cell) : nullptr;
-    std::string text = inputStatus (incomingWires (graph, cell)) + ". ";
-    if (! effect)
-        return text + "Right-click for connections.";
-    if (graph.cells[static_cast<std::size_t> (cell)].bypass)
-        text += "Bypassed. ";
-    if (wet && wet->layout == RR_INPUT_MONO)
-        return text + channelHint (cell);
-    if (wet)
+    const int inputs = inputCount (graph, cell);
+    if (isSinkCell (cell))
+        return (inputs == 0 ? std::string ("No input. ")
+                : inputs == 1 ? std::string ("Stereo cable from 1 source. ")
+                : std::to_string (inputs) + " stereo cables summed. ")
+               + "Stereo output.";
+
+    if (! graph.hasEffect (cell))
     {
-        text += "Wet: " + channelBadge (*wet) + ". ";
-        if (wet->detail)
-            text += wet->detail;
+        if (! hasCables (cell))
+            return "Empty cell. Click to add an effect.";
+        return "Junction. Stereo cables sum here. Click to insert an effect.";
     }
-    return text + " Input routing also applies to dry and bypass audio.";
+
+    const GridBlock& block = graph.cells[(std::size_t) cell];
+    std::string text = inputs == 0 ? "No input. "
+                       : inputs == 1 ? "Stereo cable from 1 source. "
+                       : std::to_string (inputs) + " stereo cables summed. ";
+    if (block.bypass)
+        return text + "Bypassed. Both channels pass through unchanged.";
+    if (const auto* wet = wetInfo (cell))
+    {
+        const auto& mode = inputMode (*wet, block.wetMode);
+        text += std::string ("Wet Input: ") + mode.name + ". " + mode.help (*wet) + " ";
+        text += outputDescription (*wet);
+    }
+    return text;
 }
 
 void ChainGridControl::OnMouseOver (float x, float y, const IMouseMod& mod)
 {
     IControl::OnMouseOver (x, y, mod);
-    if (patch.from >= 0)
-    {
-        SetTooltip ("Drag a pin to toggle a wire. Apply commits the preview. Escape cancels.");
-        return;
-    }
     const int cell = cellAt (x, y);
     const auto& graph = handlers.graph();
     hoverCell = cell;
@@ -903,14 +623,14 @@ void ChainGridControl::OnMouseOver (float x, float y, const IMouseMod& mod)
         const bool input = ! isSourceCell (cell) && socketRect (cell, false).Contains (x, y);
         SetTooltip (output ? "Click to choose a destination. Drag to connect directly."
                     : input ? "Click to choose a source. Drag to connect directly."
-                    : graph.occupied (cell) ? cellDescription (cell).c_str() : "Junction. Click to insert an effect.");
+                    : graph.occupied (cell) ? cellDescription (cell).c_str()
+                    : "Junction. Stereo cables sum here. Click to insert an effect.");
         return;
     }
     if (cableAt (x, y, hoverFrom, hoverTo))
     {
-        const std::string text = cellTitle (graph, hoverFrom) + " to " + cellTitle (graph, hoverTo) + ": "
-                                 + modeName (graph.route (hoverFrom, hoverTo))
-                                 + ". Click to select. Double-click to disconnect. Right-click for options.";
+        const std::string text = cellTitle (graph, hoverFrom) + " to " + cellTitle (graph, hoverTo)
+                                 + ": stereo cable. Double-click to disconnect; right-click for Delete Cable.";
         SetTooltip (text.c_str());
     }
     else
@@ -925,19 +645,6 @@ void ChainGridControl::OnMouseOut()
 
 void ChainGridControl::GetAccessibleNodes (IAccessibleNodeList& nodes)
 {
-    if (patch.from >= 0)
-    {
-        const PatchLayout layout (mRECT);
-        for (int i = 0; i < kButtons; ++i)
-        {
-            auto& button = nodes.emplace_back();
-            button.bounds = layout.button (i);
-            button.role = EAccessibleRole::Button;
-            button.label.Set (kButtonNames[i]);
-            button.focusable = true;
-        }
-        return;
-    }
     auto& grid = nodes.emplace_back();
     grid.role = EAccessibleRole::Group;
     grid.bounds = mRECT;
@@ -956,19 +663,11 @@ void ChainGridControl::GetAccessibleNodes (IAccessibleNodeList& nodes)
 
 bool ChainGridControl::OnAccessibleAction (EAccessibleAction action, int nodeIdx, double)
 {
-    if (action != EAccessibleAction::Click)
-        return false;
-    if (patch.from >= 0 && nodeIdx >= 0 && nodeIdx < kButtons)
-    {
-        const auto button = PatchLayout (mRECT).button (nodeIdx);
-        pressPatch (button.MW(), button.MH());
-        return true;
-    }
-    if (patch.from >= 0 || nodeIdx < 1 || nodeIdx > kGridCells)
+    if (action != EAccessibleAction::Click || nodeIdx < 1 || nodeIdx > kGridCells)
         return false;
     const int cell = nodeIdx - 1;
     if (connection.picking)
-        finishConnection (cell, false);
+        finishConnection (cell);
     else if (handlers.graph().hasEffect (cell))
     {
         handlers.select (cell);
@@ -977,7 +676,7 @@ bool ChainGridControl::OnAccessibleAction (EAccessibleAction action, int nodeIdx
     else if (isFixedCell (cell))
     {
         handlers.select (cell);
-        showCableListMenu (cell);
+        showConnectionMenu (cell);
     }
     else
         showPlaceMenu (cell);
@@ -997,7 +696,7 @@ void ChainGridControl::startConnection (int cell, bool output)
     SetDirty (false);
 }
 
-void ChainGridControl::finishConnection (int target, bool advanced)
+void ChainGridControl::finishConnection (int target)
 {
     const int from = connection.from (target), to = connection.to (target);
     connection = {};
@@ -1005,31 +704,19 @@ void ChainGridControl::finishConnection (int target, bool advanced)
     SetDirty (false);
     if (target < 0 || from == to)
         return;
-    if (advanced)
-        openPatch (from, to);
-    else if (const char* problem = handlers.graph().cableProblem (from, to))
+    if (const char* problem = handlers.graph().cableProblem (from, to))
         reportProblem (from, to, problem);
     else
-    {
-        const auto& info = inputs (to);
-        const auto mask = info.layout == RR_INPUT_STEREO ? modePins (info.defaultMode)
-                                                          : kWireStereo;
-        setRoute (from, to, handlers.graph().connected (from, to) ? 0 : mask);
-    }
+        setCable (from, to, ! handlers.graph().connected (from, to));
 }
 
 void ChainGridControl::OnMouseDown (float x, float y, const IMouseMod& mod)
 {
     const int cell = cellAt (x, y);
     const ChainGraph& graph = handlers.graph();
-    if (patch.from >= 0)
-    {
-        pressPatch (x, y);
-        return;
-    }
     if (connection.picking)
     {
-        finishConnection (mod.R ? -1 : cell, mod.S);
+        finishConnection (mod.R ? -1 : cell);
         return;
     }
     connection = {};
@@ -1045,12 +732,10 @@ void ChainGridControl::OnMouseDown (float x, float y, const IMouseMod& mod)
 
     const bool junction = cell >= 0 && ! graph.occupied (cell) && hasCables (cell);
     int from = -1, to = -1;
-    if (! graph.occupied (cell) && ! junction && ! mod.S && cableAt (x, y, from, to))
+    if (! graph.occupied (cell) && ! junction && cableAt (x, y, from, to))
     {
         if (mod.R)
             showCableMenu (from, to);
-        else
-            selectInput (from, to);
         return;
     }
     if (mod.R)
@@ -1061,7 +746,7 @@ void ChainGridControl::OnMouseDown (float x, float y, const IMouseMod& mod)
             showBlockMenu (cell);
         }
         else if (cell >= 0)
-            showCableListMenu (cell);
+            showConnectionMenu (cell);
         return;
     }
     if (cell < 0)
@@ -1072,7 +757,7 @@ void ChainGridControl::OnMouseDown (float x, float y, const IMouseMod& mod)
 
     const bool input = ! isSourceCell (cell) && socketRect (cell, false).Contains (x, y);
     const bool output = ! isSinkCell (cell) && socketRect (cell, true).Contains (x, y);
-    if (! graph.occupied (cell) && ! mod.S && ! (junction && (input || output)))
+    if (! graph.occupied (cell) && ! (junction && (input || output)))
     {
         handlers.select (-1);
         showPlaceMenu (cell);
@@ -1082,7 +767,6 @@ void ChainGridControl::OnMouseDown (float x, float y, const IMouseMod& mod)
     connection.anchor = cell;
     connection.output = ! input && ! isSinkCell (cell);
     connection.socket = input || output;
-    connection.advanced = mod.S;
     downX = dragX = x;
     downY = dragY = y;
 }
@@ -1091,60 +775,33 @@ void ChainGridControl::OnMouseDblClick (float x, float y, const IMouseMod& mod)
 {
     const int cell = cellAt (x, y);
     int from = -1, to = -1;
-    if (patch.from < 0 && ! connection.active() && ! handlers.graph().occupied (cell)
+    if (! connection.active() && ! handlers.graph().occupied (cell)
         && ! (cell >= 0 && hasCables (cell)) && cableAt (x, y, from, to))
     {
-        setRoute (from, to, 0);
+        setCable (from, to, false);
         hoverFrom = hoverTo = -1;
     }
-    else if (connection.picking || patch.from >= 0)
+    else if (connection.picking)
         OnMouseDown (x, y, mod);
 }
 
-void ChainGridControl::OnMouseDrag (float x, float y, float, float, const IMouseMod& mod)
+void ChainGridControl::OnMouseDrag (float x, float y, float, float, const IMouseMod&)
 {
     dragX = x;
     dragY = y;
-    if (patch.from >= 0)
-    {
-        SetDirty (false);
-        return;
-    }
     if (connection.anchor < 0 || connection.picking)
         return;
     if (! connection.dragging && std::abs (x - downX) + std::abs (y - downY) < 5.f)
         return;
-    connection.advanced |= mod.S;
     connection.dragging = true;
     hoverCell = cellAt (x, y);
     SetDirty (false);
 }
 
-void ChainGridControl::OnMouseUp (float x, float y, const IMouseMod& mod)
+void ChainGridControl::OnMouseUp (float x, float y, const IMouseMod&)
 {
-    if (patch.from >= 0 && patch.source >= 0)
-    {
-        PatchLayout layout (mRECT);
-        layout.mono = patch.mono;
-        const int dest = layout.hit (false, x, y);
-        if (dest >= 0)
-        {
-            const auto pins = patch.pins (dest);
-            if ((patch.mask & pins) == pins)
-                patch.mask ^= pins;
-            else
-                patch.mask |= pins;
-            for (int ch = 0; ch < 2; ++ch)
-                if ((patch.mask & wirePins (ch)) != wirePins (ch))
-                    patch.mask = static_cast<WireMask> (patch.mask & ~wireHalf (ch));
-        }
-        patch.source = -1;
-        SetDirty (false);
-        return;
-    }
-
     if (connection.dragging)
-        finishConnection (cellAt (x, y), connection.advanced || mod.S);
+        finishConnection (cellAt (x, y));
     else if (connection.socket)
         startConnection (connection.anchor, connection.output);
     else if (! connection.picking)
@@ -1215,10 +872,12 @@ void ChainGridControl::showBlockMenu (int cell)
             return;
         }
 
-        if (tag >= kCableTag)
+        if (tag >= kConnectTag)
         {
-            const int code = tag - kCableTag;
-            showCableMenu (code / kGridCells, code % kGridCells);
+            const int code = tag - kConnectTag;
+            const int from = code / kGridCells;
+            const int to = code % kGridCells;
+            setCable (from, to, ! next.connected (from, to));
             return;
         }
 
@@ -1234,75 +893,44 @@ void ChainGridControl::showBlockMenu (int cell)
     menu.AddItem ("Change Effect", change);
     fillEffectMenu (*change, block.unit, block.effect);
 
-    if (hasCables (cell))
-    {
-        IPopupMenu* cables = new IPopupMenu();
-        menu.AddItem ("Connections", cables);
-        addCableItems (*cables, cell);
-    }
-
     menu.AddItem (new IPopupMenu::Item ("Delete", IPopupMenu::Item::kNoFlags, kDeleteTag));
-    addRouteTargets (cell);
-
+    addConnectTargets (cell);
     GetUI()->CreatePopupMenu (*this, menu, cellRect (cell));
 }
 
-void ChainGridControl::showCableListMenu (int cell)
+void ChainGridControl::showConnectionMenu (int cell)
 {
     menu.Clear();
     menu.SetFunction ([this] (IPopupMenu* chosen) {
-        const IPopupMenu::Item* item = chosen != nullptr ? chosen->GetChosenItem() : nullptr;
-        if (item == nullptr || item->GetTag() < kCableTag)
+        const auto* item = chosen != nullptr ? chosen->GetChosenItem() : nullptr;
+        if (item == nullptr || item->GetTag() < kConnectTag)
             return;
-
-        const int code = item->GetTag() - kCableTag;
-        showCableMenu (code / kGridCells, code % kGridCells);
+        const int code = item->GetTag() - kConnectTag;
+        const int from = code / kGridCells;
+        const int to = code % kGridCells;
+        setCable (from, to, ! handlers.graph().connected (from, to));
     });
-
-    addCableItems (menu, cell);
-    addRouteTargets (cell);
+    addConnectTargets (cell);
     GetUI()->CreatePopupMenu (*this, menu, cellRect (cell));
 }
 
 void ChainGridControl::showCableMenu (int from, int to)
 {
     const auto& graph = handlers.graph();
+    if (! graph.connected (from, to))
+        return;
     if (const char* problem = graph.cableProblem (from, to))
     {
         reportProblem (from, to, problem);
         return;
     }
 
-    const WireMask mask = graph.route (from, to);
     menu.Clear();
-    menu.SetFunction ([this, from, to, mask] (IPopupMenu* chosen) {
-        const auto* item = chosen ? chosen->GetChosenItem() : nullptr;
-        if (item && item->GetTag() == kChannelsTag)
-            openPatch (from, to);
-        else if (item && item->GetTag() >= 0 && handlers.graph().route (from, to) == mask)
-            setRoute (from, to, static_cast<WireMask> (item->GetTag()));
+    menu.SetFunction ([this, from, to] (IPopupMenu* chosen) {
+        const auto* item = chosen != nullptr ? chosen->GetChosenItem() : nullptr;
+        if (item != nullptr && item->GetTag() == kDeleteCableTag)
+            setCable (from, to, false);
     });
-
-    const auto choice = [this] (const std::string& label, WireMask next, bool checked) {
-        const int flags = checked ? IPopupMenu::Item::kChecked : IPopupMenu::Item::kNoFlags;
-        menu.AddItem (new IPopupMenu::Item (label.c_str(), flags, next));
-    };
-    if (mask)
-    {
-        choice ("Delete Cable", 0, false);
-        menu.AddSeparator();
-    }
-    menu.AddItem (new IPopupMenu::Item ("Advanced routing...", IPopupMenu::Item::kNoFlags, kChannelsTag));
-    const auto title = cellTitle (graph, from) + " to " + cellTitle (graph, to);
-    const auto& info = inputs (to);
-    if (info.layout == RR_INPUT_STEREO)
-    {
-        menu.AddItem (title.c_str(), -1, IPopupMenu::Item::kTitle);
-        for (const auto& mode : kInputModes)
-            if (info.supportedModes & mode.id)
-                choice (mode.name, modePins (mode.id), mask == modePins (mode.id));
-    }
-    else if (! mask)
-        choice ("Connect " + title, kWireStereo, false);
+    menu.AddItem (new IPopupMenu::Item ("Delete Cable", IPopupMenu::Item::kNoFlags, kDeleteCableTag));
     GetUI()->CreatePopupMenu (*this, menu, cableEntryRect (from, to));
 }

@@ -513,8 +513,8 @@ void testStrictErrors()
     rejects (R"({"name":"A\u0000B"})", "NUL", "a name the editor cannot show in full");
     rejects ("[]", "JSON object", "a file that is not an object");
     rejects (broken ("\"rerack-preset\"", "\"something-else\""), "format", "an unknown format");
-    rejects (broken ("\"version\": 3", "\"version\": 4"), "version", "an unknown version");
-    rejects (broken ("\"version\": 3", "\"version\": 2"), "version", "a version from before the current format");
+    rejects (broken ("\"version\": 4", "\"version\": 5"), "version", "an unknown version");
+    rejects (broken ("\"version\": 4", "\"version\": 2"), "version", "a version from before the current format");
     rejects (broken (std::string ("\"") + kSampleName + "\"", "17"), "name", "a name that is not a string");
     rejects (broken (std::string ("\"unit\": \"") + unitName + "\"",
                      "\"unit\": \"No Such Unit\""),
@@ -867,32 +867,91 @@ void testCables()
            "a lenient read drops the loop and never makes feedback");
 }
 
-void testPins()
+void testWetInputs()
+{
+    using Json = nlohmann::ordered_json;
+    auto preset = samplePreset();
+    const auto original = Json::parse (writePreset (preset));
+    constexpr int first = cellIndex (1, 1);
+    preset.graph.setWetMode (cellIndex (1, 2), RR_MODE_RIGHT);
+    preset.graph.setWetMode (cellIndex (2, 4), RR_MODE_LEFT);
+    Preset restored;
+    PresetDiagnostics diagnostics;
+    for (auto mode : { RR_MODE_NONE, RR_MODE_STEREO, RR_MODE_AVERAGE, RR_MODE_LEFT,
+                       RR_MODE_RIGHT, RR_MODE_SWAP })
+    {
+        preset.graph.setWetMode (first, mode);
+        const auto text = writePreset (preset);
+        const auto root = Json::parse (text);
+        check (root["cables"] == original["cables"]
+                   && root["blocks"][0].contains ("wet_input") == (mode != RR_MODE_NONE)
+                   && root["blocks"][1]["wet_input"] == "right"
+                   && root["blocks"][2]["wet_input"] == "left"
+                   && (mode != RR_MODE_AVERAGE || root["blocks"][0]["wet_input"] == "mono"),
+               "wet input belongs to the block, not the cable");
+        check (readPreset (text, true, restored, diagnostics) && restored.graph == preset.graph
+                   && writePreset (restored) == text,
+               "all wet inputs survive strict file recall, including automatic layout selection");
+    }
+
+    for (const auto& bad : { Json ("average"), Json ("middle"), Json (1) })
+    {
+        auto altered = original;
+        altered["blocks"][0]["wet_input"] = bad;
+        check (! readPreset (altered.dump(), true, restored, diagnostics)
+                   && diagnostics.error.find ("wet_input") != std::string::npos
+                   && readPreset (altered.dump(), false, restored, diagnostics)
+                   && restored.graph.cells[first].wetMode == RR_MODE_NONE
+                   && diagnostics.warnings.size() == 1,
+               "invalid wet_input fails strictly and defaults leniently");
+    }
+
+    auto altered = original;
+    altered["cables"][0]["pins"] = Json::array ({ "LR", "RL" });
+    check (! readPreset (altered.dump(), true, restored, diagnostics)
+               && readPreset (altered.dump(), false, restored, diagnostics)
+               && restored.graph == sampleGraph() && diagnostics.warnings.size() == 1,
+           "current presets accept only stereo connections");
+}
+
+void testLegacyInputs()
 {
     using Json = nlohmann::ordered_json;
     Preset restored;
     PresetDiagnostics diagnostics;
-    for (WireMask mask = 1; mask <= kWireAll; ++mask)
+    auto legacy = Json::parse (writePreset (samplePreset()));
+    legacy["version"] = 3;
+    legacy["blocks"][2]["mono_input"] = "left";
+    for (auto& cable : legacy["cables"])
     {
-        Preset preset;
-        check (preset.graph.setRoute (kInputCell, kOutputCell, mask), "a pin bundle is accepted");
-        const auto text = writePreset (preset);
-        const auto root = Json::parse (text);
-        const auto& cable = root["cables"][0];
-        check (root["cables"].size() == 1 && cable.contains ("pins") == (mask != kWireStereo),
-               "only nonstandard bundles list their pins");
-        if (mask == (kWireLR | kWireRL))
-            check (cable["pins"] == Json::array ({ "LR", "RL" }), "a crossed cable lists both pins");
-
-        check (readPreset (text, true, restored, diagnostics)
-                   && restored.graph.route (kInputCell, kOutputCell) == mask
-                   && writePreset (restored) == text,
-               "each nonempty pin mask survives a strict round trip");
+        if (cable["to"] == "B2")
+            cable["pins"] = Json::array ({ "LR", "RL" });
+        else if (cable["to"] == "B3")
+        {
+            cable["pins"] = Json::array ({ "LL", "LR", "RL", "RR" });
+            cable["average"] = Json::array ({ "R", "L" });
+        }
+        else if (cable["to"] == "B10")
+            cable["pins"] = Json::array ({ "RL", "LR" });
     }
+    auto expected = sampleGraph();
+    expected.setWetMode (cellIndex (1, 1), RR_MODE_SWAP);
+    expected.setWetMode (cellIndex (1, 2), RR_MODE_AVERAGE);
+    expected.setWetMode (cellIndex (2, 4), RR_MODE_LEFT);
+    check (readPreset (legacy.dump(), true, restored, diagnostics) && restored.graph == expected,
+           "legacy input selections become wet choices, never output routing");
+    std::string upgraded, error;
+    check (upgradePreset (legacy.dump(), upgraded, error)
+               && upgraded.find ("\"pins\"") == std::string::npos
+               && upgraded.find ("\"mono_input\"") == std::string::npos
+               && upgraded.find ("\"average\"") == std::string::npos
+               && readPreset (upgraded, true, restored, diagnostics) && restored.graph == expected,
+           "preset upgrades keep the migrated graph without channel wiring");
 
     Preset plain;
     plain.graph = ChainGraph::makeDefault();
     auto root = Json::parse (writePreset (plain));
+    root["version"] = 3;
     for (const auto& bad : { Json ("LL"), Json::array(), Json::array ({ "LR", "LL", "LR" }),
                              Json::array ({ "RR", "LX" }), Json::array ({ 1 }) })
     {
@@ -913,64 +972,8 @@ void testPins()
                && diagnostics.error.find ("duplicate") != std::string::npos,
            "disjoint pins cannot be split across duplicate endpoints");
     check (readPreset (root.dump(), false, restored, diagnostics)
-               && restored.graph.route (kInputCell, kOutputCell) == kWireLR
-               && diagnostics.warnings.size() == 1,
-           "a lenient read keeps just the first route");
-}
-
-void testMonoAndAveragedCables()
-{
-    using Json = nlohmann::ordered_json;
-    const int cells[] { cellIndex (1, 1), cellIndex (1, 2), cellIndex (2, 4) };
-    ChainGraph graph = sampleGraph();
-    check (graph.setMonoMode (cells[0], RR_MODE_AVERAGE)
-               && graph.setMonoMode (cells[1], RR_MODE_LEFT)
-               && graph.setMonoMode (cells[2], RR_MODE_RIGHT),
-           "each mono input mode sets on a stereo block");
-
-    Preset preset = presetFromGraph (
-        graph, [&graph] (int slot, int knob) { return rawKnob (graph, slot, knob); },
-        sampleStrip);
-    const std::string monoText = writePreset (preset);
-    const Json monoRoot = Json::parse (monoText);
-    Preset restored;
-    PresetDiagnostics diagnostics;
-    check (monoRoot["blocks"].size() == 3 && monoRoot["blocks"][0]["mono_input"] == "average"
-               && monoRoot["blocks"][1]["mono_input"] == "left"
-               && monoRoot["blocks"][2]["mono_input"] == "right"
-               && readPreset (monoText, true, restored, diagnostics)
-               && restored.graph == graph && writePreset (restored) == monoText,
-           "mono input modes round-trip on stereo blocks");
-    for (const auto& bad : { Json ("middle"), Json (1) })
-    {
-        auto altered = monoRoot;
-        altered["blocks"][0]["mono_input"] = bad;
-        check (! readPreset (altered.dump(), true, restored, diagnostics)
-                   && diagnostics.error.find ("mono_input") != std::string::npos
-                   && readPreset (altered.dump(), false, restored, diagnostics)
-                   && restored.graph.cells[(std::size_t) cells[0]].monoMode == RR_MODE_NONE
-                   && diagnostics.warnings.size() == 1,
-               "invalid mono_input fails strictly and drops leniently");
-    }
-    const WireMask masks[] { wireLane (0), wireLane (1), kWireAverage,
-        static_cast<WireMask> (wireLane (0) | kWireRR),
-        static_cast<WireMask> (wireLane (1) | kWireLL) };
-    for (WireMask mask : masks)
-    {
-        Preset cable;
-        cable.graph.setRoute (kInputCell, kOutputCell, mask);
-        check (readPreset (writePreset (cable), true, restored, diagnostics)
-                   && restored.graph.route (kInputCell, kOutputCell) == mask
-                   && writePreset (restored) == writePreset (cable),
-               "an averaged cable survives a strict round trip");
-    }
-
-    Preset all;
-    all.graph.setRoute (kInputCell, kOutputCell, kWireAverage);
-    const Json root = Json::parse (writePreset (all));
-    check (root["cables"][0]["pins"] == Json::array ({ "LL", "LR", "RL", "RR" })
-               && root["cables"][0]["average"] == Json::array ({ "L", "R" }),
-           "an averaged cable writes its four pins and both destinations");
+               && restored.graph == plain.graph && ! diagnostics.warnings.empty(),
+           "a lenient read restores a single stereo connection");
 
     const auto oneCable = [] (const std::string& fields) {
         return "{\"format\":\"rerack-preset\",\"version\":3,\"name\":\"T\",\"blocks\":[],"
@@ -988,7 +991,7 @@ void testMonoAndAveragedCables()
         check (! readPreset (file, true, restored, diagnostics)
                    && diagnostics.error.find ("average") != std::string::npos
                    && readPreset (file, false, restored, diagnostics)
-                   && restored.graph.route (kInputCell, kOutputCell) == 0
+                   && ! restored.graph.connected (kInputCell, kOutputCell)
                    && diagnostics.warnings.size() == 1,
                "an invalid average fails strictly and drops leniently");
     }
@@ -997,13 +1000,6 @@ void testMonoAndAveragedCables()
     check (! readPreset (unknown, true, restored, diagnostics)
                && diagnostics.error.find ("average_left") != std::string::npos,
            "an unknown cable key is a strict error");
-    const std::string old = writePreset (samplePreset());
-    check (old.find ("\"average\"") == std::string::npos
-               && old.find ("\"mono_input\"") == std::string::npos
-               && readPreset (old, true, restored, diagnostics)
-               && restored.graph.cells[(std::size_t) cells[0]].monoMode == RR_MODE_NONE
-               && writePreset (restored) == old,
-           "an old preset file gains no new keys and round-trips identically");
 }
 
 void testOrdinaryCells()
@@ -1092,7 +1088,6 @@ void testPresetFiles()
         check (read, entry.path().string());
         check (! read || preset.graph.isValid(), entry.path().string() + " lays out a valid graph");
 
-        // One entry per cell pair, even when the bundle carries multiple pins.
         std::size_t listed = 0;
         for (std::size_t at = text.find ("\"from\":"); at != std::string::npos;
              at = text.find ("\"from\":", at + 1))
@@ -1196,7 +1191,7 @@ void testUpgrade()
 
     const nlohmann::ordered_json root = nlohmann::ordered_json::parse (upgraded);
     const nlohmann::ordered_json& block = root["blocks"][0];
-    check (root["version"] == 3, "it is the current version");
+    check (root["version"] == 4, "it is the current version");
 
     const auto native = nativeStereoStrip (chosen.unit, chosen.effect, values.data());
     const auto& strip = native.channels[0];
@@ -1356,8 +1351,8 @@ int main()
     testTrim();
     testLenientDrops();
     testCables();
-    testPins();
-    testMonoAndAveragedCables();
+    testWetInputs();
+    testLegacyInputs();
     testOrdinaryCells();
     testMissingParts();
     testStripFromKnobs();

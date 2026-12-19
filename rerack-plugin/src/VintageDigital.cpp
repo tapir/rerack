@@ -274,7 +274,11 @@ void VintageDigital::updateSlotCells()
 
         const int slot = graph.cells[(std::size_t) cell].slot;
         if (slot >= 0 && slot < kBlockSlots)
+        {
             slotCell[(std::size_t) slot] = cell;
+            wetModes[(std::size_t) slot].store (graph.cells[(std::size_t) cell].wetMode,
+                                                std::memory_order_relaxed);
+        }
     }
 }
 
@@ -470,14 +474,23 @@ void VintageDigital::updateParamDetails()
 
 bool VintageDigital::setGraph (const ChainGraph& next)
 {
-    const bool changed = graph != next;
+    if (graph == next)
+        return true;
+
+    // Swapping plans would fade the dry path and reset unrelated delay lines.
+    const bool rebuild = ! graph.samePlan (next);
     if (! commitGraph (next))
         return false;
 
-    if (changed)
+    if (rebuild)
     {
         installPlan (compilePlan (graph, true), false);
         graphChanged();
+    }
+    else
+    {
+        refreshEditor();
+        markDirty();
     }
 
     return true;
@@ -964,6 +977,7 @@ StereoStrip VintageDigital::readStrip (int slot) const
 
 void VintageDigital::readBlock (ChainPlan::Block& block, double rackBpm) const
 {
+    block.wetMode = wetModes[(std::size_t) block.slot].load (std::memory_order_relaxed);
     block.bpm = tempoOf (slotTempos.at (block.slot), rackBpm);
     block.beatMs = readKnobValues (block.slot, block.unit, block.effect, block.bpm, block.values);
 }

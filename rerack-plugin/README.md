@@ -6,12 +6,12 @@ to see the effects and controls in a build.
 
 The **4 x 10 grid** has **In** at B1 and **Out** at B10. Place up to **36 blocks** in the
 38 remaining cells. Each copy of an effect has independent settings.
-Each cable carries stereo by default. An output can feed several inputs. Cable signals arriving
-at the same input channel add together, even at an empty junction. An unconnected channel receives
-silence. Connections can run backwards but cannot close a loop. A bypassed block passes its input
-through. Only paths from **In** to **Out** play. Every block knob is an
-automatable parameter of its slot, named after its cell,
-effect and knob (`B3 EQ: Gain`), so placing a block moves no other parameter's ID.
+Every cable carries L and R unchanged. An output can feed several inputs. Incoming cables add
+left to left and right to right, even at an empty junction. An unconnected input receives silence.
+Connections can run backwards but cannot close a loop. A bypassed block passes its input
+through. Only paths from **In** to **Out** play. Every block knob is an automatable parameter
+of its slot, named after its cell, effect and knob (`B3 EQ: Gain`), so placing a block moves
+no other parameter's ID.
 
 **Block strip.** Every block has the same three controls in place of the devices' own level and
 mix knobs: **Input** (-24 to +24 dB) before the effect, **Mix** (0 to 100 %, equal power) between
@@ -39,20 +39,20 @@ Click a socket on either side of a block. Choose a green **+** to connect or a r
 disconnect. Escape cancels. You can also drag between blocks or double-click a cable to remove it.
 To insert an effect, click an empty cell just above or below a forward cable in the same row.
 If overlapping cables would connect unrelated paths, choose another cell. Deleting a block
-reconnects its inputs to its outputs, keeping an empty junction if needed to preserve levels.
+reconnects its inputs to its outputs.
 
-**Input mode.** Select a block, **Out** or a cable. The effect's current settings determine
-which controls appear. Changing effects or settings never rewires the cables.
+**Wet Input.** Select an effect block to choose what it processes after the incoming cables
+have been summed. The choice affects only that block's wet signal. Dry and bypass keep both
+channels unchanged. The effect keeps its native output, including any stereo spread.
 
-- **Stereo:** choose a cable under **Input from**. **Stereo** keeps L and R separate. **Mono**
-  sends `(L+R)/2` to both inputs. **Left** or **Right** duplicates one channel. **Swap**
-  exchanges them. These edits also affect dry and bypass.
-- **Mono:** **Avg L+R**, **Left** and **Right** select the wet input after the incoming cables
-  are mixed. Dry and bypass keep the wired channels. Some factory presets wire both sides alike.
+- **Stereo-input effects:** **Stereo** (default) passes L and R through. **Mono** sends
+  `(L+R)/2` to both inputs. **Left** sends L to both, **Right** sends R to both and
+  **Swap** sends R to the left input and L to the right.
+- **Mono-input effects:** **Mono** (default) sends `(L+R)/2`. **Left** or **Right** sends
+  just that channel.
 
-**Advanced routing.** Use **Advanced** or **Custom**, or Shift-drag between cells. Drag between
-pins to add or remove a wire. **Sum L+R** adds both channels at unity, 6 dB louder than **Mono**.
-**Apply** commits the preview. **Cancel** or Escape discards it.
+The choices follow the effect's current input layout. An unavailable choice falls back to
+that layout's default. Replacing the effect resets Wet Input.
 
 Use the block and master strips to adjust levels. For echoes, add a delay effect.
 The top bar holds the **Presets** menu, the loaded preset's name and notes as a tooltip,
@@ -62,7 +62,7 @@ Manual BPM otherwise. Typing a number there sets Manual BPM and turns DAW off. T
 BPM to the average of the last four intervals (a gap over 2 s starts over) and turns DAW off too.
 
 **Routing.** Each block runs at its device rate. Blocks at the same rate share converters where the routing
-allows it. The plugin aligns both input pins and all parallel paths before each sum, including
+allows it. The plugin aligns both channels and all parallel paths before each sum, including
 inside a group (island). It compensates for processing and conversion, not the sound of an effect:
 echoes, reverb pre-delay, moving pitch taps and filter phase remain audible. Internal
 minimum-phase converters align at low frequencies. The plugin also reports an infinite
@@ -125,14 +125,14 @@ provides the conversion for controls with a defined periodic rate.
 samples continuous ramps at least every 16 frames. Strip smoothing and De-pop still apply.
 Converter and fixed-latency changes require a new plan.
 
-**De-pop** is on by default. A knob change crossfades that block's output from its previous state
+**De-pop** is on by default. A knob or Wet Input change crossfades only that block's wet signal
 over 15 ms, through the block's shadow engine; rapid updates use the latest settings after the
-fade. Outside the fade the block renders directly. A graph edit fades the output out over 5 ms,
-swaps the compiled plan and fades it back in, so an old and a new plan never run at once. Switching
+fade. Outside the fade the block renders directly. A cable or block change fades the output out
+over 5 ms, swaps the plan and fades it back in, so two plans never run at once. Switching
 De-pop off lets a running fade finish without resetting the effect. A transient stored inside a
 delay effect may still be heard later.
 
-**Meters.** The input meter shows the signal reaching the effect. The output meter shows what
+**Meters.** The input meter shows both channels before Wet Input. The output meter shows what
 the block passes on. Each channel has a peak, a hold of 1.5 s and a clip
 latch. Click a lane to clear its clip or the red marker on the tile to clear both. A sample at or
 above full scale at either place latches, since the unit's float to fixed conversion clips there
@@ -177,13 +177,17 @@ engines and output stage keep their tails, which carry on from where they were w
 resumes. Only the output guard clears the plan. A new rate or block size builds the plan again and
 starts every engine over.
 
-**State.** Projects store the graph, input modes, parameter banks, sync notes and block tempos.
-Projects without explicit mono choices use each effect's default. Saved cable sums stay at unity
-unless averaging is selected. Projects require matching parameter counts and device effect IDs.
-Projects and presets that use an effect outside the plugin catalog cannot load.
+**State.** Projects store the graph, Wet Input choices, parameter banks, sync notes and block
+tempos. Projects require matching parameter counts and device effect IDs. Projects and presets
+that use an effect outside the plugin catalog cannot load.
 
-**Presets.** User presets store the wires, block knobs, strip values and links, including
-Master Mix. A plain connection without pins is stereo. A single level applies to both sides.
+**Older projects and presets.** A common channel selection on all cables into a block becomes
+its Wet Input. A unity L+R sum becomes the Mono average. Other custom wiring becomes plain
+stereo, so these files can sound different. H3500 mono inputs without a saved choice default
+to **Mono**. Choose **Left** to hear the left channel alone as on the hardware.
+
+**Presets.** User presets store the cables, Wet Input choices, block knobs, strip values and links,
+including Master Mix. A single level applies to both sides.
 A block without its own tempo follows the main BPM. Master Input and Output default to 0 dB.
 The bundle includes only factory presets whose effects are all available in the plugin.
 Factory presets omit Master Mix so loading them leaves both values and their link alone.
@@ -221,7 +225,7 @@ make factory-presets  # regenerate the banks in build/factory-presets for compar
 ```
 
 Run `make catalog` before the libraries' `make export-presets` when a catalog has changed.
-Compare the generated banks with the supported presets in the libraries' checked-in banks.
+Compare regenerated banks with the upgraded presets in the bundle.
 A normal build needs no firmware.
 
 `make` fetches missing third-party SDKs on the first build, including from a source ZIP.

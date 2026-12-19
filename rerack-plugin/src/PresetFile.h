@@ -53,9 +53,7 @@ struct PresetDiagnostics
 bool readPreset (const std::string& text, bool strict, Preset& preset,
                  PresetDiagnostics& diagnostics);
 
-// A strictly read file at the current version: a version 1 file gains its blocks' strips, loses
-// their level and mix knobs and notes what the strips cannot hold; a current file comes back as it
-// is. The rest of the text is kept as it was.
+// Converts native controls and legacy input routing, leaving current files untouched.
 bool upgradePreset (const std::string& text, std::string& upgraded, std::string& error);
 
 // Collects a graph's blocks and cables; each block's raw knob values come from `rawKnob`, its strip

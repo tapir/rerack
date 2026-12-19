@@ -104,43 +104,9 @@ const EffectInfo& getEffectInfo (int unit, int index)
     return getDevice (unit).effects[effect];
 }
 
-WireMask recommendedRoute (const rr_channels& info, int sourceCh)
-{
-    switch (info.input)
-    {
-        case RR_IN_LEFT: return wireBit (sourceCh, 0);
-        case RR_IN_RIGHT: return wireBit (sourceCh, 1);
-        case RR_IN_MONO:
-        case RR_IN_AVERAGE: return wireBit (sourceCh, 0) | wireBit (sourceCh, 1);
-        default: return 0;
-    }
-}
-
 const char* familyLabel (const char* family)
 {
     return std::string_view (family) == RR_FAMILY_SYNTH ? "Synth" : family;
-}
-
-std::string channelBadge (const rr_channels& info)
-{
-    const char* input = "";
-    switch (info.input)
-    {
-        case RR_IN_MONO:
-        case RR_IN_AVERAGE:
-        case RR_IN_SUM:
-        case RR_IN_FOLD: input = "MONO"; break;
-        case RR_IN_LEFT: input = "L ONLY"; break;
-        case RR_IN_RIGHT: input = "R ONLY"; break;
-        case RR_IN_DUAL: return "DUAL MONO";
-        case RR_IN_HYBRID: return "HYBRID";
-        case RR_IN_STEREO: input = "L/R"; break;
-        case RR_IN_ROLES: return {};
-    }
-    const char* output = info.output == RR_OUT_MONO ? "MONO"
-                         : info.output == RR_OUT_LEFT ? "L"
-                         : info.output == RR_OUT_RIGHT ? "R" : "L/R";
-    return std::string (input) + " > " + output;
 }
 
 double getKnobUnitValue (const KnobDef& knob, int raw, int linked)

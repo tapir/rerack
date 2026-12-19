@@ -60,7 +60,9 @@ ChainGraph sampleGraph()
     graph.place (cellIndex (1, 1), firstUnit, 18);
     graph.place (cellIndex (2, 4), secondUnit, 1);
     graph.toggleCable (kInputCell, cellIndex (1, 1));
-    graph.setRoute (cellIndex (1, 1), cellIndex (2, 4), kWireLR | kWireRL);
+    graph.setConnected (cellIndex (1, 1), cellIndex (2, 4), true);
+    graph.setWetMode (cellIndex (1, 1), RR_MODE_LEFT);
+    graph.setWetMode (cellIndex (2, 4), RR_MODE_SWAP);
     graph.toggleCable (cellIndex (2, 4), kOutputCell);
     graph.toggleCable (kInputCell, kOutputCell);
     return graph;
@@ -98,6 +100,9 @@ void testRoundTrip()
     check (read == (int) bytes.size(), "restore needs only the setter");
     check (restored.values == store.values, "every parameter is restored, Song Lock Off among them");
     check (graph == store.graph, "the graph is restored");
+    check (graph.cells[(std::size_t) cellIndex (1, 1)].wetMode == RR_MODE_LEFT
+               && graph.cells[(std::size_t) cellIndex (2, 4)].wetMode == RR_MODE_SWAP,
+           "the wet modes are restored with the graph");
 
     // The bypass flag the host appends after the state must not be read as part of it.
     bytes.insert (bytes.end(), { 1, 0, 0, 0 });
@@ -252,8 +257,16 @@ void testRejects()
     // A state whose graph blob does not parse.
     const std::size_t graphStart
         = 4 + 2 + 4 + (std::size_t) totalParameterCount() * sizeof (double) + 4;
-    bytes[graphStart] = 34; // more blocks than any grid holds
+    bytes[graphStart + 2] = (uint8_t) (kBlockSlots + 1); // more blocks than any grid holds
     rejected ("an unreadable graph is rejected");
+    bytes = original;
+
+    bytes[graphStart + 1] = 9;
+    rejected ("a state with an unknown graph version is rejected");
+    bytes = original;
+
+    bytes[graphStart + 8] = 6;
+    rejected ("a state with an invalid graph wet mode is rejected");
     bytes = original;
 
     // A state whose parameters are readable but whose graph is not leaves the parameters be.
@@ -261,7 +274,7 @@ void testRejects()
         Store target;
         target.values[(std::size_t) blockKnobParam (0, 0)] = 0.25;
         ChainGraph kept = ChainGraph::makeDefault();
-        bytes[graphStart] = 34;
+        bytes[graphStart + 2] = 34;
         check (readState (target.access(), kept, bytes.data(), (int) bytes.size()) < 0,
                "an unreadable graph is rejected");
         check (target.values[(std::size_t) blockKnobParam (0, 0)] == 0.25,

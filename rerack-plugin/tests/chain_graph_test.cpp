@@ -45,6 +45,47 @@ bool contains (const char* text, const char* part)
     return text != nullptr && std::strstr (text, part) != nullptr;
 }
 
+struct LegacyBlock
+{
+    int cell;
+    int unit;
+    int effect;
+    int slot;
+    int flags;
+};
+
+struct LegacyWire
+{
+    int from;
+    int to;
+    int mask;
+};
+
+std::vector<uint8_t> legacyBlob (int version, const std::vector<LegacyBlock>& blocks,
+                                 const std::vector<LegacyWire>& wires)
+{
+    std::vector<uint8_t> bytes { 0xff, (uint8_t) version, (uint8_t) blocks.size() };
+    for (const LegacyBlock& block : blocks)
+    {
+        const int deviceIndex = deviceEffectIndex (block.unit, block.effect);
+        bytes.push_back ((uint8_t) block.cell);
+        bytes.push_back ((uint8_t) block.unit);
+        bytes.push_back ((uint8_t) (deviceIndex & 0xff));
+        bytes.push_back ((uint8_t) ((deviceIndex >> 8) & 0xff));
+        bytes.push_back ((uint8_t) block.slot);
+        bytes.push_back ((uint8_t) block.flags);
+    }
+    bytes.push_back ((uint8_t) (wires.size() & 0xff));
+    bytes.push_back ((uint8_t) ((wires.size() >> 8) & 0xff));
+    for (const LegacyWire& wire : wires)
+    {
+        bytes.push_back ((uint8_t) wire.from);
+        bytes.push_back ((uint8_t) wire.to);
+        bytes.push_back ((uint8_t) wire.mask);
+    }
+    return bytes;
+}
+
 void testEdits()
 {
     ChainGraph graph = ChainGraph::makeDefault();
@@ -111,6 +152,10 @@ void testConnections()
            "an allowed wire has no problem");
     check (graph.toggleCable (kInputCell, first), "the same wire toggles off");
     check (! graph.connected (kInputCell, first), "the wire is gone");
+    check (graph.setConnected (kInputCell, first, true) && graph.connected (kInputCell, first),
+           "a wire connects directly");
+    check (graph.setConnected (kInputCell, first, false) && ! graph.connected (kInputCell, first),
+           "a wire disconnects directly");
 
     check (! graph.canConnect (first, first), "a cell cannot wire to itself");
     check (contains (graph.cableProblem (first, first), "itself"),
@@ -244,26 +289,26 @@ void testCycles()
     ChainGraph hand;
     hand.place (a, unit, 0);
     hand.place (b, unit, 1);
-    hand.wires[(std::size_t) a][(std::size_t) b] = kWireStereo;
-    hand.wires[(std::size_t) b][(std::size_t) a] = kWireStereo;
+    hand.wires[(std::size_t) a][(std::size_t) b] = true;
+    hand.wires[(std::size_t) b][(std::size_t) a] = true;
     check (! hand.isValid(), "a hand set two block loop is invalid");
 
     ChainGraph handLong;
     handLong.place (a, unit, 0);
     handLong.place (b, unit, 1);
     handLong.place (c, unit, 1);
-    handLong.wires[(std::size_t) a][(std::size_t) b] = kWireStereo;
-    handLong.wires[(std::size_t) b][(std::size_t) c] = kWireStereo;
-    handLong.wires[(std::size_t) c][(std::size_t) a] = kWireStereo;
+    handLong.wires[(std::size_t) a][(std::size_t) b] = true;
+    handLong.wires[(std::size_t) b][(std::size_t) c] = true;
+    handLong.wires[(std::size_t) c][(std::size_t) a] = true;
     check (! handLong.isValid(), "a hand set longer loop is invalid");
 
     ChainGraph handDisconnected;
-    handDisconnected.wires[(std::size_t) x][(std::size_t) y] = kWireStereo;
-    handDisconnected.wires[(std::size_t) y][(std::size_t) x] = kWireStereo;
+    handDisconnected.wires[(std::size_t) x][(std::size_t) y] = true;
+    handDisconnected.wires[(std::size_t) y][(std::size_t) x] = true;
     check (! handDisconnected.isValid(), "a hand set disconnected loop is invalid");
 
     ChainGraph handSelf;
-    handSelf.wires[(std::size_t) x][(std::size_t) x] = kWireStereo;
+    handSelf.wires[(std::size_t) x][(std::size_t) x] = true;
     check (! handSelf.isValid(), "a hand set self wire is invalid");
 }
 
@@ -311,8 +356,8 @@ void testRemoveWires()
     check (fan.isValid(), "the fan graph with a direct bypass is valid");
 
     check (fan.remove (hub), "a summing block is removed");
-    check (! graph.connected (inA, hub) && ! graph.connected (inB, hub)
-               && ! graph.connected (hub, outA) && ! graph.connected (hub, outB),
+    check (! fan.connected (inA, hub) && ! fan.connected (inB, hub)
+               && ! fan.connected (hub, outA) && ! fan.connected (hub, outB),
            "all wires touching the removed block are gone");
     check (fan.connected (inA, outA) && fan.connected (inA, outB)
                && fan.connected (inB, outA) && fan.connected (inB, outB),
@@ -394,16 +439,11 @@ void testSplice()
     check (untouched.isValid(), "the non-fixed row splice is valid");
 
     ChainGraph independent;
-    independent.setRoute (kInputCell, end, kWireLL);
-    independent.setRoute (source, kOutputCell, kWireRL);
+    independent.setConnected (kInputCell, end, true);
+    independent.setConnected (source, kOutputCell, true);
     const auto separate = independent;
     check (! independent.insert (middle2, unit, 0) && independent == separate,
-           "splicing must not send both independent sources to both destinations");
-    auto split = separate;
-    split.setRoute (source, kOutputCell, kWireRR);
-    const auto splitBefore = split;
-    check (split.insert (middle2, unit, 0) && split.remove (middle2) && split == splitBefore,
-           "overlaps on separate destination lanes remain independent");
+           "splicing independent wires that would crossfeed is rejected");
 
     ChainGraph rollback;
     const int loopStart = cellIndex (1, 1);
@@ -417,30 +457,64 @@ void testSplice()
     check (rollback.isValid(), "the rejected insertion leaves a valid graph");
 }
 
-void testPins()
+void testWetModes()
 {
-    const int unit = unitWithEffect (0);
-    const int middle = cellIndex (1, 3);
-    for (WireMask mask = 1; mask <= kWireAverage; ++mask)
-    {
-        if (! validWireMask (mask))
-            continue;
-        ChainGraph graph;
-        check (graph.setRoute (kInputCell, kOutputCell, mask), "each bundle can be connected");
-        const auto before = graph;
-        check (graph.insert (middle, unit, 0) && graph.route (kInputCell, middle) == mask,
-               "an inserted block receives the destination lanes");
-        check (graph.remove (middle) && graph == before, "inserting and removing preserves pin pairs");
-    }
+    const int unit = unitWithEffect (1);
+    const int cell = cellIndex (1, 3);
+    const rr_input_mode modes[] { RR_MODE_NONE, RR_MODE_STEREO, RR_MODE_AVERAGE,
+                                  RR_MODE_LEFT, RR_MODE_RIGHT, RR_MODE_SWAP };
+
     ChainGraph graph;
-    graph.place (middle, unit, 0);
-    graph.setRoute (kInputCell, middle, kWireLR);
-    graph.setRoute (middle, kOutputCell, kWireRL);
-    check (graph.remove (middle) && graph.route (kInputCell, kOutputCell) == kWireLL,
-           "removal composes crossing wires");
-    const auto before = graph;
-    check (! graph.setRoute (kInputCell, kOutputCell, 16) && graph == before,
-           "invalid channel bits leave the patch untouched");
+    check (! graph.setWetMode (kInputCell, RR_MODE_LEFT), "a fixed cell takes no wet mode");
+    check (! graph.setWetMode (cell, RR_MODE_LEFT), "an empty cell takes no wet mode");
+    check (graph.place (cell, unit, 0), "a block is placed for wet modes");
+
+    const auto original = graph;
+    for (rr_input_mode mode : modes)
+        check (graph.setWetMode (cell, mode)
+                   && graph.cells[(std::size_t) cell].wetMode == mode,
+               "every wet mode sets on any effect");
+
+    check (graph != original && graph.samePlan (original), "a wet edit needs saving but not a new plan");
+    check (graph.setWetMode (cell, RR_MODE_RIGHT), "a known wet mode is set");
+    check (! graph.setWetMode (cell, static_cast<rr_input_mode> (3))
+               && graph.cells[(std::size_t) cell].wetMode == RR_MODE_RIGHT,
+           "an unknown wet mode is rejected without changes");
+    check (graph.setWetMode (cell, RR_MODE_SWAP) && graph.setBypass (cell, true)
+               && graph.cells[(std::size_t) cell].wetMode == RR_MODE_SWAP,
+           "bypass leaves the wet mode alone");
+    graph.setBypass (cell, false);
+    check (graph.setEffect (cell, unit, 0)
+               && graph.cells[(std::size_t) cell].wetMode == RR_MODE_SWAP,
+           "keeping the effect keeps its wet mode");
+    check (graph.setEffect (cell, unit, 1)
+               && graph.cells[(std::size_t) cell].wetMode == RR_MODE_NONE
+               && ! graph.samePlan (original),
+           "replacing the effect resets its wet mode and needs a new plan");
+
+    const int first = cellIndex (2, 2);
+    const int second = cellIndex (2, 4);
+    ChainGraph neighbor;
+    check (neighbor.place (first, unit, 0) && neighbor.setWetMode (first, RR_MODE_LEFT),
+           "a neighbor block takes a wet mode");
+    check (neighbor.place (second, unit, 0) && neighbor.setWetMode (second, RR_MODE_RIGHT)
+               && neighbor.cells[(std::size_t) first].wetMode == RR_MODE_LEFT,
+           "placing a block leaves another wet mode alone");
+    check (neighbor.remove (second)
+               && neighbor.cells[(std::size_t) first].wetMode == RR_MODE_LEFT,
+           "removing a block leaves another wet mode alone");
+    check (neighbor.remove (first)
+               && neighbor.cells[(std::size_t) first].wetMode == RR_MODE_NONE,
+           "removing a block clears its own wet mode");
+
+    for (int u = 0; u < kUnitCount; ++u)
+        for (int effect = 0; effect < getEffectCount (u); ++effect)
+        {
+            ChainGraph any;
+            check (any.place (cell, u, effect) && any.setWetMode (cell, RR_MODE_AVERAGE)
+                       && any.cells[(std::size_t) cell].wetMode == RR_MODE_AVERAGE,
+                   "every effect accepts a mono selection");
+        }
 }
 
 void testSignalPath()
@@ -534,24 +608,33 @@ void testValidation()
     check (! graph.isValid(), "an empty cell cannot be bypassed");
 
     graph = ChainGraph {};
-    graph.wires[(std::size_t) kOutputCell][(std::size_t) kInputCell] = kWireStereo;
+    graph.cells[(std::size_t) first] = GridBlock { 0, 0, 0 };
+    graph.cells[(std::size_t) first].wetMode = static_cast<rr_input_mode> (3);
+    check (! graph.isValid(), "an unknown wet mode is invalid");
+
+    graph = ChainGraph {};
+    graph.cells[(std::size_t) first].wetMode = RR_MODE_LEFT;
+    check (! graph.isValid(), "an empty cell cannot choose a wet mode");
+
+    graph = ChainGraph {};
+    graph.wires[(std::size_t) kOutputCell][(std::size_t) kInputCell] = true;
     check (! graph.isValid(), "a wire out of Out is invalid");
 
     graph = ChainGraph {};
-    graph.wires[(std::size_t) first][(std::size_t) first] = kWireStereo;
+    graph.wires[(std::size_t) first][(std::size_t) first] = true;
     check (! graph.isValid(), "a self wire is invalid");
 
     graph = ChainGraph {};
-    graph.wires[(std::size_t) first][(std::size_t) kInputCell] = kWireStereo;
+    graph.wires[(std::size_t) first][(std::size_t) kInputCell] = true;
     check (! graph.isValid(), "a wire into In is invalid");
 
     graph = ChainGraph {};
-    graph.wires[(std::size_t) cellIndex (1, 5)][(std::size_t) first] = kWireStereo;
+    graph.wires[(std::size_t) cellIndex (1, 5)][(std::size_t) first] = true;
     check (graph.isValid(), "an acyclic backward wire is valid");
 
     graph = ChainGraph {};
-    graph.wires[(std::size_t) kInputCell][(std::size_t) first] = kWireStereo;
-    graph.wires[(std::size_t) first][(std::size_t) kOutputCell] = kWireStereo;
+    graph.wires[(std::size_t) kInputCell][(std::size_t) first] = true;
+    graph.wires[(std::size_t) first][(std::size_t) kOutputCell] = true;
     check (graph.isValid(), "wiring through an empty cell is valid");
 }
 
@@ -591,6 +674,9 @@ void testSerialization()
     graph.toggleCable (second, kOutputCell);
     graph.toggleCable (branch, kOutputCell);
     graph.setBypass (branch, true);
+    graph.setWetMode (first, RR_MODE_LEFT);
+    graph.setWetMode (second, RR_MODE_SWAP);
+    graph.setWetMode (branch, RR_MODE_AVERAGE);
     graph.toggleCable (second, empty);
     graph.toggleCable (branch, back);
 
@@ -599,10 +685,21 @@ void testSerialization()
     std::vector<uint8_t> bytes;
     graph.serialize (bytes);
     check (! bytes.empty(), "the graph serializes");
-    check (bytes[0] == 0xff && bytes[1] == 6, "the blob names its fresh version");
+    check (bytes[0] == 0xff && bytes[1] == 8, "the blob names its fresh version");
+    const int firstDevice = deviceEffectIndex (firstUnit, 5);
+    check (bytes[3] == (uint8_t) first && bytes[4] == (uint8_t) firstUnit
+               && bytes[5] == (uint8_t) (firstDevice & 0xff)
+               && bytes[6] == (uint8_t) ((firstDevice >> 8) & 0xff) && bytes[7] == 0,
+           "a block stores its cell, unit, device id and slot");
     const std::size_t countOffset = (std::size_t) (3 + 6 * 3);
     const int wireCount = (int) (bytes[countOffset] | (bytes[countOffset + 1] << 8));
     check (wireCount == 8, "the blob stores one endpoint per unique wire");
+    check (bytes.size() == (std::size_t) (3 + 6 * 3 + 2 + 2 * 8),
+           "wires store only endpoint pairs");
+    check (bytes[8] == (uint8_t) (RR_MODE_LEFT << 1)
+               && bytes[14] == (uint8_t) (RR_MODE_SWAP << 1)
+               && bytes[20] == (uint8_t) ((RR_MODE_AVERAGE << 1) | 1),
+           "flags hold each wet mode above the bypass bit");
 
     ChainGraph restored;
     const int read = restored.unserialize (bytes.data(), bytes.size());
@@ -610,6 +707,10 @@ void testSerialization()
     check (restored.isValid(), "the restored graph is valid");
     check (restored == graph, "the restored graph matches the saved one");
     check (restored.cells[(std::size_t) branch].bypass, "the bypass survives the blob");
+    check (restored.cells[(std::size_t) first].wetMode == RR_MODE_LEFT
+               && restored.cells[(std::size_t) second].wetMode == RR_MODE_SWAP
+               && restored.cells[(std::size_t) branch].wetMode == RR_MODE_AVERAGE,
+           "the wet modes survive the blob");
     check (restored.connected (kInputCell, first) && restored.connected (first, branch)
                && restored.connected (branch, back) && restored.connected (second, empty),
            "wires including backward and empty cell wires survive");
@@ -623,10 +724,31 @@ void testSerialization()
     check (! restored.toggleCable (back, kInputCell),
            "a restored graph still rejects wires into In");
 
+    for (rr_input_mode mode : { RR_MODE_NONE, RR_MODE_STEREO, RR_MODE_AVERAGE,
+                                RR_MODE_LEFT, RR_MODE_RIGHT, RR_MODE_SWAP })
+    {
+        ChainGraph one = ChainGraph::makeDefault();
+        one.place (first, firstUnit, 5);
+        one.setWetMode (first, mode);
+        one.setBypass (first, mode == RR_MODE_SWAP);
+        one.serialize (bytes);
+        ChainGraph loaded;
+        check (loaded.unserialize (bytes.data(), bytes.size()) == (int) bytes.size()
+                   && loaded == one && loaded.cells[(std::size_t) first].wetMode == mode
+                   && loaded.cells[(std::size_t) first].bypass == (mode == RR_MODE_SWAP),
+               "every wet mode round-trips");
+    }
+
+    ChainGraph plain = ChainGraph::makeDefault();
+    plain.serialize (bytes);
+    check (bytes[1] == 8 && bytes.size() == (std::size_t) 7,
+           "a plain graph also saves at version 8 with endpoint pairs");
+
     ChainGraph emptyGraph;
     emptyGraph.serialize (bytes);
-    check (ChainGraph {}.unserialize (bytes.data(), bytes.size()) == (int) bytes.size(),
-           "an empty graph round trips");
+    check (bytes[1] == 8
+               && ChainGraph {}.unserialize (bytes.data(), bytes.size()) == (int) bytes.size(),
+           "an empty graph round trips at version 8");
 }
 
 void testDeviceIndices()
@@ -639,7 +761,7 @@ void testDeviceIndices()
         {
             const std::string_view key = device.effects[id].key;
             const int effect = findEffect (unit, key);
-            const std::vector<uint8_t> bytes { 0xff, 6, 1, (uint8_t) cell, (uint8_t) unit,
+            const std::vector<uint8_t> bytes { 0xff, 8, 1, (uint8_t) cell, (uint8_t) unit,
                                                (uint8_t) id, (uint8_t) (id >> 8), 0, 0, 0, 0 };
             auto graph = ChainGraph::makeDefault();
             const int read = graph.unserialize (bytes.data(), bytes.size());
@@ -661,6 +783,110 @@ void testDeviceIndices()
     }
 }
 
+void testLegacyMigration()
+{
+    const int unit = unitWithEffect (0);
+    const int left = cellIndex (2, 1);
+    const int right = cellIndex (2, 2);
+    const int swapped = cellIndex (2, 3);
+    const int summed = cellIndex (2, 4);
+    const int stereo = cellIndex (2, 5);
+    const int odd = cellIndex (2, 6);
+    const int mixed = cellIndex (2, 7);
+    const int junction = cellIndex (0, 3);
+    const int mixSource = cellIndex (0, 2);
+
+    const auto v6 = legacyBlob (6,
+        { { left, unit, 0, 0, 1 }, { right, unit, 0, 1, 0 }, { swapped, unit, 0, 2, 0 },
+          { summed, unit, 0, 3, 0 }, { stereo, unit, 0, 4, 0 }, { odd, unit, 0, 5, 0 },
+          { mixed, unit, 0, 6, 0 } },
+        { { kInputCell, junction, 3 }, { junction, left, 3 }, { kInputCell, left, 3 },
+          { kInputCell, right, 12 }, { kInputCell, swapped, 6 }, { kInputCell, summed, 15 },
+          { kInputCell, stereo, 9 }, { kInputCell, odd, 5 }, { kInputCell, mixed, 3 },
+          { mixSource, mixed, 12 }, { kInputCell, kOutputCell, 3 } });
+
+    ChainGraph restored;
+    check (restored.unserialize (v6.data(), v6.size()) == (int) v6.size() && restored.isValid(),
+           "a version 6 graph loads");
+    check (restored.cells[(std::size_t) left].wetMode == RR_MODE_LEFT
+               && restored.cells[(std::size_t) left].bypass,
+           "duplicated left migrates to left and keeps bypass");
+    check (restored.cells[(std::size_t) right].wetMode == RR_MODE_RIGHT,
+           "duplicated right migrates to right");
+    check (restored.cells[(std::size_t) swapped].wetMode == RR_MODE_SWAP,
+           "swapped channels migrate to swap");
+    check (restored.cells[(std::size_t) summed].wetMode == RR_MODE_AVERAGE,
+           "unity sum migrates to average");
+    check (restored.cells[(std::size_t) stereo].wetMode == RR_MODE_NONE
+               && restored.cells[(std::size_t) odd].wetMode == RR_MODE_NONE
+               && restored.cells[(std::size_t) mixed].wetMode == RR_MODE_NONE,
+           "stereo, unrepresentable and mixed fan-in stay automatic");
+    check (restored.cells[(std::size_t) kOutputCell].wetMode == RR_MODE_NONE
+               && restored.cells[(std::size_t) junction].wetMode == RR_MODE_NONE,
+           "Out and empty junctions stay automatic");
+    check (restored.connected (kInputCell, left) && restored.connected (junction, left)
+               && restored.connected (mixSource, mixed)
+               && restored.connected (kInputCell, kOutputCell),
+           "legacy wires keep their endpoints");
+
+    std::vector<uint8_t> saved;
+    restored.serialize (saved);
+    ChainGraph reloaded;
+    check (saved[1] == 8 && reloaded.unserialize (saved.data(), saved.size()) == (int) saved.size()
+               && reloaded == restored,
+           "a migrated version 6 graph saves as version 8");
+
+    const int average63 = cellIndex (2, 1);
+    const int explicitRight = cellIndex (2, 2);
+    const int explicitAverage = cellIndex (2, 3);
+    const int left7 = cellIndex (2, 4);
+    const int right7 = cellIndex (2, 5);
+    const int swap7 = cellIndex (2, 6);
+    const int sum7 = cellIndex (2, 7);
+    const int stereo7 = cellIndex (2, 8);
+    const int partial7 = cellIndex (2, 9);
+    const int explicitLeft = cellIndex (3, 1);
+
+    const auto v7 = legacyBlob (7,
+        { { average63, unit, 0, 0, 0 }, { explicitRight, unit, 0, 1, 8 },
+          { explicitAverage, unit, 0, 2, 3 }, { left7, unit, 0, 3, 0 },
+          { right7, unit, 0, 4, 0 }, { swap7, unit, 0, 5, 0 },
+          { sum7, unit, 0, 6, 0 }, { stereo7, unit, 0, 7, 0 },
+          { partial7, unit, 0, 8, 0 }, { explicitLeft, unit, 0, 9, 4 } },
+        { { kInputCell, average63, 63 }, { kInputCell, explicitRight, 3 },
+          { kInputCell, explicitAverage, 12 }, { kInputCell, left7, 3 },
+          { kInputCell, right7, 12 }, { kInputCell, swap7, 6 },
+          { kInputCell, sum7, 15 }, { kInputCell, stereo7, 9 },
+          { kInputCell, partial7, 21 } });
+
+    ChainGraph loaded;
+    check (loaded.unserialize (v7.data(), v7.size()) == (int) v7.size() && loaded.isValid(),
+           "a version 7 graph loads");
+    check (loaded.cells[(std::size_t) average63].wetMode == RR_MODE_AVERAGE,
+           "normalized average migrates to average");
+    check (loaded.cells[(std::size_t) explicitRight].wetMode == RR_MODE_RIGHT,
+           "an explicit legacy mono mode overrides an inferable incoming mask");
+    check (loaded.cells[(std::size_t) explicitAverage].wetMode == RR_MODE_AVERAGE
+               && loaded.cells[(std::size_t) explicitAverage].bypass,
+           "an explicit legacy mono mode keeps its bypass flag");
+    check (loaded.cells[(std::size_t) left7].wetMode == RR_MODE_LEFT
+               && loaded.cells[(std::size_t) right7].wetMode == RR_MODE_RIGHT
+               && loaded.cells[(std::size_t) swap7].wetMode == RR_MODE_SWAP
+               && loaded.cells[(std::size_t) sum7].wetMode == RR_MODE_AVERAGE,
+           "version 7 migrates the common incoming masks");
+    check (loaded.cells[(std::size_t) stereo7].wetMode == RR_MODE_NONE
+               && loaded.cells[(std::size_t) partial7].wetMode == RR_MODE_NONE,
+           "stereo and partial average masks stay automatic");
+    check (loaded.cells[(std::size_t) explicitLeft].wetMode == RR_MODE_LEFT,
+           "an explicit legacy mono mode needs no incoming wire");
+
+    loaded.serialize (saved);
+    ChainGraph reloaded7;
+    check (saved[1] == 8 && reloaded7.unserialize (saved.data(), saved.size()) == (int) saved.size()
+               && reloaded7 == loaded,
+           "a migrated version 7 graph saves as version 8");
+}
+
 void testUnserializeRejects()
 {
     std::vector<uint8_t> bytes;
@@ -668,6 +894,11 @@ void testUnserializeRejects()
     const int cell = cellIndex (1, 2);
     sentinel.place (cell, unitWithEffect (0), 0);
     sentinel.toggleCable (kInputCell, cell);
+
+    const int unit = unitWithEffect (0);
+    const int effectId = deviceEffectIndex (unit, 0);
+    const int effectLow = effectId & 0xff;
+    const int effectHigh = (effectId >> 8) & 0xff;
 
     const auto rejected = [&bytes, &sentinel] (const char* label) {
         const ChainGraph before = sentinel;
@@ -684,84 +915,126 @@ void testUnserializeRejects()
     bytes = { 0xff, 5 };
     rejected ("an old cable blob version is rejected");
 
-    bytes = { 0xff, 7 };
+    bytes = { 0xff, 9 };
     rejected ("an unknown blob version is rejected");
 
-    bytes = { 0xff, 6, (uint8_t) (kBlockSlots + 1) };
+    bytes = { 0xff, 8, (uint8_t) (kBlockSlots + 1) };
     rejected ("more blocks than slots are rejected");
 
-    bytes = { 0xff, 6, 1, (uint8_t) cellIndex (1, 1), 0, 0 };
+    bytes = { 0xff, 8, 1, (uint8_t) cellIndex (1, 1), 0, 0 };
     rejected ("a truncated block list is rejected");
 
-    bytes = { 0xff, 6, 2,
-              (uint8_t) cellIndex (1, 1), 0, 0, 0, 0, 0,
-              (uint8_t) cellIndex (1, 2), 0, 1, 0, 0, 0,
+    bytes = { 0xff, 8, 2,
+              (uint8_t) cellIndex (1, 1), (uint8_t) unit, (uint8_t) effectLow,
+              (uint8_t) effectHigh, 0, 0,
+              (uint8_t) cellIndex (1, 2), (uint8_t) unit, (uint8_t) effectLow,
+              (uint8_t) effectHigh, 0, 0,
               0, 0 };
     rejected ("a slot collision is rejected");
 
-    bytes = { 0xff, 6, 2,
-              (uint8_t) cellIndex (1, 1), 0, 0, 0, 0, 0,
-              (uint8_t) cellIndex (1, 1), 0, 1, 0, 0, 0,
+    bytes = { 0xff, 8, 2,
+              (uint8_t) cellIndex (1, 1), (uint8_t) unit, (uint8_t) effectLow,
+              (uint8_t) effectHigh, 0, 0,
+              (uint8_t) cellIndex (1, 1), (uint8_t) unit, (uint8_t) effectLow,
+              (uint8_t) effectHigh, 1, 0,
               0, 0 };
     rejected ("two blocks in one cell are rejected");
 
-    bytes = { 0xff, 6, 1, (uint8_t) kInputCell, 0, 0, 0, 0, 0, 0, 0 };
+    bytes = { 0xff, 8, 1, (uint8_t) kInputCell, (uint8_t) unit, (uint8_t) effectLow,
+              (uint8_t) effectHigh, 0, 0, 0, 0 };
     rejected ("a block in a fixed cell is rejected");
 
-    bytes = { 0xff, 6, 1, (uint8_t) cellIndex (1, 1), (uint8_t) kUnitCount, 0, 0, 0, 0, 0, 0 };
+    bytes = { 0xff, 8, 1, (uint8_t) cellIndex (1, 1), (uint8_t) kUnitCount, 0, 0, 0, 0, 0, 0 };
     rejected ("a block with an unknown unit is rejected");
 
-    bytes = { 0xff, 6, 1, (uint8_t) cellIndex (1, 1), 0, 0xff, 0xff, 0, 0, 0, 0 };
+    bytes = { 0xff, 8, 1, (uint8_t) cellIndex (1, 1), (uint8_t) unit, 0xff, 0xff, 0, 0, 0, 0 };
     rejected ("a block with an unknown effect is rejected");
 
-    bytes = { 0xff, 6, 1, (uint8_t) cellIndex (1, 1), 0, 0, 0, (uint8_t) kBlockSlots, 0, 0, 0 };
+    bytes = { 0xff, 8, 1, (uint8_t) cellIndex (1, 1), (uint8_t) unit, (uint8_t) effectLow,
+              (uint8_t) effectHigh, (uint8_t) kBlockSlots, 0, 0, 0 };
     rejected ("a block with an out of range slot is rejected");
 
-    bytes = { 0xff, 6, 1, (uint8_t) cellIndex (1, 1), 0, 0, 0, 0, 2, 0, 0 };
-    rejected ("an unknown bypass flag is rejected");
+    bytes = { 0xff, 6, 1, (uint8_t) cellIndex (1, 1), (uint8_t) unit, (uint8_t) effectLow,
+              (uint8_t) effectHigh, 0, 2, 0, 0 };
+    rejected ("an unknown legacy version 6 flag is rejected");
 
-    bytes = { 0xff, 6, 1, (uint8_t) cellIndex (1, 1), 0, 0, 0, 0, 0 };
+    bytes = { 0xff, 7, 1, (uint8_t) cellIndex (1, 1), (uint8_t) unit, (uint8_t) effectLow,
+              (uint8_t) effectHigh, 0, 16, 0, 0 };
+    rejected ("an explicit legacy swap flag is rejected");
+
+    bytes = { 0xff, 8, 1, (uint8_t) cellIndex (1, 1), (uint8_t) unit, (uint8_t) effectLow,
+              (uint8_t) effectHigh, 0, 6, 0, 0 };
+    rejected ("an invalid wet mode flag is rejected");
+
+    bytes = { 0xff, 8, 1, (uint8_t) cellIndex (1, 1), (uint8_t) unit, (uint8_t) effectLow,
+              (uint8_t) effectHigh, 0, 34, 0, 0 };
+    rejected ("a wet mode beyond swap is rejected");
+
+    bytes = { 0xff, 8, 1, (uint8_t) cellIndex (1, 1), (uint8_t) unit, (uint8_t) effectLow,
+              (uint8_t) effectHigh, 0, 0, 0 };
     rejected ("a truncated wire count is rejected");
 
-    bytes = { 0xff, 6, 0, (uint8_t) ((kGridCells * kGridCells + 1) & 0xff),
+    bytes = { 0xff, 8, 0, (uint8_t) ((kGridCells * kGridCells + 1) & 0xff),
               (uint8_t) ((kGridCells * kGridCells + 1) >> 8) };
     rejected ("more wires than cell pairs are rejected");
 
-    bytes = { 0xff, 6, 0, 1, 0, (uint8_t) kInputCell };
+    bytes = { 0xff, 8, 0, 1, 0, (uint8_t) kInputCell };
     rejected ("a truncated wire list is rejected");
 
-    bytes = { 0xff, 6, 0, 1, 0, (uint8_t) kGridCells, 0, kWireStereo };
+    bytes = { 0xff, 6, 0, 1, 0, (uint8_t) kInputCell, (uint8_t) kOutputCell };
+    rejected ("a truncated legacy wire list is rejected");
+
+    bytes = { 0xff, 8, 0, 1, 0, (uint8_t) kGridCells, (uint8_t) kOutputCell };
     rejected ("a wire starting outside the grid is rejected");
 
-    bytes = { 0xff, 6, 0, 1, 0, (uint8_t) kInputCell, (uint8_t) kGridCells, kWireStereo };
+    bytes = { 0xff, 8, 0, 1, 0, (uint8_t) kInputCell, (uint8_t) kGridCells };
     rejected ("a wire ending outside the grid is rejected");
 
-    bytes = { 0xff, 6, 0, 1, 0, (uint8_t) kOutputCell, (uint8_t) cell, kWireStereo };
+    bytes = { 0xff, 8, 0, 1, 0, (uint8_t) kOutputCell, (uint8_t) cell };
     rejected ("a wire out of Out is rejected");
 
-    bytes = { 0xff, 6, 0, 1, 0, (uint8_t) cell, (uint8_t) kInputCell, kWireStereo };
+    bytes = { 0xff, 8, 0, 1, 0, (uint8_t) cell, (uint8_t) kInputCell };
     rejected ("a wire into In is rejected");
 
-    bytes = { 0xff, 6, 0, 1, 0, (uint8_t) cell, (uint8_t) cell, kWireStereo };
+    bytes = { 0xff, 8, 0, 1, 0, (uint8_t) cell, (uint8_t) cell };
     rejected ("a self wire is rejected");
 
-    bytes = { 0xff, 6, 0, 2, 0,
-              (uint8_t) cell, (uint8_t) cellIndex (1, 1), kWireStereo,
-              (uint8_t) cellIndex (1, 1), (uint8_t) cell, kWireStereo };
+    bytes = { 0xff, 8, 0, 2, 0,
+              (uint8_t) cell, (uint8_t) cellIndex (1, 1),
+              (uint8_t) cellIndex (1, 1), (uint8_t) cell };
     rejected ("a wire cycle is rejected");
 
-    bytes = { 0xff, 6, 0, 2, 0,
-              (uint8_t) cellIndex (2, 2), (uint8_t) cellIndex (2, 7), kWireStereo,
-              (uint8_t) cellIndex (2, 7), (uint8_t) cellIndex (2, 2), kWireStereo };
+    bytes = { 0xff, 8, 0, 2, 0,
+              (uint8_t) cellIndex (2, 2), (uint8_t) cellIndex (2, 7),
+              (uint8_t) cellIndex (2, 7), (uint8_t) cellIndex (2, 2) };
     rejected ("a disconnected wire cycle is rejected");
 
-    bytes = { 0xff, 6, 0, 2, 0, (uint8_t) kInputCell, (uint8_t) kOutputCell, kWireStereo,
-              (uint8_t) kInputCell, (uint8_t) kOutputCell, kWireStereo };
-    rejected ("a duplicate wire is rejected");
-    bytes = { 0xff, 6, 0, 1, 0, kInputCell, kOutputCell, 0 };
+    bytes = { 0xff, 6, 0, 2, 0,
+              (uint8_t) kInputCell, (uint8_t) kOutputCell, 9,
+              (uint8_t) kInputCell, (uint8_t) kOutputCell, 9 };
+    rejected ("a legacy duplicate wire is rejected");
+
+    bytes = { 0xff, 7, 0, 2, 0,
+              (uint8_t) kInputCell, (uint8_t) kOutputCell, 9,
+              (uint8_t) kInputCell, (uint8_t) kOutputCell, 9 };
+    rejected ("a version 7 duplicate wire is rejected");
+
+    bytes = { 0xff, 8, 0, 2, 0,
+              (uint8_t) kInputCell, (uint8_t) kOutputCell,
+              (uint8_t) kInputCell, (uint8_t) kOutputCell };
+    rejected ("a duplicate endpoint pair is rejected");
+
+    bytes = { 0xff, 6, 0, 1, 0, (uint8_t) kInputCell, (uint8_t) kOutputCell, 0 };
     rejected ("a bundle must have at least one route");
-    bytes.back() = kWireAll + 1;
-    rejected ("unknown route bits are rejected");
+
+    bytes = { 0xff, 6, 0, 1, 0, (uint8_t) kInputCell, (uint8_t) kOutputCell, 16 };
+    rejected ("version 6 rejects extended mask bits");
+
+    bytes = { 0xff, 7, 0, 1, 0, (uint8_t) kInputCell, (uint8_t) kOutputCell, 64 };
+    rejected ("version 7 rejects bits beyond the average mask");
+
+    bytes = { 0xff, 7, 0, 1, 0, (uint8_t) kInputCell, (uint8_t) kOutputCell, 17 };
+    rejected ("version 7 rejects a half averaged lane");
 
     const ChainGraph before = sentinel;
     check (sentinel.unserialize (nullptr, 0) < 0, "a null blob is rejected");
@@ -791,7 +1064,7 @@ int main()
     testCycles();
     testRemoveWires();
     testSplice();
-    testPins();
+    testWetModes();
     testSignalPath();
     testFullGrid();
     testBypass();
@@ -803,6 +1076,7 @@ int main()
     std::printf ("Serialization\n");
     testSerialization();
     testDeviceIndices();
+    testLegacyMigration();
     testUnserializeRejects();
 
     std::printf ("%s\n", failures == 0 ? "chain_graph_test: PASS" : "chain_graph_test: FAIL");

@@ -111,8 +111,7 @@ struct PlanBlockSpec
     BlockMeter* meter;
 };
 
-// Align before each sum in its own clock domain. Every output pair then has a single
-// arrival time, even when the two pins took different paths.
+// Align before each sum in its own clock domain.
 class ChainPlan
 {
 public:
@@ -123,7 +122,7 @@ public:
     {
         explicit Block (const PlanBlockSpec& spec) : PlanBlockSpec (spec) {}
 
-        rr_input_mode monoMode = RR_MODE_NONE;
+        rr_input_mode wetMode = RR_MODE_NONE;
         int glideFrames = 1;
         double alignOffset = 0.0; // host frames from the plan's input to this block's input
         std::array<int, kMaxKnobs> values {};
@@ -165,6 +164,8 @@ public:
     private:
         friend class ChainPlan;
 
+        rr_input_mode liveMode = RR_MODE_NONE;
+        rr_input_mode shadowMode = RR_MODE_NONE;
         void prepareStrip (int maxFrames);
         void resetStrip() noexcept;
         // The song position at the block's input for the first frame of this call, and what a
@@ -266,7 +267,6 @@ private:
     // Only automatic latency alignment buffers a host source.
     struct HostSource
     {
-        WireMask mask = kWireStereo;
         int node = -1;     // the host node that feeds it, -1 for the host's own pair
         int island = -1;   // the island whose output feeds it, -1 for a node or a pair
         int output = -1;
@@ -285,12 +285,11 @@ private:
     struct Feed
     {
         int index;
-        WireMask mask;
         std::vector<std::array<float, 2>> delay;
         std::size_t position = 0;
 
-        Feed (int source, WireMask pins, int frames)
-            : index (source), mask (pins), delay ((std::size_t) frames) {}
+        Feed (int source, int frames)
+            : index (source), delay ((std::size_t) frames) {}
         void reset() noexcept;
         void add (const float* left, const float* right, float* outLeft, float* outRight,
                   int frames) noexcept;

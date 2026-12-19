@@ -19,25 +19,19 @@ public:
     bool OnAccessibleAction (ig::EAccessibleAction action, int nodeIdx, double value) override;
 
 private:
-    enum class Action { connect, source, mode, advanced };
     struct Field
     {
-        Action action;
+        rr_input_mode mode = RR_MODE_NONE;
         ig::IRECT rect;
         std::string label;
         std::string help;
-        std::string value {};
-        rr_input_mode mode = RR_MODE_NONE;
         bool selected = false;
-        bool interactive = true;
     };
 
     std::vector<Field> fields() const;
     int hit (float x, float y) const;
-    void choose (const Field& field, int to, int step);
 
     ChainGridControl& grid;
-    ig::IPopupMenu menu;
     int hover = -1;
 };
 } // namespace chainui

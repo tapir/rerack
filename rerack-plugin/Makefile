@@ -346,12 +346,13 @@ $(PLUGIN_TTF): | $(SDK_STAMPS)
 	cp -f $(FONT_SOURCE) $@
 
 .PHONY: stage-presets
-stage-presets: $(DEVICE_CATALOG)
+stage-presets: $(DEVICE_CATALOG) $(UPGRADE_PRESETS)
 	rm -rf $(BUNDLE_PRESETS)
 	mkdir -p $(BUNDLE_PRESETS)
 ifneq ($(strip $(PRESET_ROOTS)),)
 	python3 tools/import_factory_presets.py --stage --catalog $(DEVICE_CATALOG) \
 	  --out $(BUNDLE_PRESETS) $(PRESET_ROOTS)
+	$(UPGRADE_PRESETS) $(BUNDLE_PRESETS)
 endif
 
 $(TESTS) $(ASAN_TESTS): | stage-presets
@@ -430,7 +431,7 @@ $(PLAN_CASES): Makefile $(MANIFESTS) $(PLAN_FIXTURES)
 	@printf '#include <%s>\n' $(notdir $(PLAN_FIXTURES)) > $@.tmp
 	@mv $@.tmp $@
 
-PLAN_TESTS := chain_plan_test.o latency_report_test.o converters_test.o full_band_dry_test.o
+PLAN_TESTS := chain_plan_test.o input_routing_test.o latency_report_test.o converters_test.o full_band_dry_test.o
 $(addprefix $(BUILD)/obj/test/tests/,$(PLAN_TESTS)) \
 $(addprefix $(ASAN_BUILD)/obj/tests/,$(PLAN_TESTS)): $(PLAN_CASES)
 

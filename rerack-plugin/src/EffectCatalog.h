@@ -46,14 +46,14 @@ int findEffect (int unit, std::string_view key);
 const EffectInfo& getEffectInfo (int unit, int index);
 std::unique_ptr<IEngine> createEffectEngine (int unit, int index);
 
-inline rr_input_mode effectiveMonoMode (const rr_channels& info, rr_input_mode requested)
+inline rr_input_mode effectiveWetMode (const rr_channels& info, rr_input_mode requested)
 {
-    return (info.supportedModes & requested) ? requested : info.defaultMode;
+    if (info.supportedModes & requested)
+        return requested;
+    return info.layout == RR_INPUT_MONO ? RR_MODE_AVERAGE : RR_MODE_STEREO;
 }
 
 const char* familyLabel (const char* family);
-std::string channelBadge (const rr_channels& info);
-WireMask recommendedRoute (const rr_channels& info, int sourceCh);
 
 // Display text of an Int knob's raw value, and the raw value nearest to a typed text. `linked`
 // is the raw value of the knob's link, when it has one.

@@ -15,29 +15,23 @@ struct InputMode
 {
     rr_input_mode id;
     const char* name;
-    const char* description;
+    const char* stereo;
+    const char* mono = nullptr;
 
-    const char* label (bool single) const
+    std::string help (const rr_channels& info) const
     {
-        return single && id == RR_MODE_AVERAGE ? "Avg L+R" : name;
+        const char* mapping = info.layout == RR_INPUT_MONO && mono ? mono : stereo;
+        return std::string (mapping) + " Dry and bypass stay unchanged.";
     }
 };
 
 inline constexpr InputMode kInputModes[] = {
-    { RR_MODE_STEREO, "Stereo", "L to L, R to R." },
-    { RR_MODE_AVERAGE, "Mono", "Average left and right: (L + R) / 2." },
-    { RR_MODE_LEFT, "Left", "Use the left channel." },
-    { RR_MODE_RIGHT, "Right", "Use the right channel." },
-    { RR_MODE_SWAP, "Swap", "L to R, R to L." },
+    { RR_MODE_STEREO, "Stereo", "L feeds the left input and R feeds the right." },
+    { RR_MODE_AVERAGE, "Mono", "Both inputs receive (L + R) / 2.", "The effect receives (L + R) / 2." },
+    { RR_MODE_LEFT, "Left", "Both inputs receive L.", "The effect receives L only." },
+    { RR_MODE_RIGHT, "Right", "Both inputs receive R.", "The effect receives R only." },
+    { RR_MODE_SWAP, "Swap", "R feeds the left input and L feeds the right." },
 };
-
-inline const InputMode* inputMode (WireMask mask)
-{
-    for (const auto& mode : kInputModes)
-        if (modePins (mode.id) == mask)
-            return &mode;
-    return nullptr;
-}
 
 std::string cellTitle (const ChainGraph& graph, int cell);
 
@@ -86,15 +80,14 @@ public:
 
 private:
     friend class InputModeControl;
-    const rr_channels& inputs (int to) const;
-    void setMode (int from, int to, rr_input_mode mode);
-    int inputSource (int to) const;
-    void selectInput (int from, int to);
+    const rr_channels* wetInfo (int cell) const;
+    void setWetMode (int cell, rr_input_mode mode);
+    void setCable (int from, int to, bool connected);
     ig::IRECT cellRect (int cell) const;
     ig::IRECT clipMarkerRect (int cell) const;
     ig::IRECT socketRect (int cell, bool output) const;
     void startConnection (int cell, bool output);
-    void finishConnection (int target, bool advanced);
+    void finishConnection (int target);
     void drawSockets (ig::IGraphics& graphics, const ChainGraph& graph, int cell) const;
     bool clipped (int cell) const;
     int cellAt (float x, float y) const;
@@ -104,37 +97,16 @@ private:
     bool cableAt (float x, float y, int& from, int& to) const;
     ig::IRECT cableEntryRect (int from, int to) const;
     bool hasCables (int cell) const;
-    void addCableItems (ig::IPopupMenu& parent, int cell) const;
-    void addRouteTargets (int cell);
+    void addConnectTargets (int cell);
     std::string cellDescription (int cell) const;
-    void setRoute (int from, int to, WireMask mask);
-
-    void openPatch (int from, int to);
-    void drawPatch (ig::IGraphics& graphics);
-    void pressPatch (float x, float y);
     void showPlaceMenu (int cell);
     void showBlockMenu (int cell);
-    void showCableListMenu (int cell);
+    void showConnectionMenu (int cell);
     void showCableMenu (int from, int to);
     void reportProblem (int from, int to, const char* problem) const;
 
     Handlers handlers;
     ig::IPopupMenu menu;
-    struct Patch
-    {
-        int from = -1;
-        int to = -1;
-        WireMask mask = 0;
-        ChainGraph graph;
-        int source = -1;
-        bool mono = false;
-
-        WireMask pins (int target) const
-        {
-            return target == 2 ? static_cast<WireMask> (wireBit (source, 0) | wireBit (source, 1))
-                               : wireBit (source, target);
-        }
-    } patch;
     struct Connection
     {
         int anchor = -1;
@@ -142,14 +114,11 @@ private:
         bool socket = false;
         bool picking = false;
         bool dragging = false;
-        bool advanced = false;
 
         bool active() const { return picking || dragging; }
         int from (int target) const { return output ? anchor : target; }
         int to (int target) const { return output ? target : anchor; }
     } connection;
-    int selectedSource = -1;
-    int selectedTarget = -1;
     int hoverCell = -1;
     int hoverFrom = -1;
     int hoverTo = -1;

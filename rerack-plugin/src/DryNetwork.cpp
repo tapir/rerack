@@ -56,7 +56,6 @@ bool DryNetwork::prepare (const std::vector<Timing>& times, int deviceFrames,
         const int sources = wire.fromInput ? inputCount : (int) times.size();
         const int dests = wire.toOutput ? outputCount : (int) times.size();
         if (wire.source < 0 || wire.source >= sources || wire.dest < 0 || wire.dest >= dests
-            || ! validWireMask (wire.mask)
             || (! wire.fromInput && ! wire.toOutput && wire.source >= wire.dest))
             return false;
         (wire.toOutput ? intoOutput : intoBlock)[(std::size_t) wire.dest].push_back (wire);
@@ -123,7 +122,8 @@ DryNetwork::Pair DryNetwork::gather (const std::vector<Wire>& wires) const noexc
     for (const Wire& wire : wires)
     {
         const Pair& from = (wire.fromInput ? source : passed)[(std::size_t) wire.source];
-        addWires (wire.mask, from[0], from[1], sum[0], sum[1]);
+        sum[0] += from[0];
+        sum[1] += from[1];
     }
     return sum;
 }

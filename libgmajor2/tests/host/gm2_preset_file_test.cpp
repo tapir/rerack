@@ -46,7 +46,7 @@ void testUpgrade()
 
     const nlohmann::ordered_json root = nlohmann::ordered_json::parse (upgraded);
     const nlohmann::ordered_json& block = root["blocks"][0];
-    check (root["version"] == 3, "it is the current version");
+    check (root["version"] == 4, "it is the current version");
     check (block["strip"] == nlohmann::ordered_json::parse ("{\"input\": 0.0, \"mix\": 30.0, \"output\": -6.0}"),
            "its block holds the strip the Mix and Out Level give");
     check (block["knobs"] == nlohmann::ordered_json::parse ("{\"speed\": 40, \"depth\": 70}"),

@@ -1,6 +1,5 @@
 #pragma once
 
-#include "ChainGraph.h"
 #include "Resampler.h"
 
 #include <array>
@@ -19,7 +18,6 @@ public:
         int source = -1;
         bool toOutput = false;
         int dest = -1;
-        WireMask mask = kWireStereo;
     };
 
     struct Timing

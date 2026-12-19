@@ -13,7 +13,7 @@ public:
     // The destination is preallocated by the same effect factory.
     virtual void snapshotTo (IEngine& shadow) const = 0;
     virtual void process (const float* inL, const float* inR, float* outL, float* outR, int frames,
-                          rr_input_mode monoMode = RR_MODE_NONE) = 0;
+                          rr_input_mode wetMode = RR_MODE_NONE) = 0;
     virtual void align (double position) = 0;
     virtual bool isValid() const = 0;
 };

@@ -85,41 +85,11 @@ click 865 156
 wait 300
 EOF
 
-cat > "$work/left.txt" <<'EOF'
+cat > "$work/cable.txt" <<'EOF'
 click 460 156
 click 389 628
-wait 300
-EOF
-
-cat > "$work/mono.txt" <<'EOF'
 click 865 156
 click 320 628
-wait 300
-EOF
-
-cat > "$work/sum.txt" <<'EOF'
-click 865 156
-click 600 628
-wait 250
-click 368 285
-click 714 284
-wait 300
-EOF
-
-cat > "$work/pins.txt" <<'EOF'
-click 865 156
-click 600 628
-wait 250
-click 540 285
-drag 225 145 692 145
-drag 225 145 692 190
-click 714 284
-wait 300
-EOF
-
-cat > "$work/stereo.txt" <<'EOF'
-click 865 156
-click 258 628
 wait 300
 EOF
 
@@ -213,49 +183,6 @@ key Escape
 wait 200
 EOF
 
-cat > "$work/channels.txt" <<'EOF'
-wait 300
-rclick 460 156
-wait 350
-click 440 216
-wait 350
-click 540 285
-drag 225 190 692 145
-wait 250
-click 714 284
-wait 300
-EOF
-
-cat > "$work/cancel.txt" <<'EOF'
-wait 300
-rclick 460 156
-wait 350
-click 440 216
-wait 350
-click 540 285
-wait 250
-click 615 284
-wait 300
-EOF
-
-# Focus starts on Stereo. Tab to Clear, press it, then tab to Apply.
-cat > "$work/keyboard.txt" <<'EOF'
-wait 300
-rclick 460 156
-wait 350
-click 440 216
-wait 350
-key Tab
-key Tab
-key Tab
-key Tab
-key Return
-key Tab
-key Tab
-key Return
-wait 350
-EOF
-
 cat > "$work/factory.txt" <<'EOF'
 click 54 18
 wait 700
@@ -296,22 +223,11 @@ wait 300
 EOF
 cp "$work/untouched.txt" "$work/restored.txt"
 
-for name in untouched unwire rewire disconnect double escape left pins backward device category tour channels cancel keyboard factory unbanked; do
+for name in untouched unwire rewire disconnect double escape cable backward device category tour factory unbanked; do
     run "$name"
 done
 
-run stereo left
-cmp -s "$work/left.state" "$work/untouched.state" && fail "Left did not change the stereo pair"
-cmp -s "$work/left.state" "$work/pins.state" || fail "Left did not feed both inputs from the left channel"
-cmp -s "$work/stereo.state" "$work/untouched.state" || fail "Stereo did not restore the stereo pair"
-
-run mono
-run sum
-run restored mono
-cmp -s "$work/mono.state" "$work/untouched.state" && fail "Mono did not change the stereo pair"
-cmp -s "$work/sum.state" "$work/untouched.state" && fail "Advanced Sum did not change the stereo pair"
-cmp -s "$work/mono.state" "$work/sum.state" && fail "Mono and unattenuated Sum saved the same route"
-cmp -s "$work/mono.state" "$work/restored.state" || fail "Mono changed on restore"
+cmp -s "$work/cable.state" "$work/untouched.state" || fail "Cable or Out exposed an input selector"
 
 run connect disconnect
 cmp -s "$work/unwire.state" "$work/disconnect.state" || fail "clicking the connected socket did not disconnect"
@@ -322,6 +238,22 @@ cmp -s "$work/untouched.state" "$work/escape.state" || fail "Escape did not canc
 cmp -s "$work/untouched.state" "$work/device.state" && fail "By Device did not place a block"
 cmp -s "$work/device.state" "$work/category.state" || fail "By Category did not select the same Dual Delay"
 
+# Only the B2 block's input choice should change, never its connections or strip.
+previous=device
+for mode in mono left right swap stereo; do
+    case $mode in
+        stereo) x=150 ;;
+        mono)   x=260 ;;
+        left)   x=380 ;;
+        right)  x=490 ;;
+        swap)   x=610 ;;
+    esac
+    printf 'click 144 156\nclick %s 628\nwait 300\n' "$x" > "$work/$mode.txt"
+    run "$mode" "$previous"
+    previous=$mode
+done
+run restored swap
+cmp -s "$work/swap.state" "$work/restored.state" || fail "Swap changed on restore"
 run output device
 run relink output
 cmp -s "$work/device.state" "$work/output.state" && fail "Output did not split in the third strip row"
@@ -330,11 +262,6 @@ cmp -s "$work/device.state" "$work/relink.state" || fail "Relinking Output left 
 cmp -s "$work/untouched.state" "$work/unwire.state" && fail "Delete Cable left the saved graph as it was"
 cmp -s "$work/untouched.state" "$work/rewire.state" || fail "re-cabling In to Out did not restore the saved graph"
 cmp -s "$work/untouched.state" "$work/backward.state" && fail "a backwards cable left the saved graph as it was"
-
-cmp -s "$work/unwire.state" "$work/keyboard.state" || fail "Keyboard Clear and Apply did not remove the wire"
-cmp -s "$work/untouched.state" "$work/cancel.state" || fail "Cancel changed the saved graph"
-cmp -s "$work/untouched.state" "$work/channels.state" && fail "Channel drag left the stereo pair intact"
-cmp -s "$work/unwire.state" "$work/channels.state" && fail "Channel drag left the cable disconnected"
 
 cmp -s "$work/untouched.state" "$work/factory.state" && fail "The last banked preset did not load"
 cmp -s "$work/untouched.state" "$work/unbanked.state" && fail "The unbanked preset did not load"
@@ -361,15 +288,33 @@ EOF
 run wet
 cmp -s "$work/wet.state" "$work/untouched.state" && fail "Could not load the mono preset"
 
-cat > "$work/wetleft.txt" <<'EOF'
-click 144 156
-click 390 628
-wait 300
-EOF
+# On mono effects the outer buttons are Mono and Right, not Stereo and Swap.
+cp "$work/left.txt" "$work/wetleft.txt"
+cp "$work/swap.txt" "$work/wetright.txt"
+cp "$work/stereo.txt" "$work/wetmono.txt"
 run wetleft wet
 run restored wetleft
-cmp -s "$work/wetleft.state" "$work/wet.state" && fail "The mono wet selector had no effect"
-cmp -s "$work/wetleft.state" "$work/restored.state" || fail "The mono wet input changed on restore"
+cmp -s "$work/wetleft.state" "$work/restored.state" || fail "Mono effect changed on restore"
+run wetright wetleft
+run wetmono wetright
+cmp -s "$work/wetmono.state" "$work/wet.state" || fail "Mono did not restore the preset input"
+
+python3 - "$work" <<'PY'
+from pathlib import Path
+import sys
+
+folder = Path(sys.argv[1])
+for initial, choices in [
+    ('device', {'stereo': 1, 'mono': 2, 'left': 4, 'right': 8, 'swap': 16}),
+    ('wet', {'wetmono': 2, 'wetleft': 4, 'wetright': 8}),
+]:
+    expected = bytearray((folder / (initial + '.state')).read_bytes())
+    flags = expected.index(b'\xff\x08\x01\x0b') + 8
+    for mode, choice in choices.items():
+        expected[flags] = choice << 1
+        if (folder / (mode + '.state')).read_bytes() != expected:
+            sys.exit(f'{mode}: expected only B2 wet input to change')
+PY
 
 cat > "$work/replace.txt" <<'EOF'
 click 54 18
@@ -391,8 +336,8 @@ grep -qx original "$work/preset.json" || fail "Cancel overwrote a file"
 run replace
 grep -q '"name": "preset"' "$work/preset.json" || fail "Replace did not save the preset"
 
-run links channels
-cmp -s "$work/channels.state" "$work/links.state" && fail "Split and linked edits did not reach the host"
+run links swap
+cmp -s "$work/swap.state" "$work/links.state" && fail "Split and linked edits did not reach the host"
 run restored links
 cmp -s "$work/links.state" "$work/restored.state" || fail "Channel and link state changed on restore"
 

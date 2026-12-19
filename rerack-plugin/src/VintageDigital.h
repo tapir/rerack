@@ -177,6 +177,7 @@ private:
     int paddedFrames = 0; // the fixed latency the live plan was built for, 0 while it follows the graph
     int plannedConverters = 0; // the Converters setting the newest plan was built with
     std::array<int, kBlockSlots> slotCell {};
+    std::array<std::atomic<rr_input_mode>, kBlockSlots> wetModes {};
     SyncTables syncTables;
     std::array<std::atomic<uint8_t>, kBlockSlots * kBlockKnobs> syncNotes {};
     std::vector<EnginePair> enginePool;

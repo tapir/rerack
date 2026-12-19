@@ -1,6 +1,7 @@
 #include "InputModeControl.h"
 
-#include <algorithm>
+#include "EffectCatalog.h"
+
 #include <string>
 
 using namespace iplug;
@@ -18,30 +19,9 @@ const IColor kAccent (255, 66, 162, 200);
 const IColor kActiveFill (255, 44, 104, 176);
 const IColor kActiveHover (255, 54, 118, 194);
 const IColor kActiveText (255, 240, 243, 246);
-const IColor kConnectFill (255, 28, 46, 58);
-const IColor kConnectHover (255, 36, 65, 82);
-const IColor kPlus (255, 18, 30, 38);
 
-std::string fitText (IGraphics& graphics, const IText& text, const std::string& str, float width)
-{
-    IRECT measured;
-    if (graphics.MeasureText (text, str.c_str(), measured) <= width)
-        return str;
-
-    std::string cut = str;
-    while (! cut.empty())
-    {
-        while (! cut.empty() && (static_cast<unsigned char> (cut.back()) & 0xc0) == 0x80)
-            cut.pop_back();
-        if (! cut.empty())
-            cut.pop_back();
-
-        const std::string shortened = cut + "...";
-        if (cut.empty() || graphics.MeasureText (text, shortened.c_str(), measured) <= width)
-            return shortened;
-    }
-    return "...";
-}
+constexpr float kLabelWidth = 74.f;
+constexpr float kButtonGap = 4.f;
 
 void drawButton (IGraphics& graphics, const IRECT& rect, const char* label, bool active, bool hovered)
 {
@@ -49,52 +29,10 @@ void drawButton (IGraphics& graphics, const IRECT& rect, const char* label, bool
                                 : (hovered ? kButtonHover : kFieldFill);
     graphics.FillRoundRect (fill, rect, 4.f);
     if (! active)
-        graphics.DrawRoundRect (hovered ? kAccent : kFieldEdge, rect.GetPadded (-0.5f), 4.f, nullptr, 1.f);
+        graphics.DrawRoundRect (hovered ? kAccent : kFieldEdge, rect.GetPadded (-0.5f), 4.f, nullptr,
+                                1.f);
 
     graphics.DrawText (IText (13.f, active ? kActiveText : kValueText), label, rect);
-}
-
-void drawSource (IGraphics& graphics, const IRECT& rect, const std::string& title, bool multi,
-                 bool hovered)
-{
-    graphics.FillRoundRect (hovered ? kButtonHover : kFieldFill, rect, 4.f);
-    graphics.DrawRoundRect (hovered ? kAccent : kFieldEdge, rect.GetPadded (-0.5f), 4.f, nullptr,
-                            1.f);
-
-    const IText text = IText (12.f, kValueText).WithAlign (EAlign::Near);
-    const float right = multi ? 20.f : 8.f;
-    const IRECT textRect (rect.L + 8.f, rect.T, rect.R - right, rect.B);
-    const std::string shown = fitText (graphics, text, title, textRect.W());
-    graphics.DrawText (text, shown.c_str(), textRect);
-
-    if (multi)
-    {
-        const float cx = rect.R - 12.f;
-        const float cy = rect.MH();
-        graphics.FillTriangle (hovered ? kAccent : kLabelText, cx - 4.f, cy - 2.f, cx + 4.f, cy - 2.f,
-                               cx, cy + 3.f);
-    }
-}
-
-void drawConnect (IGraphics& graphics, const IRECT& rect, const std::string& title, bool hovered)
-{
-    graphics.FillRoundRect (hovered ? kConnectHover : kConnectFill, rect, 5.f);
-    graphics.DrawRoundRect (kAccent, rect.GetPadded (-0.5f), 5.f, nullptr, 1.f);
-
-    const IText text = IText (13.f, kValueText).WithAlign (EAlign::Near).WithVAlign (EVAlign::Middle);
-    const std::string label = "Connect input to " + title;
-    const std::string shown = fitText (graphics, text, label, rect.W() - 40.f);
-    IRECT measured;
-    const float textWidth = graphics.MeasureText (text, shown.c_str(), measured);
-    const float total = textWidth + 24.f;
-    const float start = rect.MW() - total * 0.5f;
-    const float cx = start + 8.f;
-    const float cy = rect.MH();
-
-    graphics.FillCircle (kAccent, cx, cy, 8.f);
-    graphics.DrawLine (kPlus, cx - 3.5f, cy, cx + 3.5f, cy, nullptr, 1.5f);
-    graphics.DrawLine (kPlus, cx, cy - 3.5f, cx, cy + 3.5f, nullptr, 1.5f);
-    graphics.DrawText (text, shown.c_str(), IRECT (start + 24.f, rect.T, rect.R - 8.f, rect.B));
 }
 } // namespace
 
@@ -105,128 +43,56 @@ InputModeControl::InputModeControl (const IRECT& bounds, ChainGridControl& contr
 
 std::vector<InputModeControl::Field> InputModeControl::fields() const
 {
-    const int to = grid.handlers.selected();
-    const auto& info = grid.inputs (to);
-    if (to < 0 || isSourceCell (to))
+    const int cell = grid.handlers.selected();
+    const auto& graph = grid.handlers.graph();
+    if (cell < 0 || ! graph.hasEffect (cell))
         return {};
 
-    const auto& graph = grid.handlers.graph();
+    const rr_channels* wet = grid.wetInfo (cell);
+    if (wet == nullptr)
+        return {};
+
+    std::vector<const InputMode*> modes;
+    for (const auto& mode : kInputModes)
+        if (wet->supportedModes & mode.id)
+            modes.push_back (&mode);
+    if (modes.empty())
+        return {};
+
     const auto row = mRECT.GetPadded (0.f, -2.f, 0.f, -2.f);
-    const int from = grid.inputSource (to);
-    if (from < 0)
-        return { { Action::connect, row, "Connect input", "Choose a source for " + cellTitle (graph, to) } };
+    const float left = row.L + kLabelWidth;
+    const float width = (row.R - left - kButtonGap * (float) (modes.size() - 1))
+                        / (float) modes.size();
+    const auto current = effectiveWetMode (*wet, graph.cells[(std::size_t) cell].wetMode);
 
     std::vector<Field> result;
-    result.reserve (7);
-    bool custom = false;
-    int count = 0;
-    for (int cell = 0; cell < kGridCells; ++cell)
-        if (graph.connected (cell, to))
-        {
-            ++count;
-            if (info.layout == RR_INPUT_MONO && graph.route (cell, to) != kWireStereo)
-                custom = true;
-        }
-
-    const bool mono = info.layout == RR_INPUT_MONO;
-    const auto mask = graph.route (from, to);
-    const auto current = mono ? effectiveMonoMode (info, graph.cells[(std::size_t) to].monoMode)
-                              : inputMode (mask) ? inputMode (mask)->id : RR_MODE_NONE;
-    if (! mono)
-        custom = ! (info.supportedModes & current);
-    const bool multi = count > 1;
-    const auto title = mono && multi ? std::to_string (count) + " cables" : cellTitle (graph, from);
-    result.push_back ({ Action::source, { row.L + 66.f, row.T, row.L + 196.f, row.B },
-                        mono ? "Wet from" : "Input from",
-                        mono ? "Select the wet channel after all incoming cables are mixed."
-                             : multi ? "Choose which incoming cable to edit." : title,
-                        title, RR_MODE_NONE, false, ! mono && multi });
-    int modes = 0;
-    for (const auto& mode : kInputModes)
-        modes += (info.supportedModes & mode.id) != 0;
-    float x = row.L + 206.f;
-    const float width = (row.W() - 318.f) / static_cast<float> (std::max (1, modes));
-    for (const auto& mode : kInputModes)
+    result.reserve (modes.size());
+    float x = left;
+    for (const InputMode* mode : modes)
     {
-        if (! (info.supportedModes & mode.id)) continue;
-        const auto help = std::string (mode.description)
-                          + (mono ? " Wet only. Dry and bypass are unchanged."
-                                  : " Applies to both inputs, including dry and bypass.");
-        result.push_back ({ Action::mode, { x, row.T, x + width - 3.f, row.B }, mode.label (mono),
-                            help, {}, mode.id, current == mode.id });
-        x += width;
+        result.push_back ({ mode->id, { x, row.T, x + width, row.B }, mode->name,
+                            mode->help (*wet), current == mode->id });
+        x += width + kButtonGap;
     }
-    if (count)
-        result.push_back ({ Action::advanced, row.GetFromRight (104.f), custom ? "Custom..." : "Advanced...",
-                            "Edit individual cable pins, including dry and bypass.", {}, RR_MODE_NONE, custom });
     return result;
 }
 
 void InputModeControl::Draw (IGraphics& graphics)
 {
+    const auto controls = fields();
+    if (controls.empty())
+        return;
+
+    const auto row = mRECT.GetPadded (0.f, -2.f, 0.f, -2.f);
+    const IRECT labelRect (row.L + 2.f, row.T, row.L + kLabelWidth - 4.f, row.B);
+    graphics.DrawText (IText (12.f, kLabelText).WithAlign (EAlign::Near), "Wet Input", labelRect);
+
     int index = 0;
-    for (const auto& field : fields())
+    for (const auto& field : controls)
     {
-        const bool hovered = ++index == hover && field.interactive;
-        const auto& rect = field.rect;
-        if (field.action == Action::connect)
-            drawConnect (graphics, rect, cellTitle (grid.handlers.graph(), grid.handlers.selected()), hovered);
-        else if (field.value.empty())
-            drawButton (graphics, rect, field.label.c_str(), field.selected, hovered);
-        else
-        {
-            const IRECT label (rect.L - 64.f, rect.T, rect.L - 2.f, rect.B);
-            graphics.DrawText (IText (12.f, kLabelText).WithAlign (EAlign::Near), field.label.c_str(), label);
-            drawSource (graphics, rect, field.value, field.interactive, hovered);
-        }
+        const bool hovered = ++index == hover;
+        drawButton (graphics, field.rect, field.label.c_str(), field.selected, hovered);
     }
-}
-
-void InputModeControl::choose (const Field& field, int to, int step)
-{
-    const auto& graph = grid.handlers.graph();
-    const int src = grid.inputSource (to);
-    const auto apply = [this, to, action = field.action] (int tag) {
-        if (to != grid.handlers.selected()) return;
-        if (! grid.handlers.graph().connected (tag, to)) return;
-        if (action == Action::advanced)
-            grid.openPatch (tag, to);
-        else
-            grid.selectInput (tag, to);
-    };
-
-    menu.Clear();
-    std::vector<int> choices;
-    int selected = -1;
-    const auto add = [&] (const std::string& title, int tag, bool checked) {
-        if (checked) selected = static_cast<int> (choices.size());
-        choices.push_back (tag);
-        const int flags = checked ? IPopupMenu::Item::kChecked : IPopupMenu::Item::kNoFlags;
-        menu.AddItem (new IPopupMenu::Item (title.c_str(), flags, tag));
-    };
-    for (int cell = 0; cell < kGridCells; ++cell)
-    {
-        if (! graph.connected (cell, to))
-            continue;
-        add (cellTitle (graph, cell), cell, cell == src);
-    }
-    if (choices.empty()) return;
-    if (step)
-    {
-        const int count = static_cast<int> (choices.size());
-        apply (choices[(std::size_t) ((std::max (selected, step > 0 ? -1 : 0) + step + count) % count)]);
-        return;
-    }
-    if (field.action == Action::advanced && choices.size() == 1)
-    {
-        apply (choices.front());
-        return;
-    }
-    menu.SetFunction ([apply] (IPopupMenu* chosen) {
-        if (const auto* item = chosen ? chosen->GetChosenItem() : nullptr)
-            apply (item->GetTag());
-    });
-    GetUI()->CreatePopupMenu (*this, menu, field.rect);
 }
 
 int InputModeControl::hit (float x, float y) const
@@ -254,7 +120,9 @@ void InputModeControl::OnMouseOver (float x, float y, const IMouseMod& mod)
     const int index = hit (x, y);
     if (index == hover) return;
     hover = index;
-    SetTooltip (index >= 1 ? fields()[(std::size_t) index - 1].help.c_str() : "");
+    const auto controls = fields();
+    SetTooltip (index >= 1 && index <= (int) controls.size()
+                    ? controls[(std::size_t) (index - 1)].help.c_str() : "");
     SetDirty (false);
 }
 
@@ -269,42 +137,26 @@ void InputModeControl::GetAccessibleNodes (IAccessibleNodeList& nodes)
     auto& group = nodes.emplace_back();
     group.role = EAccessibleRole::Group;
     group.bounds = mRECT;
-    group.label.Set ("Input routing");
+    group.label.Set ("Wet Input");
     for (const auto& field : fields())
     {
         auto& node = nodes.emplace_back();
-        node.role = ! field.interactive ? EAccessibleRole::Label
-                    : ! field.value.empty() ? EAccessibleRole::ComboBox
-                    : field.action == Action::mode ? EAccessibleRole::RadioButton : EAccessibleRole::Button;
+        node.role = EAccessibleRole::RadioButton;
         node.bounds = field.rect;
         node.label.Set (field.label.c_str());
-        node.valueText.Set (field.value.c_str());
         node.description.Set (field.help.c_str());
         node.selected = field.selected;
-        node.focusable = field.interactive;
+        node.focusable = true;
     }
 }
 
 bool InputModeControl::OnAccessibleAction (EAccessibleAction action, int nodeIdx, double)
 {
+    if (action != EAccessibleAction::Click || nodeIdx < 1)
+        return false;
     const auto controls = fields();
-    if (nodeIdx < 1 || nodeIdx > static_cast<int> (controls.size())) return false;
-    const auto& field = controls[(std::size_t) nodeIdx - 1];
-    if (! field.interactive) return false;
-    int step = 0;
-    if (action != EAccessibleAction::Click)
-    {
-        if (field.value.empty()) return false;
-        if (action == EAccessibleAction::Increment) step = 1;
-        else if (action == EAccessibleAction::Decrement) step = -1;
-        else return false;
-    }
-    const int to = grid.handlers.selected();
-    if (field.action == Action::connect)
-        grid.startConnection (to, false);
-    else if (field.action == Action::mode)
-        grid.setMode (grid.inputSource (to), to, field.mode);
-    else
-        choose (field, to, step);
+    if (nodeIdx > (int) controls.size())
+        return false;
+    grid.setWetMode (grid.handlers.selected(), controls[(std::size_t) (nodeIdx - 1)].mode);
     return true;
 }

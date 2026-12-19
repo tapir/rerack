@@ -5,6 +5,7 @@
 #include <array>
 #include <cmath>
 #include <cstdio>
+#include <string_view>
 #include <vector>
 
 namespace
@@ -14,7 +15,7 @@ struct Pair { Signal left, right; };
 constexpr int frames = 65536;
 
 bool verify (int unit, int index, double hostRate, int variant, const Signal& x, const Signal& y,
-             const Signal& mean, const Signal& silence)
+             const Signal& mean, const Signal& silence, bool& switchesLayout)
 {
     const auto& device = getDevice (unit);
     const int native = deviceEffectIndex (unit, index);
@@ -32,22 +33,23 @@ bool verify (int unit, int index, double hostRate, int variant, const Signal& x,
             return true;
     }
     const rr_channels& info = *device.channels (native, values.data(), rate);
+    switchesLayout |= initial->layout != info.layout;
     const bool monoInput = info.layout == RR_INPUT_MONO && info.supportedModes == RR_SINGLE_MODES;
     const bool stereoInput = info.layout == RR_INPUT_STEREO
         && info.supportedModes == (RR_MODE_STEREO | RR_SINGLE_MODES | RR_MODE_SWAP);
-    bool ok = (monoInput || stereoInput) && ! channelBadge (info).empty();
-    for (int ch = 0; ch < 2; ++ch)
+    const rr_input_mode fallback = monoInput ? RR_MODE_AVERAGE : RR_MODE_STEREO;
+    bool ok = monoInput || stereoInput;
+    ok = ok && effectiveWetMode (info, RR_MODE_NONE) == fallback;
+    for (auto mode : { RR_MODE_STEREO, RR_MODE_AVERAGE, RR_MODE_LEFT, RR_MODE_RIGHT,
+                       RR_MODE_SWAP })
     {
-        const WireMask suggested = recommendedRoute (info, ch);
-        if (info.input == RR_IN_AVERAGE || info.input == RR_IN_MONO)
-            ok = ok && suggested == (ch == 0 ? kWireLL | kWireLR : kWireRL | kWireRR);
-        else if (info.input == RR_IN_LEFT || info.input == RR_IN_RIGHT)
-            ok = ok && suggested == wireBit (ch, info.input == RR_IN_RIGHT ? 1 : 0);
-        else
-            ok = ok && suggested == 0;
+        rr_input_mode expected = mode;
+        if (monoInput && (mode == RR_MODE_STEREO || mode == RR_MODE_SWAP))
+            expected = RR_MODE_AVERAGE;
+        ok = ok && effectiveWetMode (info, mode) == expected;
     }
-    const auto render = [&] (const Signal& l, const Signal& r,
-                             rr_input_mode mode = RR_MODE_NONE) {
+
+    const auto render = [&] (const Signal& l, const Signal& r, rr_input_mode mode) {
         Pair result { Signal (frames), Signal (frames) };
         auto engine = createEffectEngine (unit, index);
         engine->prepare (context, values.data(), 500.0);
@@ -63,44 +65,70 @@ bool verify (int unit, int index, double hostRate, int variant, const Signal& x,
             ok = ok && result.left == silence;
         return result;
     };
-    const auto pair = render (x, y);
-    const auto same = [&] (const Pair& test) {
-        return pair.left == test.left && pair.right == test.right;
+    const auto same = [&] (const Pair& left, const Pair& right) {
+        return left.left == right.left && left.right == right.right;
     };
-    switch (info.input)
+
+    if (stereoInput)
     {
-        case RR_IN_LEFT: ok = ok && same (render (x, silence, RR_MODE_LEFT)); break;
-        case RR_IN_RIGHT: ok = ok && same (render (silence, y, RR_MODE_RIGHT)); break;
-        case RR_IN_DUAL:
-            ok = ok && pair.left == render (x, silence).left
-                    && pair.right == render (silence, y).right;
-            break;
-        case RR_IN_AVERAGE:
-        case RR_IN_SUM:
-            ok = ok && same (render (mean, mean)) && same (render (y, x));
-            break;
-        case RR_IN_MONO: break;
-        case RR_IN_FOLD:
-        case RR_IN_STEREO:
-        case RR_IN_ROLES:
-        case RR_IN_HYBRID:
-            if (pair.left != silence || pair.right != silence)
-                ok = ok && ! same (render (x, silence)) && ! same (render (silence, y));
-            break;
-    }
-    if (info.layout == RR_INPUT_MONO)
-    {
-        ok = ok && same (render (x, y, info.defaultMode));
-        for (auto mode : { RR_MODE_AVERAGE, RR_MODE_LEFT, RR_MODE_RIGHT })
+        const auto pair = render (x, y, RR_MODE_STEREO);
+        ok = ok && same (pair, render (x, y, RR_MODE_NONE));
+        const auto average = render (x, y, RR_MODE_AVERAGE);
+        const auto left = render (x, y, RR_MODE_LEFT);
+        const auto right = render (x, y, RR_MODE_RIGHT);
+        const auto swapped = render (x, y, RR_MODE_SWAP);
+        const auto meanRef = render (mean, mean, RR_MODE_STEREO);
+        const auto swappedRef = render (y, x, RR_MODE_STEREO);
+        ok = ok && same (average, meanRef)
+                && same (left, render (x, x, RR_MODE_STEREO))
+                && same (right, render (y, y, RR_MODE_STEREO))
+                && same (swapped, swappedRef);
+
+        switch (info.input)
         {
-            if (! (info.supportedModes & mode))
-                continue;
-            const auto& mono = mode == RR_MODE_LEFT ? x : mode == RR_MODE_RIGHT ? y : mean;
-            const auto selected = render (x, y, mode);
-            const auto reference = render (mono, mono);
-            ok = ok && selected.left == reference.left && selected.right == reference.right;
+            case RR_IN_LEFT:
+                ok = ok && same (pair, render (x, silence, RR_MODE_STEREO));
+                break;
+            case RR_IN_RIGHT:
+                ok = ok && same (pair, render (silence, y, RR_MODE_STEREO));
+                break;
+            case RR_IN_DUAL:
+            {
+                const auto onlyLeft = render (x, silence, RR_MODE_STEREO);
+                const auto onlyRight = render (silence, y, RR_MODE_STEREO);
+                ok = ok && pair.left == onlyLeft.left && pair.right == onlyRight.right;
+                break;
+            }
+            case RR_IN_AVERAGE:
+            case RR_IN_SUM:
+                ok = ok && same (pair, meanRef) && same (pair, swappedRef);
+                break;
+            case RR_IN_MONO:
+                break;
+            case RR_IN_FOLD:
+            case RR_IN_STEREO:
+            case RR_IN_ROLES:
+            case RR_IN_HYBRID:
+                if (pair.left != silence || pair.right != silence)
+                {
+                    const auto onlyLeft = render (x, silence, RR_MODE_STEREO);
+                    const auto onlyRight = render (silence, y, RR_MODE_STEREO);
+                    ok = ok && ! same (pair, onlyLeft) && ! same (pair, onlyRight);
+                }
+                break;
         }
     }
+    else if (monoInput)
+    {
+        const auto average = render (x, y, RR_MODE_AVERAGE);
+        ok = ok && same (average, render (mean, mean, RR_MODE_NONE));
+        ok = ok && same (render (x, y, RR_MODE_NONE), average)
+                && same (render (x, y, RR_MODE_STEREO), average)
+                && same (render (x, y, RR_MODE_SWAP), average);
+        ok = ok && same (render (x, y, RR_MODE_LEFT), render (x, x, RR_MODE_NONE))
+                && same (render (x, y, RR_MODE_RIGHT), render (y, y, RR_MODE_NONE));
+    }
+
     if (! ok)
         std::fprintf (stderr, "%s at %u: wet path contradicts %s\n", effect.key, rate, info.detail);
     return ok;
@@ -125,9 +153,22 @@ int main()
     int failures = 0;
     for (int unit = 0; unit < kUnitCount; ++unit)
         for (int effect = 0; effect < getEffectCount (unit); ++effect)
+        {
+            const auto& info = getEffectInfo (unit, effect);
+            bool switches = false;
             for (double rate : { 44100.0, 48000.0, 88200.0, 96000.0 })
-                for (int variant = -1; variant < 2 * getEffectInfo (unit, effect).knobCount; ++variant)
-                    failures += ! verify (unit, effect, rate, variant, x, y, mean, silence);
+                for (int variant = -1; variant < 2 * info.knobCount; ++variant)
+                    failures += ! verify (unit, effect, rate, variant, x, y, mean, silence, switches);
+
+            const std::string_view key = info.key;
+            const bool dynamic = key == "h35k_sweptcombs" || key == "h35k_dualdigiplex"
+                                 || key == "h35k_ultratap";
+            if (switches != dynamic)
+            {
+                std::fprintf (stderr, "%s: unexpected input layout coverage\n", info.key);
+                ++failures;
+            }
+        }
     std::printf ("channel_behavior_test: %d contradictions\n", failures);
     return failures != 0;
 }
